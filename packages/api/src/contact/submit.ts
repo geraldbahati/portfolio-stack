@@ -6,19 +6,14 @@ import {
 } from "@portfolio-stack/db/contact";
 import { env } from "@portfolio-stack/env/server";
 
+import { CONTACT_FAIL_MESSAGE } from "./constants";
 import { confirmationEmailHtml, inquiryEmailHtml } from "./email";
 import { CONTACT_EMAIL_HOUR_LIMIT, CONTACT_GLOBAL_HOUR_LIMIT, gateContactSubmission } from "./gate";
 import { sendResendEmail } from "./resend";
-import {
-  CONTACT_EMAIL,
-  type ContactSubmitInput,
-  type ContactSubmitResult,
-  contactSubmitSchema,
-} from "./schema";
+import { type ContactSubmitInput, type ContactSubmitResult, contactSubmitSchema } from "./schema";
 import { verifyTurnstileToken } from "./turnstile";
 
 const SUCCESS_MESSAGE = "Thank you for your message! I'll get back to you soon.";
-const FAIL_MESSAGE = `The form could not be sent. Please try again or email ${CONTACT_EMAIL}.`;
 
 async function assertIpRateLimit(ip: string) {
   const limiter = env.CONTACT_RATE_LIMIT;
@@ -107,7 +102,7 @@ export async function submitContact(
         fingerprint: "contact.email_not_configured",
       });
       await recordContactSendFailure(submissionId);
-      return { ok: false, error: FAIL_MESSAGE };
+      return { ok: false, error: CONTACT_FAIL_MESSAGE };
     }
 
     return { ok: true, message: SUCCESS_MESSAGE };
@@ -137,7 +132,7 @@ export async function submitContact(
       fingerprint: "contact.send_inquiry",
     });
     await recordContactSendFailure(submissionId);
-    return { ok: false, error: FAIL_MESSAGE };
+    return { ok: false, error: CONTACT_FAIL_MESSAGE };
   }
 
   // Persist the primary send before the optional acknowledgement. If this
