@@ -7,6 +7,7 @@
     "./errors": "./src/errors.ts",
     "./operations": "./src/operations/index.ts",
     "./contact": "./src/contact/index.ts",
+    "./contact/constants": "./src/contact/constants.ts",
     "./routers/index": "./src/routers/index.ts",
     "./routers/projects": "./src/routers/projects.ts",
     "./site-settings": "./src/site-settings.ts",

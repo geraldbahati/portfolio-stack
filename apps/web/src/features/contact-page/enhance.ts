@@ -4,11 +4,10 @@ import {
   trackContactFormStarted,
   trackContactFormSubmitted,
 } from "@portfolio-stack/analytics/events";
+import { CONTACT_FAIL_MESSAGE } from "@portfolio-stack/api/contact/constants";
 
-import { orpc } from "../../lib/data/orpc";
 import { bindHoverScramble } from "../../lib/motion/text-scramble";
 import { FORM_SUBMIT, FORM_SUBMITTING, FORM_VERIFICATION_PENDING } from "./copy";
-import { FAIL_FALLBACK, readContactForm, validateContactForm } from "./form-state";
 import { loadTurnstile, type TurnstileHandle } from "./turnstile";
 
 function bindMarquee(root: HTMLElement) {
@@ -133,6 +132,15 @@ function bindForm(root: HTMLElement) {
   let startedAt = 0;
   let turnstile: TurnstileHandle | null = null;
   let turnstilePromise: Promise<void> | null = null;
+  let formStatePromise: Promise<typeof import("./form-state") | null> | null = null;
+
+  const loadFormState = () => {
+    formStatePromise ??= import("./form-state").catch(() => {
+      formStatePromise = null;
+      return null;
+    });
+    return formStatePromise;
+  };
 
   const setBusy = (busy: boolean) => {
     submit.disabled = busy || !privacy?.checked;
@@ -186,6 +194,7 @@ function bindForm(root: HTMLElement) {
   form.addEventListener(
     "input",
     (event) => {
+      void loadFormState();
       const target = event.target as HTMLInputElement | HTMLTextAreaElement;
       if (!started && target.value && target.name !== "honeypot") {
         started = true;
@@ -200,18 +209,23 @@ function bindForm(root: HTMLElement) {
     { signal: events.signal },
   );
 
+  const prepareTurnstile = () => {
+    if (!turnstilePromise && turnstileSlot) {
+      turnstilePromise = loadTurnstile(turnstileSlot).then((result) => {
+        if (destroyed) {
+          result?.destroy();
+        } else {
+          turnstile = result;
+        }
+      });
+    }
+  };
+
   form.addEventListener(
     "focusin",
     () => {
-      if (!turnstilePromise && turnstileSlot) {
-        turnstilePromise = loadTurnstile(turnstileSlot).then((result) => {
-          if (destroyed) {
-            result?.destroy();
-          } else {
-            turnstile = result;
-          }
-        });
-      }
+      prepareTurnstile();
+      void loadFormState();
     },
     { signal: events.signal },
   );
@@ -226,19 +240,32 @@ function bindForm(root: HTMLElement) {
       clearErrors();
       setStatus(null);
 
-      const parsed = validateContactForm(readContactForm(form));
-      if (!parsed.ok) {
-        for (const [name, message] of Object.entries(parsed.errors)) {
-          if (message) {
-            setFieldError(name, message);
-          }
-        }
-        return;
-      }
-
+      const data = new FormData(form);
       submitting = true;
-      setBusy(true);
+      let busy = false;
       try {
+        const formState = await loadFormState();
+        if (destroyed) {
+          return;
+        }
+        if (!formState) {
+          setStatus("error", CONTACT_FAIL_MESSAGE);
+          return;
+        }
+
+        const parsed = formState.validateContactForm(formState.readContactForm(data));
+        if (!parsed.ok) {
+          for (const [name, message] of Object.entries(parsed.errors)) {
+            if (message) {
+              setFieldError(name, message);
+            }
+          }
+          return;
+        }
+
+        busy = true;
+        setBusy(true);
+        prepareTurnstile();
         if (turnstilePromise) {
           await turnstilePromise;
         }
@@ -261,7 +288,7 @@ function bindForm(root: HTMLElement) {
         }
 
         try {
-          const result = await orpc.contact.submit({
+          const result = await formState.submitContactForm({
             ...parsed.data,
             turnstileToken,
           });
@@ -279,7 +306,7 @@ function bindForm(root: HTMLElement) {
               duration_ms: elapsedMs,
             });
           } else {
-            setStatus("error", result.error || FAIL_FALLBACK);
+            setStatus("error", result.error || CONTACT_FAIL_MESSAGE);
             trackContactFormSubmitted({
               outcome: "error",
               error_reason: result.error ?? "rejected_by_backend",
@@ -291,7 +318,7 @@ function bindForm(root: HTMLElement) {
           if (destroyed) {
             return;
           }
-          setStatus("error", FAIL_FALLBACK);
+          setStatus("error", CONTACT_FAIL_MESSAGE);
           trackContactFormSubmitted({
             outcome: "error",
             error_reason: "network_or_mutation_failure",
@@ -301,7 +328,7 @@ function bindForm(root: HTMLElement) {
         }
       } finally {
         submitting = false;
-        if (!destroyed) {
+        if (busy && !destroyed) {
           setBusy(false);
         }
       }

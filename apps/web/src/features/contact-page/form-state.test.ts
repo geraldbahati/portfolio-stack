@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { GREETINGS, PAGE_HEADING, PHONE_DISPLAY, WHATSAPP_HREF } from "./copy";
 import { validateContactForm } from "./form-state";
+
+vi.mock("../../lib/data/orpc", () => ({ orpc: {} }));
 
 describe("contact page copy", () => {
   it("keeps the live-site heading, greetings, and channels", () => {
