@@ -58,7 +58,8 @@ export const IMAGE_PRESETS = {
     // a stylised frame, so the ladder stops at 720 rather than chasing DPR 2.
     widths: [360, 520, 720],
     quality: 68,
-    sizes: "(max-width: 1023px) min(90vw, 500px), 600px",
+    sizes:
+      "(max-width: 1023px) min(100vw - 6rem, 320px), (max-height: 800px) and (max-width: 1440px) calc(420px - 4rem), min(50vw - 8rem, 450px)",
   },
   // The panel backdrop sits under `filter: blur(10px)`, so it only has to
   // supply colour. Anything sharper is bytes the viewer cannot resolve.
