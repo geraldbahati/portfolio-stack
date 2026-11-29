@@ -47,7 +47,7 @@ export function projectMediaAssets(
     return {
       hlsSrc: urls.hls,
       posterSrc: project.poster ?? generated,
-      nativePoster: getStreamThumbnail(uid, { width: 800, fit: "crop" }, env.streamCustomer),
+      nativePoster: generated,
       srcset: buildStreamPosterSrcset(
         uid,
         PROJECT_CARD_WIDTHS,
