@@ -17,6 +17,12 @@ Read by Claude (CLAUDE.md), Codex (AGENTS.md) and Antigravity (GEMINI.md); the o
 - If an optimisation cannot keep that identical, skip it and say why instead of changing the experience.
 - docs/performance-audit.md is the source of truth for what to optimise; its "Existing strengths to preserve" list must stay intact.
 
+## Code quality
+- Write clean, idiomatic code that matches the surrounding style. Prefer small, readable changes over clever ones.
+- No unnecessary comments: don't narrate what the code does, leave no commented-out code, TODOs or change logs. Comment only a non-obvious why.
+- No unnecessary tests: add or update a test only when it guards real behaviour your change could break. Don't write tests that restate the implementation or pad coverage.
+- No stray debug output, dead code or unused exports.
+
 ## Parallel agents
 - Only the dependency agent edits package.json files or bun.lock. If your task needs a new package, stop and say so.
 - Stay inside your own worktree and files in your task's scope.
