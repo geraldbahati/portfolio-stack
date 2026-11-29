@@ -7,19 +7,20 @@ import Info from "../features/info/Info.astro";
 import { FAQ_ENTRIES, PROJECTS_DIVIDER } from "../features/projects-faq/copy";
 import ProjectsFaq from "../features/projects-faq/ProjectsFaq.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { loadPublishedProjects } from "../lib/data/projects";
+import { loadPublishedProjectsWithSettings } from "../lib/data/public-page";
 import * as publicData from "../lib/data/public-request";
 import { hero } from "../lib/images/site-images";
 import { homepageJsonLd } from "../lib/seo/json-ld";
 import { PAGE_COPY } from "../lib/seo/page-copy";
 
-let projects: Awaited<ReturnType<typeof loadPublishedProjects>>;
+let pageData: Awaited<ReturnType<typeof loadPublishedProjectsWithSettings>>;
 try {
-  projects = await loadPublishedProjects();
+  pageData = await loadPublishedProjectsWithSettings();
 } catch (error) {
   if (!(error instanceof publicData.PublicDataUnavailableError)) throw error;
   return publicData.serviceUnavailable(await Astro.rewrite("/500"));
 }
+const { projects, siteSettings } = pageData;
 ---
 
 <SiteLayout
@@ -31,6 +32,7 @@ try {
   jsonLd={homepageJsonLd(FAQ_ENTRIES)}
   lcpImage={hero.preload}
   preconnectStream
+  siteSettings={siteSettings}
 >
   <HeroBio />
   <section class="relative bg-white py-16 text-foreground sm:py-20 lg:py-24">
