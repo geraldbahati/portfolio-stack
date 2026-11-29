@@ -22,6 +22,8 @@ describe("projectMediaAssets", () => {
     expect(assets.srcset).toContain("width=400");
     expect(assets.srcset).toContain(" 400w, ");
     expect(assets.srcset).toContain("1080w");
+    expect(assets.nativePoster).toContain("time=1s");
+    expect(assets.srcset).toContain(`${assets.nativePoster} 800w`);
     expect(assets.sizes).toBe(IMAGE_PRESETS.projectCard.sizes);
   });
 
