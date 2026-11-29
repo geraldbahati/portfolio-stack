@@ -63,7 +63,7 @@ describe("bindProjectMedia", () => {
           data-media-type="video"
           data-media-src="https://video.test/manifest.m3u8"
         >
-          <picture data-project-poster></picture>
+          <picture data-project-poster><img src="https://video.test/poster.jpg" /></picture>
           <video muted></video>
         </article>
       </main>
@@ -85,11 +85,14 @@ describe("bindProjectMedia", () => {
     const root = document.querySelector<HTMLElement>("main");
     const card = document.querySelector<HTMLElement>("[data-project-card]");
     const poster = document.querySelector<HTMLElement>("[data-project-poster]");
+    const image = poster?.querySelector("img");
     const video = document.querySelector("video");
-    if (!root || !card || !poster || !video) {
+    if (!root || !card || !poster || !image || !video) {
       throw new Error("Project card fixture is incomplete");
     }
 
+    const selectedPoster = "https://video.test/poster.jpg?time=1s&width=400";
+    Object.defineProperty(image, "currentSrc", { value: selectedPoster });
     let paused = true;
     Object.defineProperty(video, "paused", { configurable: true, get: () => paused });
     Object.defineProperty(video, "ended", { configurable: true, get: () => false });
@@ -129,6 +132,7 @@ describe("bindProjectMedia", () => {
     expect(initHlsMock).not.toHaveBeenCalled();
 
     proximity?.trigger(card, 0, false);
+    expect(video.hasAttribute("poster")).toBe(false);
     expect(initHlsMock).not.toHaveBeenCalled();
 
     proximity?.trigger(card, 0.01, true);
@@ -136,6 +140,7 @@ describe("bindProjectMedia", () => {
     await Promise.resolve();
 
     expect(initHlsMock).toHaveBeenCalledOnce();
+    expect(video.poster).toBe(selectedPoster);
     expect(hls.startLoad).toHaveBeenCalledOnce();
     expect(video.play).not.toHaveBeenCalled();
     expect(poster.classList.contains("is-off")).toBe(false);

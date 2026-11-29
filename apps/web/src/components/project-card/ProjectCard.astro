@@ -105,7 +105,6 @@ const badges = showBadges ? (project.badges ?? []) : [];
       playback && project.type === "video" && (
         <video
           class="project-card__video"
-          poster={media.nativePoster ?? undefined}
           muted
           loop
           playsinline

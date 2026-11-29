@@ -228,6 +228,10 @@ export function bindProjectMedia(root: HTMLElement) {
     }
 
     player.activated = true;
+    const posterUrl = player.poster?.querySelector("img")?.currentSrc;
+    if (posterUrl && player.video.poster !== posterUrl) {
+      player.video.poster = posterUrl;
+    }
     player.video.preload = "metadata";
     syncAll();
     await attachSource(player);
