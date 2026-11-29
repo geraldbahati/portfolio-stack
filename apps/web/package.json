@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "bunx --bun astro build --config astro.verify.config.mjs",
-    "check-types": "bunx --bun astro check",
-    "astro": "bunx --bun astro",
-    "dev:bare": "bunx --bun astro dev"
+    "check-types": "astro check",
+    "astro": "astro",
+    "dev:bare": "astro dev"
   },
   "dependencies": {
     "@fontsource-variable/syne": "^5.2.8",
