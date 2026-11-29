@@ -15,24 +15,24 @@
     "@portfolio-stack/analytics": "workspace:*",
     "@portfolio-stack/api": "workspace:*",
     "@portfolio-stack/media": "workspace:*",
-    "astro": "^7.1.5",
+    "astro": "^7.4.13",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
     "hls.js": "^1.6.15",
-    "sanitize-html": "^2.17.7",
+    "sanitize-html": "^2.18.2",
     "sharp": "^0.34.5",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@alchemy.run/cloudflare-frameworks": "2.0.0-beta.72",
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "@cloudflare/workers-types": "catalog:",
     "@portfolio-stack/config": "workspace:*",
     "@posthog/rollup-plugin": "^1.6.1",
     "@tailwindcss/vite": "^4.3.3",
-    "@types/sanitize-html": "^2.16.1",
+    "@types/sanitize-html": "^2.16.2",
     "tailwindcss": "^4.3.3",
     "typescript": "catalog:",
-    "vite": "^8.2.2"
+    "vite": "^8.4.0"
   }
 }
