@@ -16,7 +16,7 @@ describe("contact CTA copy", () => {
     expect(CONTACT_HEADING_LEFT).toBe("Let's discuss");
     expect(CONTACT_HEADING_RIGHT).toBe("your project");
     expect(CONTACT_CTA_LABEL).toBe("Let's work together");
-    expect(CONTACT_ARIA).toBe("Navigate to contact page to discuss your project");
+    expect(CONTACT_ARIA).toBe("Let's discuss your project");
     expect(CONTACT_VIDEO_SRC).toBe("/cta-video.mp4");
     expect(LEFT_SCRAMBLE_SPEED).toBe(0.1);
     expect(RIGHT_SCRAMBLE_SPEED).toBe(0.04);

@@ -31,8 +31,8 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@posthog/core": "^1.48.6",
-    "posthog-js": "^1.407.2",
+    "@posthog/core": "^1.69.2",
+    "posthog-js": "^1.455.4",
     "zod": "catalog:"
   },
   "devDependencies": {
