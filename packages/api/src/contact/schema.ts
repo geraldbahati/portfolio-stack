@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const CONTACT_EMAIL = "contact@geraldbahati.dev";
+export { CONTACT_EMAIL } from "./constants";
 
 export const contactFormSchema = z.object({
   name: z

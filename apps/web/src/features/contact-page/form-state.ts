@@ -1,12 +1,13 @@
 import {
-  CONTACT_EMAIL,
   type ContactFormValues,
+  type ContactSubmitInput,
   contactFormSchema,
   flattenContactErrors,
 } from "@portfolio-stack/api/contact";
 
-export function readContactForm(form: HTMLFormElement): Record<string, unknown> {
-  const data = new FormData(form);
+import { orpc } from "../../lib/data/orpc";
+
+export function readContactForm(data: FormData): Record<string, unknown> {
   return {
     name: String(data.get("name") ?? ""),
     email: String(data.get("email") ?? ""),
@@ -24,6 +25,8 @@ export function validateContactForm(raw: Record<string, unknown>) {
   return { ok: false as const, errors: flattenContactErrors(parsed.error) };
 }
 
-export const FAIL_FALLBACK = `The form could not be sent. Please try again or email ${CONTACT_EMAIL}.`;
+export function submitContactForm(data: ContactSubmitInput) {
+  return orpc.contact.submit(data);
+}
 
 export type { ContactFormValues };
