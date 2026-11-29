@@ -435,7 +435,7 @@ test.describe("public portfolio", () => {
       // because the Astro dev toolbar injects h1s of its own outside it.
       const heading = page.locator("main h1");
       await expect(heading).toHaveCount(1);
-      expect((await heading.innerText()).trim().length).toBeGreaterThan(0);
+      await expect(heading).toHaveText(/\S/);
     }
   });
 
