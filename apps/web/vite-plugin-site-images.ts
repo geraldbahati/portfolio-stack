@@ -75,7 +75,7 @@ async function encodePreset(
   const metadata = await sharp(input, { failOn: "none" }).rotate().metadata();
   const width = metadata.width ?? spec.widths[spec.widths.length - 1] ?? 1;
   const height = metadata.height ?? width;
-  const mtime = String((await stat(filePath)).mtimeMs);
+  const sourceHash = createHash("sha1").update(input).digest("hex");
   const stem = basename(filePath, extname(filePath));
   const widths = fitWidths(spec.widths, width);
 
@@ -95,13 +95,13 @@ async function encodePreset(
 
     for (const targetWidth of widths) {
       const key = cacheName([
-        filePath,
-        mtime,
+        sourceHash,
+        sharp.versions.vips,
         preset,
         String(targetWidth),
         format,
         String(quality),
-        "v4",
+        "v5",
       ]);
       const fileName = `${stem}-${preset}-${targetWidth}.${key}.${format}`;
       const dest = join(outDir, fileName);
