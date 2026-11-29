@@ -2,20 +2,21 @@
 import { PUBLIC_IMAGE_TRANSFORM_ZONE, PUBLIC_STREAM_CUSTOMER } from "astro:env/client";
 import ProjectsIndex from "../features/projects-index/ProjectsIndex.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { loadPublishedProjects } from "../lib/data/projects";
+import { loadPublishedProjectsWithSettings } from "../lib/data/public-page";
 import * as publicData from "../lib/data/public-request";
 import { IMAGE_PRESETS } from "../lib/images/image-presets";
 import { projectMediaAssets, projectPosterPreload } from "../lib/project-media/poster";
 import { projectsIndexJsonLd } from "../lib/seo/json-ld";
 import { PAGE_COPY } from "../lib/seo/page-copy";
 
-let projects: Awaited<ReturnType<typeof loadPublishedProjects>>;
+let pageData: Awaited<ReturnType<typeof loadPublishedProjectsWithSettings>>;
 try {
-  projects = await loadPublishedProjects();
+  pageData = await loadPublishedProjectsWithSettings();
 } catch (error) {
   if (!(error instanceof publicData.PublicDataUnavailableError)) throw error;
   return publicData.serviceUnavailable(await Astro.rewrite("/500"));
 }
+const { projects, siteSettings } = pageData;
 const first = projects[0];
 const media = first
   ? projectMediaAssets(
@@ -39,6 +40,7 @@ const lcpImage = media ? projectPosterPreload(media) : null;
   preconnectStream
   ogImage={media?.posterSrc ?? undefined}
   ogImageAlt={first ? `${first.title} — case study preview` : undefined}
+  siteSettings={siteSettings}
 >
   <ProjectsIndex projects={projects} />
 </SiteLayout>
