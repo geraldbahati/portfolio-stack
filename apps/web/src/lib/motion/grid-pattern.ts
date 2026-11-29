@@ -12,6 +12,12 @@ type Square = {
   scale: number;
 };
 
+type PointerSample = {
+  x: number;
+  y: number;
+  target: EventTarget | null;
+};
+
 export function surroundingCells(
   cx: number,
   cy: number,
@@ -44,12 +50,13 @@ export function mountGridPattern(slot: HTMLElement) {
 
   const pool: SVGRectElement[] = [];
   const trail: Square[] = [];
+  const pendingPointers: PointerSample[] = [];
   let current: { x: number; y: number } | null = null;
   let surrounding: Array<{ x: number; y: number }> = [];
   let moving = false;
   let leaveTimer = 0;
   let raf = 0;
-  let scrollRaf = 0;
+  let pendingScroll = false;
   let lastPointer: { x: number; y: number } | null = null;
   const primary =
     getComputedStyle(document.documentElement).getPropertyValue("--color-primary").trim() ||
@@ -71,6 +78,7 @@ export function mountGridPattern(slot: HTMLElement) {
   const tick = () => {
     raf = 0;
     const now = Date.now();
+    flushPointers(now);
     const live = trail.filter((square) => now - square.timestamp < TRAIL_MS);
     trail.length = 0;
     trail.push(...live);
@@ -126,87 +134,114 @@ export function mountGridPattern(slot: HTMLElement) {
     }
   };
 
-  const clearHover = () => {
+  const clearHoverState = () => {
     current = null;
     surrounding = [];
     moving = false;
+  };
+
+  const clearHover = () => {
+    clearHoverState();
     schedule();
   };
 
-  const applyPointer = (clientX: number, clientY: number, target: EventTarget | null) => {
-    if ((target as Element | null)?.closest?.(".grid-interaction-blocked")) {
-      clearHover();
+  const flushPointers = (now: number) => {
+    if (pendingPointers.length === 0 && !pendingScroll) {
       return;
     }
 
-    const bounds = svg.getBoundingClientRect();
-    const x = clientX - bounds.left;
-    const y = clientY - bounds.top;
-    if (x < 0 || y < 0 || x > bounds.width || y > bounds.height) {
-      clearHover();
-      return;
-    }
+    let bounds: DOMRect | null = null;
+    let hasActiveMove = false;
 
-    const gridX = Math.floor(x / GRID_CELL);
-    const gridY = Math.floor(y / GRID_CELL);
-    moving = true;
-    window.clearTimeout(leaveTimer);
-    leaveTimer = window.setTimeout(() => {
-      moving = false;
-      current = null;
-      surrounding = [];
-      schedule();
-    }, 100);
+    const applySample = (clientX: number, clientY: number, target: EventTarget | null) => {
+      if ((target as Element | null)?.closest?.(".grid-interaction-blocked")) {
+        clearHoverState();
+        hasActiveMove = false;
+        return;
+      }
 
-    if (!current || current.x !== gridX || current.y !== gridY) {
-      if (current) {
-        const timestamp = Date.now();
-        trail.push({
-          x: current.x,
-          y: current.y,
-          timestamp,
-          isCenter: true,
-          opacity: 0.8,
-          scale: 0.8,
-        });
-        for (const cell of surrounding) {
+      bounds ??= svg.getBoundingClientRect();
+      const x = clientX - bounds.left;
+      const y = clientY - bounds.top;
+      if (x < 0 || y < 0 || x > bounds.width || y > bounds.height) {
+        clearHoverState();
+        hasActiveMove = false;
+        return;
+      }
+
+      const gridX = Math.floor(x / GRID_CELL);
+      const gridY = Math.floor(y / GRID_CELL);
+      moving = true;
+      hasActiveMove = true;
+
+      if (!current || current.x !== gridX || current.y !== gridY) {
+        if (current) {
           trail.push({
-            x: cell.x,
-            y: cell.y,
-            timestamp,
-            isCenter: false,
-            opacity: 0.6,
+            x: current.x,
+            y: current.y,
+            timestamp: now,
+            isCenter: true,
+            opacity: 0.8,
             scale: 0.8,
           });
+          for (const cell of surrounding) {
+            trail.push({
+              x: cell.x,
+              y: cell.y,
+              timestamp: now,
+              isCenter: false,
+              opacity: 0.6,
+              scale: 0.8,
+            });
+          }
         }
+        current = { x: gridX, y: gridY };
+        surrounding = surroundingCells(gridX, gridY);
       }
-      current = { x: gridX, y: gridY };
-      surrounding = surroundingCells(gridX, gridY);
+    };
+
+    for (const sample of pendingPointers) {
+      applySample(sample.x, sample.y, sample.target);
+    }
+    pendingPointers.length = 0;
+
+    if (pendingScroll) {
+      pendingScroll = false;
+      if (lastPointer) {
+        applySample(
+          lastPointer.x,
+          lastPointer.y,
+          document.elementFromPoint(lastPointer.x, lastPointer.y),
+        );
+      }
     }
 
-    schedule();
+    window.clearTimeout(leaveTimer);
+    if (hasActiveMove) {
+      leaveTimer = window.setTimeout(() => {
+        if (pendingPointers.length > 0 || pendingScroll) {
+          return;
+        }
+        clearHover();
+      }, 100);
+    } else {
+      leaveTimer = 0;
+    }
   };
 
   const onMove = (event: PointerEvent) => {
     lastPointer = { x: event.clientX, y: event.clientY };
-    applyPointer(event.clientX, event.clientY, event.target);
+    pendingPointers.push({ x: event.clientX, y: event.clientY, target: event.target });
+    pendingScroll = false;
+    schedule();
   };
 
   const onScroll = () => {
-    if (!lastPointer || scrollRaf !== 0) {
+    if (!lastPointer) {
       return;
     }
-    scrollRaf = requestAnimationFrame(() => {
-      scrollRaf = 0;
-      if (!lastPointer) {
-        return;
-      }
-      applyPointer(
-        lastPointer.x,
-        lastPointer.y,
-        document.elementFromPoint(lastPointer.x, lastPointer.y),
-      );
-    });
+    pendingScroll = true;
+    schedule();
   };
 
   let listening = false;
@@ -227,11 +262,10 @@ export function mountGridPattern(slot: HTMLElement) {
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("scroll", onScroll);
     lastPointer = null;
+    pendingPointers.length = 0;
+    pendingScroll = false;
     window.clearTimeout(leaveTimer);
-    if (scrollRaf !== 0) {
-      cancelAnimationFrame(scrollRaf);
-      scrollRaf = 0;
-    }
+    leaveTimer = 0;
     clearHover();
   };
 
