@@ -6,7 +6,10 @@ import {
   PUBLIC_STREAM_CUSTOMER,
 } from "astro:env/client";
 import syneLatin from "@fontsource-variable/syne/files/syne-latin-wght-normal.woff2?url";
-import { socialLinksFromSettings } from "@portfolio-stack/api/site-settings";
+import {
+  type PublicSiteSettings,
+  socialLinksFromSettings,
+} from "@portfolio-stack/api/site-settings";
 
 import ConsentBanner from "../components/ConsentBanner.astro";
 import Footer from "../components/Footer.astro";
@@ -46,6 +49,7 @@ interface Props {
   robots?: string;
   keywords?: readonly string[];
   jsonLd?: unknown;
+  siteSettings?: PublicSiteSettings;
 }
 
 const {
@@ -63,6 +67,7 @@ const {
   robots,
   keywords = SITE_KEYWORDS,
   jsonLd = personJsonLd(),
+  siteSettings: preloadedSiteSettings,
 } = Astro.props;
 
 const canonical = canonicalUrl(Astro.url.pathname);
@@ -87,7 +92,7 @@ const socialImage = ogImage ?? OG_IMAGE_URL;
 const socialImageAlt = ogImageAlt ?? (ogImage ? title : OG_IMAGE.alt);
 const isDefaultSocialImage = socialImage === OG_IMAGE_URL;
 
-const siteSettings = await loadPublicSiteSettings();
+const siteSettings = preloadedSiteSettings ?? (await loadPublicSiteSettings());
 const socialLinks = socialLinksFromSettings(siteSettings);
 const socialProfiles = socialLinks
   .filter((profile) => profile.id !== "whatsapp")

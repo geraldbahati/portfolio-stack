@@ -2,7 +2,7 @@
 import { PUBLIC_IMAGE_TRANSFORM_ZONE } from "astro:env/client";
 import ProjectDetail from "../../features/project-detail/ProjectDetail.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
-import { loadPublishedProject } from "../../lib/data/projects";
+import { loadPublishedProjectWithSettings } from "../../lib/data/public-page";
 import * as publicData from "../../lib/data/public-request";
 import { projectHeroImage, projectOgImage } from "../../lib/images/remote-image";
 import { projectWorkJsonLd } from "../../lib/seo/json-ld";
@@ -15,18 +15,20 @@ if (!slug) {
   return Astro.rewrite("/404");
 }
 
-let study: Awaited<ReturnType<typeof loadPublishedProject>>;
+let pageData: Awaited<ReturnType<typeof loadPublishedProjectWithSettings>>;
 try {
-  study = await loadPublishedProject(slug);
+  pageData = await loadPublishedProjectWithSettings(slug);
 } catch (error) {
   if (!(error instanceof publicData.PublicDataUnavailableError)) throw error;
   return publicData.serviceUnavailable(await Astro.rewrite("/500"));
 }
 
-if (!study) {
+if (!pageData) {
   Astro.response.status = 404;
   return Astro.rewrite("/404");
 }
+
+const { study, siteSettings } = pageData;
 
 const copy = projectPageCopy({
   slug: study.project.id,
@@ -52,6 +54,7 @@ const ogImage = projectOgImage(heroUrl ?? study.project.poster, PUBLIC_IMAGE_TRA
   publishedTime={study.project.createdAt}
   modifiedTime={study.project.updatedAt}
   lcpImage={heroImage?.preload}
+  siteSettings={siteSettings}
   jsonLd={projectWorkJsonLd({
     slug: study.project.id,
     name: study.project.title,
