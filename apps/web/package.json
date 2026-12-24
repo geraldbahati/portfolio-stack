@@ -28,6 +28,7 @@
     "@astrojs/check": "^0.9.12",
     "@cloudflare/workers-types": "catalog:",
     "@portfolio-stack/config": "workspace:*",
+    "@posthog/cli": "~0.16.2",
     "@posthog/rollup-plugin": "^1.6.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/sanitize-html": "^2.16.2",
