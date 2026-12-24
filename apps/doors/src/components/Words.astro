@@ -1,0 +1,204 @@
+---
+import type { Film } from "../engine/types";
+import type { Content } from "../lib/content";
+import { JOBS, STACK } from "../lib/experience";
+import { canonicalPath, DOORS, pathTo, roomInfo } from "../lib/rooms";
+import { graphFor, INTRODUCTION, metaFor, OFFER, type Page, toScript } from "../lib/seo";
+
+interface Props {
+  page: Page;
+  content: Promise<Content>;
+}
+
+const { page } = Astro.props;
+const { project, room } = page;
+const content = await Astro.props.content;
+const { contacts, projects } = content;
+const { origin } = Astro.url;
+const graph = graphFor(page, content, origin);
+
+const films = projects.flatMap((each): Film[] => {
+  const { client, film, live, path, tagline, tags, title, year } = each;
+  if (!film) return [];
+  const about = metaFor({ room: roomInfo("cinema"), project: each }, origin);
+  return [
+    { page: { path, title: about.title }, title, tagline, year, client, tags, live, ...film },
+  ];
+});
+/** Whoever comes for one project sees that one first, and then the others in their order. */
+const first = Math.max(
+  0,
+  films.findIndex(({ page: { path } }) => path === project?.path),
+);
+const reel = [...films.slice(first), ...films.slice(0, first)];
+
+const isHome = canonicalPath(room) === "/";
+const [toProjects, toExperience, toContact] = DOORS.map(pathTo);
+const others = [roomInfo("threshold"), ...DOORS].filter(({ id }) => project || id !== room.id);
+---
+
+{/* What the rooms say, for everybody who reads them instead of walking through them. */}
+<article class="plain">
+  {
+    isHome && (
+      <>
+        <h1>Gerald Bahati</h1>
+        <p>{INTRODUCTION}</p>
+        <p>{OFFER}</p>
+        <h2>
+          <a href={toProjects}>Projects</a>
+        </h2>
+        <ul>
+          {projects.map(({ path, tagline, title }) => (
+            <li>
+              <a href={path}>{title}</a>: {tagline}
+            </li>
+          ))}
+        </ul>
+        <h2>
+          <a href={toExperience}>Experience</a>
+        </h2>
+        <ul>
+          {JOBS.map(({ employer, role, years }) => (
+            <li>
+              {role}, {employer}, {years}
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+  {
+    project && (
+      <>
+        <h1>{project.title}</h1>
+        <p>
+          <b>{project.tagline}.</b> {project.description}
+        </p>
+        {project.live && (
+          <p>
+            <a href={project.live}>See {project.title} live</a>
+          </p>
+        )}
+        <h2>What it has</h2>
+        <ul>
+          {project.features.map((feature) => (
+            <li>{feature}</li>
+          ))}
+        </ul>
+        <h2>What I did</h2>
+        <p>{project.services.join(", ")}.</p>
+        <p>{[project.year, project.client].filter(Boolean).join(", ")}</p>
+        <h2>More projects</h2>
+        <ul>
+          {projects
+            .filter(({ path }) => path !== project.path)
+            .map(({ path, tagline, title }) => (
+              <li>
+                <a href={path}>{title}</a>: {tagline}
+              </li>
+            ))}
+        </ul>
+      </>
+    )
+  }
+  {
+    room.id === "cinema" && !project && (
+      <>
+        <h1>Projects by Gerald Bahati</h1>
+        <p>{INTRODUCTION}</p>
+        {projects.map(({ client, live, path, tagline, tags, title, year }) => (
+          <section>
+            <h2>
+              <a href={path}>{title}</a>
+            </h2>
+            <p>{tagline}</p>
+            <p>
+              {[year, client, ...tags].filter(Boolean).join(", ")}.{" "}
+              {live && <a href={live}>See {title} live</a>}
+            </p>
+          </section>
+        ))}
+      </>
+    )
+  }
+  {
+    room.id === "port" && (
+      <>
+        <h1>Experience of Gerald Bahati</h1>
+        <p>{INTRODUCTION}</p>
+        {JOBS.map(({ employer, role, text, tools, years }) => (
+          <section>
+            <h2>
+              {role}, {employer}
+            </h2>
+            <p>
+              <b>{years}.</b> {text}
+            </p>
+            <p>{tools.join(", ")}</p>
+          </section>
+        ))}
+      </>
+    )
+  }
+  {
+    (isHome || room.id === "port") && (
+      <>
+        <h2>Tech stack</h2>
+        <dl>
+          {STACK.map(({ name, tags }) => (
+            <>
+              <dt>{name}</dt>
+              <dd>{tags.join(", ")}</dd>
+            </>
+          ))}
+        </dl>
+      </>
+    )
+  }
+  {
+    isHome && (
+      <h2>
+        <a href={toContact}>Contact</a>
+      </h2>
+    )
+  }
+  {
+    room.id === "street" && (
+      <>
+        <h1>Contact Gerald Bahati</h1>
+        <p>{INTRODUCTION}</p>
+      </>
+    )
+  }
+  {
+    (isHome || room.id === "street") && (
+      <ul>
+        {contacts.map(({ handle, href, id, label }) => (
+          <li>
+            {label}:{" "}
+            <a href={href} rel={id === "email" ? undefined : "me"}>
+              {handle}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {
+    !isHome && (
+      <nav aria-label="Rooms">
+        <ul>
+          {others.map((other) => (
+            <li>
+              <a href={pathTo(other)}>{other.name}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+</article>
+
+<script type="application/json" id="content" set:html={toScript({ films: reel, contacts })} />
+<script type="application/ld+json" set:html={toScript(graph)} />

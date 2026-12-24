@@ -2,6 +2,10 @@ import type { APIContext } from "astro";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("astro:env/client", () => ({ PUBLIC_SERVER_URL: "http://localhost:3000" }));
+vi.mock("astro:env/server", () => ({
+  PUBLIC_HOSTNAME: undefined,
+  PUBLIC_DASHBOARD_HOSTNAME: undefined,
+}));
 vi.mock("astro:middleware", () => ({ defineMiddleware: (handler: unknown) => handler }));
 vi.mock("./lib/seo/site", () => ({ canonicalRedirectFor: () => null }));
 const captureException = vi.fn();

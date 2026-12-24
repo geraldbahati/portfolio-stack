@@ -5,6 +5,7 @@ import AdminHeader from "../../../components/admin/AdminHeader.astro";
 import AdminNotice from "../../../components/admin/AdminNotice.astro";
 import AdminLayout from "../../../layouts/AdminLayout.astro";
 import { createServerOrpc } from "../../../lib/data/orpc";
+import { SITE_URL } from "../../../lib/seo/site";
 
 const admin = Astro.locals.admin;
 if (!admin) return Astro.redirect("/login?returnTo=%2Fadmin%2Fsettings", 302);
@@ -45,7 +46,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-KE", {
     title="Settings"
     description="Update the shared professional details and social profiles used by the site navigation and footer."
   >
-    <a slot="actions" href="/" target="_blank" rel="noopener noreferrer" class="admin-button admin-button--secondary">View live portfolio</a>
+    <a slot="actions" href={SITE_URL} target="_blank" rel="noopener noreferrer" class="admin-button admin-button--secondary">View live portfolio</a>
   </AdminHeader>
 
   {notice && notices[notice] && <AdminNotice kind="success" message={notices[notice]} />}

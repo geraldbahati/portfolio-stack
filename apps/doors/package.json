@@ -1,0 +1,28 @@
+{
+  "name": "doors",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4322",
+    "build": "bunx --bun astro build --config astro.verify.config.mjs",
+    "check-types": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@fontsource-variable/syne": "^5.2.8",
+    "@orpc/client": "catalog:",
+    "@portfolio-stack/api": "workspace:*",
+    "astro": "^7.4.13",
+    "hls.js": "^1.6.15",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare-frameworks": "2.0.0-beta.72",
+    "@astrojs/check": "^0.9.12",
+    "@portfolio-stack/config": "workspace:*",
+    "@types/three": "^0.188.0",
+    "typescript": "catalog:",
+    "vite": "^8.4.0"
+  }
+}

@@ -37,6 +37,7 @@
     "db:seed-admin": "bun packages/auth/src/seed-admin-cli.ts",
     "db:seed-projects": "bun packages/db/src/seeds/cli.ts",
     "dev:web": "turbo run dev -F web --",
+    "dev:doors": "turbo run dev -F doors --",
     "dev:server": "turbo run dev -F server --",
     "db:generate": "turbo run db:generate -F @portfolio-stack/db --",
     "deploy": "turbo run deploy -F @portfolio-stack/infra --",

@@ -35,7 +35,14 @@
     "deploy": {
       "cache": false,
       "interactive": true,
-      "passThroughEnv": ["PORTFOLIO_ENV", "WEB_DOMAIN", "WEB_REDIRECT_DOMAINS"]
+      "passThroughEnv": [
+        "PORTFOLIO_ENV",
+        "WEB_DOMAIN",
+        "WEB_REDIRECT_DOMAINS",
+        "ADMIN_DOMAIN",
+        "DOORS_DOMAIN",
+        "DOORS_REDIRECT_DOMAINS"
+      ]
     },
     "destroy": {
       "cache": false,

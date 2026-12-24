@@ -23,10 +23,18 @@ const webDevPort = isE2e ? 4421 : 4321;
 const r2BucketName = process.env.R2_BUCKET_NAME ?? "portfolio-media";
 const serverDomain = process.env.SERVER_DOMAIN?.trim();
 const webDomain = process.env.WEB_DOMAIN?.trim();
-const webRedirectDomains = (process.env.WEB_REDIRECT_DOMAINS ?? "")
-  .split(",")
-  .map((domain) => domain.trim())
-  .filter(Boolean);
+const adminDomain = process.env.ADMIN_DOMAIN?.trim();
+const doorsDomain = isE2e ? undefined : process.env.DOORS_DOMAIN?.trim();
+
+/** A hostname, and whatever others the same Worker answers. */
+function domainWith(name: string, ...others: (string | undefined)[]) {
+  const aliases = others
+    .flatMap((list) => list?.split(",") ?? [])
+    .map((domain) => domain.trim())
+    .filter(Boolean);
+  return { name, ...(aliases.length > 0 ? { aliases } : {}) };
+}
+
 // Latest date supported by the pinned workerd build. Advance this together
 // with Alchemy/workerd so local and deployed runtimes stay reproducible.
 const WORKERS_COMPATIBILITY_DATE = "2026-07-11";
@@ -43,9 +51,13 @@ export const media = Cloudflare.R2.Bucket("media", {
   cors: [
     {
       allowedOrigins: [
-        "https://geraldbahati.dev",
-        "https://www.geraldbahati.dev",
-        "http://localhost:3000",
+        ...new Set([
+          "https://geraldbahati.dev",
+          "https://www.geraldbahati.dev",
+          "http://localhost:3000",
+          // The dashboard uploads from wherever it is served.
+          ...[webDomain, adminDomain].filter(Boolean).map((domain) => `https://${domain}`),
+        ]),
       ],
       allowedMethods: ["GET", "HEAD", "PUT"],
       allowedHeaders: ["*"],
@@ -136,10 +148,7 @@ export default Alchemy.Stack(
       // Aliases, not Alchemy `redirects`: that writes a zone ruleset rule, which
       // Cloudflare's OAuth scopes cannot grant. The middleware issues the 301.
       domain: webDomain
-        ? {
-            name: webDomain,
-            ...(webRedirectDomains.length > 0 ? { aliases: webRedirectDomains } : {}),
-          }
+        ? domainWith(webDomain, process.env.WEB_REDIRECT_DOMAINS, adminDomain)
         : undefined,
       workersDev: !webDomain,
       observability: {
@@ -151,6 +160,8 @@ export default Alchemy.Stack(
         SESSION: Cloudflare.KV.Namespace("session"),
         IMAGES: Cloudflare.Images.Images(),
         PUBLIC_SERVER_URL: serverWorker.url.as<string>(),
+        PUBLIC_HOSTNAME: webDomain ?? "",
+        PUBLIC_DASHBOARD_HOSTNAME: adminDomain ?? "",
         PUBLIC_POSTHOG_KEY: optionalString("PUBLIC_POSTHOG_KEY"),
         PUBLIC_POSTHOG_HOST: optionalString("PUBLIC_POSTHOG_HOST", "/gbx"),
         PUBLIC_TURNSTILE_SITE_KEY: optionalString("PUBLIC_TURNSTILE_SITE_KEY"),
@@ -180,9 +191,34 @@ export default Alchemy.Stack(
       },
     });
 
+    // The second portfolio only ships once it has been given a hostname.
+    const doorsWorker = doorsDomain
+      ? yield* Cloudflare.Website.Astro("doors", {
+          rootDir: "../../apps/doors",
+          compatibility: {
+            date: WORKERS_COMPATIBILITY_DATE,
+          },
+          domain: domainWith(doorsDomain, process.env.DOORS_REDIRECT_DOMAINS),
+          workersDev: false,
+          sessionKVBindingName: false,
+          observability: {
+            enabled: true,
+            logs: { enabled: true, invocationLogs: true, headSamplingRate: 1, persist: true },
+            traces: { enabled: true, headSamplingRate: 0.1, persist: true },
+          },
+          env: {
+            PUBLIC_SERVER_URL: serverWorker.url.as<string>(),
+            // This also makes it wait until the first site has let go of a hostname that moves here.
+            PUBLIC_CLASSIC_URL: webWorker.url.as<string>(),
+            PUBLIC_HOSTNAME: doorsDomain,
+          },
+        })
+      : undefined;
+
     return {
       web: webWorker.url,
       server: serverWorker.url,
+      ...(doorsWorker ? { doors: doorsWorker.url } : {}),
     };
   }),
 );

@@ -2,16 +2,16 @@
 
 The source for [www.geraldbahati.dev](https://www.geraldbahati.dev) — a portfolio and case-study site, plus the admin dashboard that edits it.
 
-Everything runs on Cloudflare: two Workers, a D1 database, an R2 bucket, KV, Images, and Stream. There is no origin server and no container.
+Everything runs on Cloudflare: three Workers, a D1 database, an R2 bucket, KV, Images, and Stream. There is no origin server and no container.
 
 ## Architecture
 
-Two Workers own separate concerns and are deployed together.
+The two sites and the API are separate Workers and are deployed together.
 
 ```
                       ┌──────────────────────────────┐
-  visitor ──────────► │  web Worker (Astro, SSR)     │
-                      │  www.geraldbahati.dev        │
+  visitor ──────────► │  web Workers (Astro, SSR)    │
+                      │  www., og. and admin.…dev    │
                       └──────────────┬───────────────┘
                                      │ oRPC over HTTP
                       ┌──────────────▼───────────────┐
@@ -24,7 +24,7 @@ Two Workers own separate concerns and are deployed together.
                       └────────────┘   └────────────┘
 ```
 
-The web Worker renders every page server-side and never talks to the database
+The web Workers render every page server-side and never talk to the database
 directly — all data crosses the oRPC boundary, so the API stays the single
 place where authorisation is enforced. Admin routes are gated in Astro
 middleware *before* rendering, and every admin procedure re-checks the
@@ -54,6 +54,7 @@ absolute URL.
 ```
 apps/
   web/         Astro site: public pages, case studies, admin dashboard
+  doors/       The second portfolio: a hallway of doors in Astro and three.js
   server/      Hono API Worker: oRPC routers, webhooks, media upload
 packages/
   api/         oRPC routers and request/response schemas
@@ -83,6 +84,7 @@ bun run dev
 
 This starts both Workers locally through Alchemy, with D1, R2, and KV emulated
 on disk. The site is on `http://localhost:4321` and the API on `http://localhost:3000`.
+`bun run dev:doors` starts only the second portfolio, on `http://localhost:4322`.
 
 ## Commands
 

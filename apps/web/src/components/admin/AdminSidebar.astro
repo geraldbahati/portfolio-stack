@@ -1,5 +1,6 @@
 ---
 import type { AdminSessionUser } from "../../lib/admin/session";
+import { SITE_URL } from "../../lib/seo/site";
 import AdminIcon from "./AdminIcon.astro";
 import AdminNavigation from "./AdminNavigation.astro";
 
@@ -29,7 +30,7 @@ const initials = user.name
   <AdminNavigation currentPath={currentPath} />
 
   <div class="admin-sidebar__footer">
-    <a href="/" class="admin-view-site">
+    <a href={SITE_URL} class="admin-view-site">
       <span>View live portfolio</span>
       <AdminIcon name="external" size={17} />
     </a>

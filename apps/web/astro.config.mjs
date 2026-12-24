@@ -136,6 +136,13 @@ export function createAstroConfig({ sourceMapUpload = sourceMapUploadFromEnv() }
           context: "client",
           optional: true,
         }),
+        // Unset outside production, where one host answers for everything.
+        PUBLIC_HOSTNAME: envField.string({ access: "public", context: "server", optional: true }),
+        PUBLIC_DASHBOARD_HOSTNAME: envField.string({
+          access: "public",
+          context: "server",
+          optional: true,
+        }),
         // Labels server-side error reports; read at runtime from the Worker.
         ENVIRONMENT: envField.string({
           access: "public",

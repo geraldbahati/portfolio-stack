@@ -1,10 +1,12 @@
 import { PUBLIC_SERVER_URL } from "astro:env/client";
+import { PUBLIC_DASHBOARD_HOSTNAME, PUBLIC_HOSTNAME } from "astro:env/server";
 import { defineMiddleware } from "astro:middleware";
 
 import { sanitizeUrl } from "@portfolio-stack/analytics/privacy";
 
 import { parseAdminSessionUser } from "./lib/admin/session";
 import { cacheControlForPath, isImmutableAsset, isPrivatePath } from "./lib/http/cache";
+import { hostRedirectFor } from "./lib/http/hosts";
 import { applySecurityHeaders } from "./lib/http/security-headers";
 import { canonicalRedirectFor } from "./lib/seo/site";
 
@@ -76,6 +78,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const canonical = canonicalRedirectFor(context.url);
   if (canonical) {
     return context.redirect(canonical, 301);
+  }
+
+  const elsewhere = hostRedirectFor(context.url, {
+    pages: PUBLIC_HOSTNAME,
+    dashboard: PUBLIC_DASHBOARD_HOSTNAME,
+  });
+  if (elsewhere) {
+    return context.redirect(elsewhere, 302);
   }
 
   // Prerendering runs in Node at build time, with no request to correlate and

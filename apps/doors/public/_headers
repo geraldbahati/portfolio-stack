@@ -1,0 +1,12 @@
+# Cloudflare static-asset headers. The adapter merges its own `/_astro/*` rule
+# into this file at build time, so only non-Astro paths belong here.
+/favicon.ico
+  Cache-Control: public, max-age=86400
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+
+# Social scrapers re-fetch the cards on nearly every share.
+/og.jpg
+  Cache-Control: public, max-age=604800
+/og/*
+  Cache-Control: public, max-age=604800

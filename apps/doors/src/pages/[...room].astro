@@ -1,0 +1,152 @@
+---
+import "@fontsource-variable/syne";
+import "../styles/doors.css";
+
+import nameFont from "@fontsource-variable/syne/files/syne-latin-wght-normal.woff2?url";
+
+import Sketch from "../components/Sketch.astro";
+import Words from "../components/Words.astro";
+import { loadContent } from "../lib/content";
+import { DOORS, pathTo, roomAt, roomInfo, SITE_NAME } from "../lib/rooms";
+import { LOCALE, metaFor, type Page, TWITTER } from "../lib/seo";
+import { FILES } from "../spaces/sets";
+import { OPENING_SHOT } from "../spaces/threshold-view";
+
+const { origin, pathname } = Astro.url;
+const room = roomAt(pathname);
+if (!room) return new Response(null, { status: 404 });
+
+const content = loadContent(Astro);
+const page: Page = { room };
+if (pathname !== pathTo(room)) {
+  const { projects } = await content;
+  page.project = projects.find(({ path }) => path === pathname);
+  if (!page.project && projects.length > 0) return new Response(null, { status: 404 });
+  // Search engines come back later, and visitors get the room all the same.
+  if (!page.project) Astro.response.status = 503;
+}
+
+const { canonical, description, image, title } = metaFor(page, origin);
+const { fov, distance, crop } = OPENING_SHOT;
+const opening = 2 * distance * Math.tan((fov * Math.PI) / 360);
+---
+
+<!doctype html>
+<html lang="en" class="plain-only">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="max-image-preview:large" />
+    <meta name="theme-color" content="#fbf9f4" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={LOCALE} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image.url} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={image.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content={TWITTER} />
+    <link rel="preload" href={nameFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    {FILES[room.id].map((file) => <link rel="preload" href={file} as="fetch" />)}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline define:vars={{ opening, crop }}>
+      document.documentElement.classList.remove("plain-only");
+      const measure = () => {
+        const aspect = innerWidth / innerHeight;
+        const widen = Math.max(1, (16 / 9 / aspect) ** (1 - crop));
+        const metre = innerHeight / opening / widen;
+        document.documentElement.style.setProperty("--metre", `${metre}px`);
+        document.documentElement.style.setProperty("--pen", 100 / metre);
+      };
+      measure();
+      addEventListener("resize", measure);
+    </script>
+  </head>
+  <body>
+    <main id="world" data-space="threshold">
+      <canvas aria-hidden="true"></canvas>
+      <ul class="ways" aria-label="Links"></ul>
+
+      <div class="hello" aria-hidden="true">
+        <p><b>Gerald</b> <span>Full-stack software engineer</span></p>
+        <p><b>Bahati</b> <span>Nairobi, Kenya</span></p>
+      </div>
+
+      <Sketch />
+
+      <p class="hint" aria-hidden="true"></p>
+
+      <button class="hud leave" type="button" aria-label="Back to the doors" hidden>
+        <svg viewBox="0 0 48 64" aria-hidden="true">
+          <path class="leave-frame" d="M6 60V4h36v56"></path>
+          <path class="leave-fill" d="M9 60V7h30v53z"></path>
+          <path class="leave-leaf" d="M9 60V7l19 7v53z"></path>
+          <circle cx="24" cy="39" r="1.8"></circle>
+        </svg>
+      </button>
+
+      <button class="hud sound" type="button" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 48 32" aria-hidden="true">
+          {[6, 15, 24, 33, 42].map((x, index) => (
+            <line x1={x} x2={x} y1="8" y2="24" style={`--i:${index}`} />
+          ))}
+        </svg>
+      </button>
+
+      <section class="hud label folded" aria-live="polite">
+        <div class="label-fold">
+          <div><div class="label-body" id="label-body" data-scrolls></div></div>
+        </div>
+        <div class="label-turn" hidden>
+          <button type="button" data-turn="-1" aria-label="Previous">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"></path></svg>
+          </button>
+          <span class="label-place"></span>
+          <button class="label-more" type="button" aria-controls="label-body" aria-expanded="false">
+            <span class="label-name"><b></b><span></span></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5l8-8 8 8"></path></svg>
+          </button>
+          <button type="button" data-turn="1" aria-label="Next">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"></path></svg>
+          </button>
+          <button class="label-close" type="button" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+          </button>
+        </div>
+      </section>
+
+      <output class="notice"></output>
+
+      <nav class="hud map" aria-label="Doors">
+        {
+          DOORS.map((door) => (
+            <a href={pathTo(door)} data-to={door.id} style={`--accent:${door.accent}`}>
+              {door.name}
+            </a>
+          ))
+        }
+      </nav>
+
+      <ul class="spots" aria-label="Things to touch here"></ul>
+      <p class="unseen" role="status" aria-live="polite">{roomInfo("threshold").description}</p>
+      <div class="cursor" aria-hidden="true"></div>
+    </main>
+
+    <script>
+      import "../main";
+    </script>
+    {/* By itself, a module waits for the end of the page, and the words there may take a while. */}
+    <script is:inline>
+      import(document.currentScript.previousElementSibling.src);
+    </script>
+    <Words {content} {page} />
+  </body>
+</html>

@@ -1,5 +1,6 @@
 ---
 import type { AdminSessionUser } from "../../lib/admin/session";
+import { SITE_URL } from "../../lib/seo/site";
 import AdminIcon from "./AdminIcon.astro";
 import AdminNavigation from "./AdminNavigation.astro";
 
@@ -26,7 +27,7 @@ const { currentPath, user } = Astro.props;
       <div class="admin-mobile-menu__account">
         <span>Signed in as</span>
         <strong>{user.email}</strong>
-        <a href="/">View live portfolio <AdminIcon name="external" size={15} /></a>
+        <a href={SITE_URL}>View live portfolio <AdminIcon name="external" size={15} /></a>
       </div>
     </div>
   </details>

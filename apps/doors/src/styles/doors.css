@@ -1,0 +1,1210 @@
+:root {
+  --paper: #fbf9f4;
+  --night: #2a2438;
+  --font: "Syne Variable", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--night);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#world {
+  --ink: var(--night);
+  --sheet: var(--paper);
+  position: fixed;
+  inset: 0;
+  /* Unlike hidden, it cannot be scrolled by whatever takes the focus either. */
+  overflow: clip;
+  color: var(--ink);
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#world[data-ink="light"] {
+  --ink: var(--paper);
+  --sheet: var(--night);
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.open canvas {
+  opacity: 1;
+}
+
+/* The front door is drawn by hand while the real one loads behind it. Its lines are traced from that. */
+
+.sketch {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--metre) * 6);
+  height: calc(var(--metre) * 6);
+  translate: -50% -50%;
+  color: #302f36;
+  transition: opacity 0.4s ease 0.45s;
+}
+
+/* The dash overshoots its path at both ends, or round caps leave a dot before it is drawn. */
+.sketch .line {
+  stroke-width: calc(var(--pen, 0.53) * 1.5px);
+  stroke-dasharray: 1.1 1.3;
+  stroke-dashoffset: 1.2;
+  opacity: 0.74;
+  animation: draw var(--takes) cubic-bezier(0.5, 0.1, 0.3, 1) var(--at) forwards;
+}
+
+.sketch .outline {
+  stroke-width: calc(var(--pen, 0.53) * 2.3px);
+  opacity: 0.9;
+}
+
+/* The cat's ink has an edge of its own, and its whiskers are fine. */
+.sketch .cat .outline {
+  stroke-width: calc(var(--pen, 0.53) * 0.8px);
+}
+
+.sketch .ink {
+  fill: currentColor;
+  fill-rule: evenodd;
+  stroke: none;
+  opacity: 0;
+  animation: ink 0.22s ease-in var(--at) forwards;
+}
+
+.open .sketch {
+  opacity: 0;
+}
+
+#world:not([data-space="threshold"]) .sketch {
+  display: none;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ink {
+  to {
+    opacity: 1;
+  }
+}
+
+/* The name on both sides of the door, there before anything has loaded. */
+
+.hello {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--metre) * 2.5);
+  align-items: center;
+  padding: 0 1.5rem;
+  color: var(--night);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.hello p {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 4vh;
+  font-size: clamp(1rem, 1.35vw, 1.4rem);
+  font-weight: 600;
+  transition: translate 0.9s ease;
+}
+
+.hello p:first-child {
+  justify-items: end;
+  text-align: right;
+}
+
+.hello b {
+  font-size: min(6vw, calc((100vw - var(--metre) * 2.5 - 3rem) / 10.4));
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* They make way for whoever comes in, and are there again for whoever comes round. */
+#world:is(.passing, .moved, :not([data-space="threshold"])) .hello {
+  opacity: 0;
+}
+
+#world:is(.passing, .moved, :not([data-space="threshold"])) .hello p:first-child {
+  translate: -6vw 0;
+}
+
+#world:is(.passing, .moved, :not([data-space="threshold"])) .hello p:last-child {
+  translate: 6vw 0;
+}
+
+/* Links that lie over the things in the drawing that stand for them. */
+
+.ways li {
+  position: absolute;
+  list-style: none;
+}
+
+.ways a {
+  display: block;
+  height: 100%;
+}
+
+.ways a:focus-visible {
+  outline-color: var(--paper);
+  outline-offset: 0;
+}
+
+.passing .ways {
+  visibility: hidden;
+}
+
+/* A finger never hovers, so the arrow that others see on the cursor stands on the picture. */
+.ways svg {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 1.8rem;
+  border: 2.5px solid var(--night);
+  background: var(--paper);
+  color: var(--night);
+  animation: arrive 0.3s ease backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Interface */
+
+.hud {
+  position: absolute;
+  opacity: 0;
+  transition:
+    opacity 0.6s ease 0.5s,
+    color 0.6s ease;
+}
+
+.open .hud {
+  opacity: 1;
+}
+
+.hud[hidden] {
+  display: none;
+}
+
+.leave,
+.sound {
+  top: max(1.1rem, env(safe-area-inset-top));
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+}
+
+.leave {
+  left: max(1.25rem, env(safe-area-inset-left));
+}
+
+.leave[hidden] {
+  display: none;
+}
+
+.leave svg {
+  height: 1.75rem;
+  stroke-width: 3;
+}
+
+.leave-fill {
+  fill: currentColor;
+  stroke: none;
+  transform-origin: 50% 100%;
+  scale: 1 var(--leaving, 0);
+}
+
+.leave-leaf {
+  fill: var(--paper);
+  transform-origin: 9px 50%;
+  transition: scale 0.35s ease;
+}
+
+.leave:hover .leave-leaf {
+  scale: 0.55 1;
+}
+
+.sound {
+  right: max(1.25rem, env(safe-area-inset-right));
+}
+
+.sound svg {
+  width: 1.6rem;
+}
+
+.sound line {
+  transform-origin: center;
+  scale: 1 0.12;
+  transition: scale 0.3s ease;
+}
+
+.sound[aria-pressed="true"] line {
+  scale: 1 0.35;
+  animation: hum 1.1s ease-in-out calc(var(--i) * -0.27s) infinite alternate;
+}
+
+@keyframes hum {
+  to {
+    scale: 1 1;
+  }
+}
+
+/* Everything that has to be read stands on paper, whatever the world behind it looks like. */
+
+.map,
+.label,
+.leave,
+.sound {
+  border: 2.5px solid var(--night);
+  background: var(--paper);
+  color: var(--night);
+}
+
+.map {
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  translate: -50% 0;
+}
+
+.map a {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0 1.25rem;
+  height: 2.9rem;
+  color: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.3s ease;
+}
+
+.map a + a {
+  border-left: 2.5px solid var(--night);
+}
+
+/* A door in the colour of the one in the hallway. It stands open to the room the visitor is in. */
+.map a::before {
+  content: "";
+  width: 0.75rem;
+  height: 1.15rem;
+  border: 2px solid currentColor;
+  background: radial-gradient(circle at 74% 55%, currentColor 1.4px, transparent 1.9px)
+    var(--accent);
+  transform-origin: left;
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.map [aria-current] {
+  background-color: var(--accent);
+}
+
+.map [aria-current]::before {
+  background-color: var(--paper);
+  transform: perspective(2rem) rotateY(-42deg);
+}
+
+@media (hover: hover) {
+  .map a:hover {
+    background-color: var(--accent);
+  }
+
+  .map a:hover::before {
+    background-color: var(--paper);
+    transform: perspective(2rem) rotateY(-42deg);
+  }
+}
+
+/* Somebody wants to go in there, and it is still loading. */
+.map .knocking::before {
+  animation: knock 1.1s ease-in-out infinite;
+}
+
+@keyframes knock {
+  0%,
+  50%,
+  100% {
+    translate: 0;
+  }
+  10%,
+  30% {
+    translate: -0.15rem;
+  }
+  20%,
+  40% {
+    translate: 0.15rem;
+  }
+}
+
+.label {
+  bottom: 5.9rem;
+  left: max(1.25rem, env(safe-area-inset-left));
+  width: min(23rem, 46vw);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 0.6rem;
+  transition:
+    opacity 0.25s ease,
+    translate 0.25s ease,
+    visibility 0s 0.25s;
+}
+
+.open .label {
+  opacity: 0;
+}
+
+.open .label.shown {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.1s, 0.1s, 0s;
+}
+
+/* A text that is too long for a low window scrolls. */
+.label-body {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  max-height: calc(100dvh - 13.75rem);
+  padding: 1.1rem 1.25rem 1.2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+
+/* Its words change one after the other. Those that go do so together. */
+.label-body > * {
+  animation: write 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--i) * 0.045s) backwards;
+  transition: opacity 0.17s ease;
+}
+
+.turning .label-body > * {
+  opacity: 0;
+}
+
+@keyframes write {
+  from {
+    opacity: 0;
+    translate: 0 0.7rem;
+  }
+}
+
+.label h2 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+.label p:first-child {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.label ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+}
+
+.label li {
+  padding: 0.1rem 0.55rem 0.15rem;
+  border: 2px solid currentColor;
+  border-radius: 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.label dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 0.9rem;
+  font-size: 0.875rem;
+}
+
+.label dt {
+  font-weight: 800;
+}
+
+.label-body > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+
+.label-body > div > * {
+  padding: 0.55rem 0.95rem 0.6rem;
+  border: 2.5px solid var(--night);
+  background: var(--night);
+  color: var(--paper);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.label-body > div > * + * {
+  background: transparent;
+  color: inherit;
+}
+
+/* The label grows upwards, so its arrows stay where they are however much there is to read. */
+.label-turn {
+  display: flex;
+  align-items: center;
+  border-top: 2.5px solid var(--night);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.label-turn, .label-close)[hidden] {
+  display: none;
+}
+
+.label-turn button {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: 2.75rem;
+}
+
+.label-turn .label-close {
+  flex: none;
+  width: 3rem;
+  border-left: 2.5px solid var(--night);
+}
+
+.label-place {
+  min-width: 2.2rem;
+  text-align: center;
+}
+
+.label-turn .label-more {
+  display: none;
+}
+
+.label-turn button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.label-turn svg {
+  width: 1.3rem;
+  transition: translate 0.2s ease;
+}
+
+@media (hover: hover) {
+  .label-turn [data-turn="-1"]:enabled:hover svg {
+    translate: -0.3rem;
+  }
+
+  .label-turn [data-turn="1"]:enabled:hover svg {
+    translate: 0.3rem;
+  }
+}
+
+.hint {
+  position: absolute;
+  bottom: 4.8rem;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.2rem 0.8rem 0.3rem;
+  background: var(--paper);
+  color: var(--night);
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  opacity: 0;
+  translate: -50% 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.open .hint.shown {
+  opacity: 1;
+  transition: opacity 0.6s ease 0.8s;
+}
+
+/* What has been found. */
+
+.notice {
+  position: absolute;
+  top: max(1.1rem, env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.6rem 1.1rem 0.6rem 0.6rem;
+  border: 2.5px solid var(--night);
+  background: var(--paper);
+  color: var(--night);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  visibility: hidden;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.notice.shown {
+  animation: notice 4.4s both;
+}
+
+@keyframes notice {
+  0% {
+    visibility: visible;
+    transform: translateY(-9rem) rotate(-4deg);
+    animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  12%,
+  90% {
+    visibility: visible;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    visibility: hidden;
+    transform: translateY(-9rem) rotate(3deg);
+  }
+}
+
+.notice svg {
+  flex: none;
+  width: 3.4rem;
+  border: 2.5px solid var(--night);
+  overflow: hidden;
+}
+
+.notice p {
+  display: grid;
+}
+
+.notice b {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.notice span {
+  padding-left: 0.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.burst {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 1.05em 1.5em 1.1em;
+  color: var(--night);
+  font-size: clamp(1.9rem, 4.6vw, 4rem);
+  line-height: 1;
+  white-space: nowrap;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: burst 1.4s both;
+}
+
+.burst b {
+  position: relative;
+  font-weight: 800;
+}
+
+.burst svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #ffd35c;
+  stroke: var(--night);
+  stroke-width: 4;
+}
+
+.burst path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Two stars take turns, as in a drawn film. */
+.burst path:last-child {
+  animation: flicker 0.25s steps(1) infinite;
+}
+
+@keyframes flicker {
+  50% {
+    visibility: hidden;
+  }
+}
+
+@keyframes burst {
+  0% {
+    scale: 0;
+    rotate: -18deg;
+  }
+  16% {
+    scale: 1.18;
+    rotate: -4deg;
+  }
+  26%,
+  82% {
+    scale: 1;
+    rotate: -7deg;
+    opacity: 1;
+  }
+  100% {
+    scale: 1.08;
+    rotate: -7deg;
+    opacity: 0;
+  }
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -1.5rem;
+  width: 0.75rem;
+  height: 1.1rem;
+  border: 2px solid var(--night);
+  animation: fall var(--fall) cubic-bezier(0.3, 0.2, 0.7, 0.9) var(--late) both;
+}
+
+@keyframes fall {
+  to {
+    transform: translate(var(--drift), 104vh) rotate3d(1, 0.7, 0.4, var(--spin));
+  }
+}
+
+/* Cursor */
+
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4rem;
+  height: 4rem;
+  margin: -2rem 0 0 -2rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--sheet);
+  scale: 0.16;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 0.2s ease;
+}
+
+.cursor svg {
+  stroke-width: 2.2;
+}
+
+.cursor:not([data-kind="door"], [data-kind="visit"]) svg {
+  opacity: 0;
+}
+
+.cursor:is([data-kind="door"], [data-kind="visit"]) {
+  scale: 1;
+}
+
+/* A ring, so that whatever it points at stays readable. */
+.cursor[data-kind="press"] {
+  border: 3px solid var(--night);
+  outline: 2.5px solid var(--paper);
+  background: none;
+  scale: 0.62;
+}
+
+/* Links and buttons show the hand that everybody knows. */
+#world:has(a:hover, button:hover) .cursor {
+  scale: 0;
+}
+
+.has-pointer .cursor {
+  opacity: 1;
+}
+
+.has-pointer,
+.has-pointer .hud {
+  cursor: none;
+}
+
+/* The same controls for keyboards and screen readers. Each one appears when focused. */
+
+.unseen,
+.spots {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  list-style: none;
+}
+
+.spots:focus-within {
+  bottom: 5.5rem;
+  left: 50%;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  overflow: visible;
+  translate: -50% 0;
+}
+
+.spots button {
+  position: absolute;
+  bottom: 0;
+  padding: 0.6rem 1.2rem;
+  border-radius: 2rem;
+  background: var(--ink);
+  color: var(--sheet);
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% 0;
+}
+
+.spots button:focus-visible {
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 3px solid #f05d4e;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/*
+ * Words only: for browsers without scripts or WebGL 2, and for anyone whose device gives up. Everybody
+ * else finds the same links by keyboard, on a card that opens when one of them has the focus.
+ */
+
+.plain {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+html:not(.plain-only) .plain:focus-within {
+  bottom: 1.25rem;
+  left: 1.25rem;
+  width: min(22rem, calc(100vw - 2.5rem));
+  height: auto;
+  max-height: calc(100dvh - 2.5rem);
+  padding: 1.5rem 1.75rem;
+  overflow: auto;
+  border: 3px solid var(--night);
+  background: var(--paper);
+  clip-path: none;
+  line-height: 1.7;
+}
+
+html:not(.plain-only) .plain :is(h1, h2) {
+  margin-top: 1rem;
+  font-size: 1.25rem;
+}
+
+.plain-only #world {
+  display: none;
+}
+
+.plain-only .plain {
+  position: static;
+  width: auto;
+  height: auto;
+  max-width: 34rem;
+  margin: 12vh auto;
+  padding: 0 1.5rem;
+  clip-path: none;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.plain h1 {
+  font-size: clamp(2.5rem, 9vw, 4.5rem);
+  line-height: 1;
+}
+
+.plain h2 {
+  margin-top: 2.5rem;
+}
+
+.plain ul {
+  list-style: none;
+}
+
+.plain a {
+  color: inherit;
+}
+
+@media (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+}
+
+/* A phone, or a narrow window. */
+@media (max-width: 48rem) and (max-aspect-ratio: 1) {
+  .map {
+    right: max(0.75rem, env(safe-area-inset-right));
+    left: max(0.75rem, env(safe-area-inset-left));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    translate: none;
+  }
+
+  .map a {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 0.6rem;
+    height: 3.1rem;
+    font-size: 0.85rem;
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+  }
+
+  .map a::before {
+    display: none;
+  }
+
+  .label {
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 3.7rem);
+    left: max(0.75rem, env(safe-area-inset-left));
+    width: auto;
+    font-size: 0.875rem;
+  }
+
+  .notice {
+    top: calc(max(1.1rem, env(safe-area-inset-top)) + 3.7rem);
+  }
+
+  .label.folded .label-turn {
+    margin-top: -2.5px;
+  }
+
+  .hint {
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 3.6rem);
+    font-size: 0.875rem;
+  }
+
+  .label-body {
+    gap: 0.45rem;
+    padding: 0.9rem 1rem 1rem;
+  }
+
+  .label h2 {
+    font-size: 1.35rem;
+  }
+
+  .label dl {
+    gap: 0.25rem 0.8rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* On a phone the words would hide what they are about, so they are folded away behind its title. */
+@media (max-width: 48rem) and (max-aspect-ratio: 1), (max-height: 34rem) and (min-aspect-ratio: 1) {
+  .label-fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 0.42s cubic-bezier(0.3, 0, 0.2, 1),
+      visibility 0s;
+  }
+
+  .folded .label-fold {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition-delay: 0s, 0.42s;
+  }
+
+  .label-fold > div {
+    min-height: 0;
+    overflow: clip;
+  }
+
+  .label-turn:not([hidden]) {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr 2.75rem;
+    transition: margin 0.42s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .label-turn .label-close {
+    display: none;
+  }
+
+  .label-turn .label-place,
+  .label-turn .label-more {
+    grid-area: 1 / 2;
+  }
+
+  .label-place {
+    justify-self: center;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .label-turn .label-more {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 0 0.6rem 0 0.7rem;
+    border-inline: 2.5px solid var(--night);
+  }
+
+  .label-name {
+    display: grid;
+    min-width: 0;
+    line-height: 1.2;
+    text-align: left;
+    white-space: nowrap;
+    transition: opacity 0.2s ease;
+  }
+
+  .label-name > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .label-name b {
+    font-size: min(0.95rem, 3.5vw);
+    font-weight: 700;
+  }
+
+  .label-name span {
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .label-name span:empty {
+    display: none;
+  }
+
+  .label-turn .label-more svg {
+    flex: none;
+    width: 1.1rem;
+    transition: rotate 0.42s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .label:not(.folded) .label-more svg {
+    rotate: 180deg;
+  }
+
+  .folded .label-place,
+  .turning .label-name,
+  .label:not(.folded) .label-name {
+    opacity: 0;
+  }
+}
+
+/* The heaviest letters are also the widest. */
+@media (max-width: 48rem) {
+  .label dt {
+    font-weight: 700;
+  }
+}
+
+/* A phone on its side. The label hangs from its arrows, next to the way out. */
+@media (max-height: 34rem) and (min-aspect-ratio: 1) {
+  .label {
+    top: 4.5rem;
+    bottom: auto;
+    font-size: 0.85rem;
+  }
+
+  .label-body {
+    gap: 0.35rem;
+    max-height: calc(100dvh - 9.75rem);
+    padding: 0.8rem 1rem 0.9rem;
+  }
+
+  .label.folded {
+    border-color: transparent;
+    background: none;
+    transition:
+      opacity 0.25s ease,
+      translate 0.25s ease,
+      visibility 0s,
+      border-color 0s 0.42s,
+      background-color 0s 0.42s;
+  }
+
+  .label-turn {
+    position: absolute;
+    right: -2.5px;
+    bottom: 100%;
+    left: 3.4rem;
+    border: 2.5px solid var(--night);
+    background: var(--paper);
+  }
+
+  .label-turn:not([hidden]) {
+    transition: right 0.42s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .label.folded .label-turn {
+    right: -4.7rem;
+  }
+
+  .label-name b {
+    font-size: clamp(0.8rem, 1.8vw, 0.95rem);
+  }
+
+  .label-more svg {
+    scale: 1 -1;
+  }
+
+  .label h2 {
+    font-size: 1.2rem;
+  }
+
+  .label dl {
+    gap: 0.15rem 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  .label li {
+    font-size: 0.72rem;
+  }
+
+  .label-body > div > * {
+    padding: 0.45rem 0.8rem 0.5rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-height: 34rem) and (min-aspect-ratio: 1) and (max-width: 50rem) {
+  .label h2 {
+    font-size: 0.95rem;
+  }
+}
+
+/* On a tall screen the name stands above the door. */
+@media (max-aspect-ratio: 1) {
+  .hello {
+    gap: 0.6rem 0.25em;
+    align-content: start;
+    padding: max(6rem, calc(50vh - var(--metre) * 2.5)) 1.25rem 0;
+  }
+
+  .hello p {
+    display: contents;
+  }
+
+  .hello b {
+    font-size: min(8.2vw, 4rem);
+  }
+
+  .hello p:first-child b {
+    justify-self: end;
+  }
+
+  .hello span {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .hello p:last-child span {
+    grid-row: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+
+  .burst {
+    animation-timing-function: steps(1);
+  }
+
+  .notice.shown {
+    animation-timing-function: steps(1);
+  }
+
+  .sketch g {
+    filter: none;
+  }
+
+  .sketch path,
+  .sound[aria-pressed="true"] line {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+    animation-iteration-count: 1;
+  }
+}

@@ -77,6 +77,61 @@ describe("production readiness", () => {
     );
   });
 
+  it("gives the dashboard a hostname of its own that can sign in", () => {
+    const adminIssues = (ADMIN_DOMAIN: string, env = {}) =>
+      validateProductionEnvironment({
+        ...validEnvironment,
+        CORS_ORIGIN: "https://geraldbahati.dev,https://admin.geraldbahati.dev",
+        ADMIN_DOMAIN,
+        ...env,
+      });
+
+    expect(adminIssues("admin.geraldbahati.dev")).toEqual([]);
+    for (const taken of ["geraldbahati.dev", "www.geraldbahati.dev", "not a hostname"]) {
+      expect(adminIssues(taken)).toContainEqual(
+        expect.objectContaining({ key: "ADMIN_DOMAIN", severity: "error" }),
+      );
+    }
+    expect(
+      adminIssues("admin.geraldbahati.dev", { CORS_ORIGIN: validEnvironment.CORS_ORIGIN }),
+    ).toEqual([expect.objectContaining({ key: "CORS_ORIGIN", severity: "error" })]);
+    expect(
+      adminIssues("admin.example.com", {
+        CORS_ORIGIN: "https://geraldbahati.dev,https://admin.example.com",
+      }),
+    ).toEqual([expect.objectContaining({ key: "AUTH_COOKIE_DOMAIN", severity: "error" })]);
+  });
+
+  it("gives the second portfolio a hostname of its own", () => {
+    const CORS_ORIGIN = "https://geraldbahati.dev,https://doors.geraldbahati.dev";
+    const doorsIssues = (DOORS_DOMAIN: string, DOORS_REDIRECT_DOMAINS = "") =>
+      validateProductionEnvironment({
+        ...validEnvironment,
+        CORS_ORIGIN,
+        DOORS_DOMAIN,
+        DOORS_REDIRECT_DOMAINS,
+      });
+
+    expect(doorsIssues("doors.geraldbahati.dev", "door.geraldbahati.dev")).toEqual([]);
+    for (const taken of ["geraldbahati.dev", "www.geraldbahati.dev", "not a hostname"]) {
+      expect(doorsIssues(taken)).toContainEqual(
+        expect.objectContaining({ key: "DOORS_DOMAIN", severity: "error" }),
+      );
+      expect(doorsIssues("doors.geraldbahati.dev", taken)).toContainEqual(
+        expect.objectContaining({ key: "DOORS_REDIRECT_DOMAINS", severity: "error" }),
+      );
+    }
+  });
+
+  it("warns when films would not play on the second portfolio", () => {
+    const issues = validateProductionEnvironment({
+      ...validEnvironment,
+      DOORS_DOMAIN: "doors.geraldbahati.dev",
+    });
+
+    expect(issues).toEqual([expect.objectContaining({ key: "CORS_ORIGIN", severity: "warning" })]);
+  });
+
   it("requires a strong secret and credentials for temporary bootstrap access", () => {
     const issues = validateProductionEnvironment({
       ...validEnvironment,

@@ -3,17 +3,18 @@ const serverUrl = process.env.SERVER_URL ?? process.argv[3];
 
 if (!webUrl || !serverUrl) {
   console.error(
-    "Usage: bun run verify:deployment -- https://staging.example.com https://api.staging.example.com",
+    "Usage: bun run verify:deployment -- https://staging.example.com https://api.staging.example.com [https://admin.staging.example.com]",
   );
   process.exit(1);
 }
 
 const webOrigin = new URL(webUrl).origin;
 const serverOrigin = new URL(serverUrl).origin;
+const adminOrigin = new URL(process.argv[4] ?? webUrl).origin;
 const failures: string[] = [];
 
-if (new URL(webOrigin).protocol !== "https:" || new URL(serverOrigin).protocol !== "https:") {
-  console.error("Production verification requires HTTPS web and API origins.");
+if ([webOrigin, serverOrigin, adminOrigin].some((origin) => !origin.startsWith("https:"))) {
+  console.error("Production verification requires HTTPS web, API and dashboard origins.");
   process.exit(1);
 }
 
@@ -66,7 +67,7 @@ if (manifest) {
   check(manifest.ok, "/manifest.webmanifest is available");
 }
 
-const admin = await fetchChecked(new URL("/admin", webOrigin).href, { redirect: "manual" });
+const admin = await fetchChecked(new URL("/admin", adminOrigin).href, { redirect: "manual" });
 if (admin) {
   check(admin.status === 302, "anonymous /admin requests redirect on the server");
   check(
@@ -98,22 +99,21 @@ if (apiReference) {
   check(apiReference.status === 404, "the API reference is not mounted in production");
 }
 
-const cors = await fetchChecked(new URL("/api/auth/get-session", serverOrigin).href, {
-  method: "OPTIONS",
-  headers: {
-    Origin: webOrigin,
-    "Access-Control-Request-Method": "GET",
-  },
-});
-if (cors) {
-  check(
-    cors.headers.get("access-control-allow-origin") === webOrigin,
-    "CORS allows only this web origin",
-  );
-  check(
-    cors.headers.get("access-control-allow-credentials") === "true",
-    "credentialed auth requests are enabled",
-  );
+for (const origin of new Set([webOrigin, adminOrigin])) {
+  const cors = await fetchChecked(new URL("/api/auth/get-session", serverOrigin).href, {
+    method: "OPTIONS",
+    headers: {
+      Origin: origin,
+      "Access-Control-Request-Method": "GET",
+    },
+  });
+  if (cors) {
+    check(cors.headers.get("access-control-allow-origin") === origin, `CORS allows ${origin}`);
+    check(
+      cors.headers.get("access-control-allow-credentials") === "true",
+      `credentialed auth requests are enabled for ${origin}`,
+    );
+  }
 }
 
 const hostileCors = await fetchChecked(new URL("/api/auth/get-session", serverOrigin).href, {

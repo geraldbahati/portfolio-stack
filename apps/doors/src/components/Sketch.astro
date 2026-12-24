@@ -1,0 +1,75 @@
+---
+import drawing from "../assets/threshold.sketch.json";
+
+type Thing = keyof typeof drawing;
+
+interface Props {
+  /** What is not drawn. */
+  without?: readonly Thing[];
+}
+
+const { without = [] } = Astro.props;
+
+/** Seconds at which the pen sets down the first and the last line of a thing. */
+const TURNS: Record<Thing, readonly [number, number]> = {
+  door: [0, 0.8],
+  mat: [0.7, 0.8],
+  knob: [0.85, 0.95],
+  cat: [0.85, 1.05],
+  number: [1.1, 1.1],
+  word: [1.2, 1.2],
+};
+/** Seconds that a line takes, and that a metre adds to it. */
+const LINE = 0.24;
+const METRE = 0.16;
+/** Seconds from the last line of a thing until its dark parts fill up with ink. */
+const DRY = 0.1;
+
+const things = (Object.keys(drawing) as Thing[])
+  .filter((name) => !without.includes(name))
+  .map((name) => {
+    const { strokes, areas } = drawing[name];
+    const [first, last] = TURNS[name];
+    const lines = strokes.map(({ path, length, outline }, index) => ({
+      path,
+      outline,
+      at: first + ((last - first) * index) / strokes.length,
+      takes: LINE + METRE * length,
+    }));
+    return { name, lines, ink: areas.join(""), inked: last + DRY };
+  });
+---
+
+{/* In centimetres. In metres Safari would cut the filter off at the nearest whole one. */}
+<svg class="sketch" viewBox="-300 -300 600 600" aria-hidden="true">
+  <filter id="wobble" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="1">
+      <animate
+        attributeName="seed"
+        values="1;5;9;13"
+        dur="0.5s"
+        calcMode="discrete"
+        repeatCount="indefinite"
+      />
+    </feTurbulence>
+    <feDisplacementMap in="SourceGraphic" scale="2" />
+  </filter>
+  <g filter="url(#wobble)">
+    {
+      things.map(({ name, lines, ink, inked }) => (
+        <g class={name}>
+          {lines.map(({ path, outline, at, takes }) => (
+            <path
+              d={path}
+              pathLength="1"
+              class:list={["line", { outline }]}
+              style={`--at:${at.toFixed(2)}s;--takes:${takes.toFixed(2)}s`}
+            />
+          ))}
+          {ink && <path d={ink} class="ink" style={`--at:${inked.toFixed(2)}s`} />}
+        </g>
+      ))
+    }
+    <slot />
+  </g>
+</svg>

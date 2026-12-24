@@ -121,9 +121,9 @@ export const SERVICE_OFFERINGS = [
   },
 ] as const;
 
-export function canonicalUrl(pathname: string) {
+export function canonicalUrl(pathname: string, origin: string = SITE_URL) {
   const path = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
-  return new URL(path, SITE_URL).href;
+  return new URL(path, origin).href;
 }
 
 /**

@@ -5,6 +5,7 @@ import {
   PUBLIC_POSTHOG_KEY,
   PUBLIC_STREAM_CUSTOMER,
 } from "astro:env/client";
+import { PUBLIC_HOSTNAME } from "astro:env/server";
 import syneLatin from "@fontsource-variable/syne/files/syne-latin-wght-normal.woff2?url";
 import {
   type PublicSiteSettings,
@@ -21,7 +22,6 @@ import { personJsonLd, serializeJsonLd } from "../lib/seo/json-ld";
 import {
   canonicalUrl,
   OG_IMAGE,
-  OG_IMAGE_URL,
   PERSON,
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
@@ -29,6 +29,7 @@ import {
   SITE_LOCALE,
   SITE_NAME,
   SITE_TITLE,
+  SITE_URL,
   TWITTER_HANDLE,
 } from "../lib/seo/site";
 import "../styles/global.css";
@@ -71,6 +72,8 @@ const {
 } = Astro.props;
 
 const canonical = canonicalUrl(Astro.url.pathname);
+// A shared link shows this site, even while another one answers at the canonical address.
+const shareOrigin = PUBLIC_HOSTNAME ? `https://${PUBLIC_HOSTNAME}` : SITE_URL;
 const posthogEnabled = Boolean(PUBLIC_POSTHOG_KEY) && import.meta.env.PROD;
 const streamOrigin = `https://${PUBLIC_STREAM_CUSTOMER}`;
 
@@ -88,9 +91,9 @@ const robotsContent =
 
 // Every page gets a card. A share with no image is a grey box on LinkedIn,
 // which is where most of this site's traffic is handed off.
-const socialImage = ogImage ?? OG_IMAGE_URL;
+const socialImage = ogImage ?? new URL(OG_IMAGE.path, shareOrigin).href;
 const socialImageAlt = ogImageAlt ?? (ogImage ? title : OG_IMAGE.alt);
-const isDefaultSocialImage = socialImage === OG_IMAGE_URL;
+const isDefaultSocialImage = !ogImage;
 
 const siteSettings = preloadedSiteSettings ?? (await loadPublicSiteSettings());
 const socialLinks = socialLinksFromSettings(siteSettings);
@@ -120,7 +123,7 @@ const socialProfiles = socialLinks
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    <meta property="og:url" content={canonicalUrl(Astro.url.pathname, shareOrigin)} />
     <meta property="og:locale" content={SITE_LOCALE} />
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:alt" content={socialImageAlt} />

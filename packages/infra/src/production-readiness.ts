@@ -28,6 +28,10 @@ function normalizeDomain(domain: string): string {
   return domain.trim().toLowerCase().replace(/^\./, "").replace(/\.$/, "");
 }
 
+function domains(env: Environment, key: string): string[] {
+  return value(env, key).split(",").map(normalizeDomain).filter(Boolean);
+}
+
 function validHostname(hostname: string): boolean {
   return (
     hostname.includes(".") &&
@@ -103,16 +107,48 @@ export function validateProductionEnvironment(env: Environment): ReadinessIssue[
     add(issues, "error", "SERVER_DOMAIN", "must be different from WEB_DOMAIN");
   }
 
-  const redirectDomains = value(env, "WEB_REDIRECT_DOMAINS")
-    .split(",")
-    .map(normalizeDomain)
-    .filter(Boolean);
+  const redirectDomains = domains(env, "WEB_REDIRECT_DOMAINS");
   for (const domain of redirectDomains) {
     if (!validHostname(domain) || domain === webDomain || domain === serverDomain) {
       add(
         issues,
         "error",
         "WEB_REDIRECT_DOMAINS",
+        `contains an invalid or conflicting redirect hostname (${domain})`,
+      );
+    }
+  }
+
+  const adminDomain = normalizeDomain(value(env, "ADMIN_DOMAIN"));
+  if (
+    adminDomain &&
+    (!validHostname(adminDomain) ||
+      [webDomain, serverDomain, ...redirectDomains].includes(adminDomain))
+  ) {
+    add(
+      issues,
+      "error",
+      "ADMIN_DOMAIN",
+      "must be a valid hostname that no other part of the stack serves",
+    );
+  }
+
+  const doorsDomain = normalizeDomain(value(env, "DOORS_DOMAIN"));
+  const taken = [webDomain, adminDomain, serverDomain, ...redirectDomains];
+  if (doorsDomain && (!validHostname(doorsDomain) || taken.includes(doorsDomain))) {
+    add(
+      issues,
+      "error",
+      "DOORS_DOMAIN",
+      "must be a valid hostname that no other part of the stack serves",
+    );
+  }
+  for (const domain of domains(env, "DOORS_REDIRECT_DOMAINS")) {
+    if (!validHostname(domain) || domain === doorsDomain || taken.includes(domain)) {
+      add(
+        issues,
+        "error",
+        "DOORS_REDIRECT_DOMAINS",
         `contains an invalid or conflicting redirect hostname (${domain})`,
       );
     }
@@ -141,6 +177,17 @@ export function validateProductionEnvironment(env: Environment): ReadinessIssue[
   if (webDomain && !corsOrigins.includes(`https://${webDomain}`)) {
     add(issues, "error", "CORS_ORIGIN", "must include the canonical WEB_DOMAIN origin");
   }
+  if (adminDomain && !corsOrigins.includes(`https://${adminDomain}`)) {
+    add(issues, "error", "CORS_ORIGIN", "must include the ADMIN_DOMAIN origin");
+  }
+  if (doorsDomain && !corsOrigins.includes(`https://${doorsDomain}`)) {
+    add(
+      issues,
+      "warning",
+      "CORS_ORIGIN",
+      "does not include the DOORS_DOMAIN origin, so films uploaded from now on will not play there",
+    );
+  }
 
   if (!secretIsStrong(value(env, "BETTER_AUTH_SECRET"))) {
     add(
@@ -166,6 +213,9 @@ export function validateProductionEnvironment(env: Environment): ReadinessIssue[
   } else {
     if (webDomain && !hostnameWithinDomain(webDomain, cookieDomain)) {
       add(issues, "error", "AUTH_COOKIE_DOMAIN", "does not contain WEB_DOMAIN");
+    }
+    if (adminDomain && !hostnameWithinDomain(adminDomain, cookieDomain)) {
+      add(issues, "error", "AUTH_COOKIE_DOMAIN", "does not contain ADMIN_DOMAIN");
     }
     if (serverDomain && !hostnameWithinDomain(serverDomain, cookieDomain)) {
       add(issues, "error", "AUTH_COOKIE_DOMAIN", "does not contain SERVER_DOMAIN");
