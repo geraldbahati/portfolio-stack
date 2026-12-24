@@ -44,8 +44,8 @@ export function createWhale(
     enabled: () => ring.z > 0.6,
     onClick() {
       blows = 1.6;
-      burst("SHIPPED!", body.localToWorld(point.set(-1, 4.6, 0)));
       find("whale");
+      burst("SHIPPED!", body.localToWorld(point.set(-1, 4.6, 0)));
     },
   };
 

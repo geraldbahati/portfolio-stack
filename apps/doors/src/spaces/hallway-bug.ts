@@ -76,9 +76,9 @@ export function createBug(
   async function squash() {
     const at = root.getWorldPosition(new Vector3());
     place = "flat";
+    find("bug");
     burst(squashed === 0 ? "BUG!" : "REGRESSION!", at);
     splat(at);
-    find("bug");
     squashed += 1;
     await tweens.run(
       (t) => root.scale.set(SIZE * (1 + t * 0.35), SIZE * (1 - t * 0.9), SIZE * (1 + t * 0.35)),

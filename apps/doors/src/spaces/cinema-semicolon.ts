@@ -50,8 +50,8 @@ export function createSemicolon(light: SpaceLight, { burst, find, tweens }: Spac
     cursor: "press",
     label: "Catch the missing semicolon",
     onClick() {
-      burst(";)", mesh.position);
       find("semicolon");
+      burst(";)", mesh.position);
       void tweens.run(
         (t) => {
           whirl = t * TAU * 2;

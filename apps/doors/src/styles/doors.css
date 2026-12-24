@@ -648,6 +648,7 @@ canvas {
 }
 
 .notice span {
+  margin-left: auto;
   padding-left: 0.4rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -944,10 +945,6 @@ html:not(.plain-only) .plain :is(h1, h2) {
     font-size: 0.875rem;
   }
 
-  .notice {
-    top: calc(max(1.1rem, env(safe-area-inset-top)) + 3.7rem);
-  }
-
   .label.folded .label-turn {
     margin-top: -2.5px;
   }
@@ -1069,6 +1066,25 @@ html:not(.plain-only) .plain :is(h1, h2) {
   }
 }
 
+/* The notice does not fit between the buttons in the corners, so it covers them. */
+@media (max-width: 40rem) {
+  .notice {
+    top: max(0.75rem, env(safe-area-inset-top));
+    gap: 0.7rem;
+    min-width: calc(100vw - 1.5rem);
+    padding: 0.5rem 0.8rem 0.5rem 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .notice svg {
+    width: 3rem;
+  }
+
+  .notice b {
+    font-size: 1rem;
+  }
+}
+
 /* The heaviest letters are also the widest. */
 @media (max-width: 48rem) {
   .label dt {
@@ -1151,12 +1167,18 @@ html:not(.plain-only) .plain :is(h1, h2) {
   }
 }
 
-/* On a tall screen the name stands above the door. */
+/*
+ * On a tall screen the name stands above the door, whose top is 1.34 metres above the middle. It
+ * shrinks where the sound button leaves it little room.
+ */
 @media (max-aspect-ratio: 1) {
   .hello {
-    gap: 0.6rem 0.25em;
-    align-content: start;
-    padding: max(6rem, calc(50vh - var(--metre) * 2.5)) 1.25rem 0;
+    top: calc(max(1.1rem, env(safe-area-inset-top)) + 3.4rem);
+    bottom: calc(50% + var(--metre) * 1.34);
+    gap: 0 0.25em;
+    align-content: end;
+    padding: 0 1.25rem;
+    container-type: size;
   }
 
   .hello p {
@@ -1164,7 +1186,7 @@ html:not(.plain-only) .plain :is(h1, h2) {
   }
 
   .hello b {
-    font-size: min(8.2vw, 4rem);
+    font-size: min(8.2vw, 4rem, 29cqh);
   }
 
   .hello p:first-child b {
@@ -1174,13 +1196,15 @@ html:not(.plain-only) .plain :is(h1, h2) {
   .hello span {
     grid-column: 1 / -1;
     grid-row: 2;
+    padding-top: 0.55em;
     text-align: center;
-    font-size: 1.05rem;
+    font-size: min(1.05rem, 15.5cqh);
     font-weight: 600;
   }
 
   .hello p:last-child span {
     grid-row: 3;
+    padding-bottom: 14cqh;
   }
 }
 

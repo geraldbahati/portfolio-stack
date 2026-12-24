@@ -56,8 +56,8 @@ export function createCat(
       );
       mood.strokes += 1;
       if (mood.strokes % PATIENCE > 0) return;
-      burst("LGTM!", head.getWorldPosition(target));
       find("cat");
+      burst("LGTM!", head.getWorldPosition(target));
     },
   };
 

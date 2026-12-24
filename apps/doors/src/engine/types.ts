@@ -162,7 +162,10 @@ export interface SpaceContext {
   /** What has been found of the things that are not on the map. */
   found: ReadonlySet<FindId>;
   find: (id: FindId) => void;
-  /** Shouts a word from a point in the current space, as comics do. */
+  /**
+   * Shouts a word from a point in the current space, as comics do. It keeps clear of the notice that
+   * `find` puts up, so that has to come first.
+   */
   burst: (word: string, at: Vector3) => void;
   /** 0 on phones and weak GPUs, 1 everywhere else. Scale particle counts with it. */
   detail: number;
