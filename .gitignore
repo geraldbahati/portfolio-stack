@@ -10,7 +10,6 @@ dist
 .wrangler
 *.tsbuildinfo
 __pycache__
-/apps/web/public/img/
 
 # Secrets
 .env*
