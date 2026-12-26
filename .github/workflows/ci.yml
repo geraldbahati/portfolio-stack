@@ -39,6 +39,15 @@ jobs:
 
       - run: bun run ${{ matrix.script }}
 
+  workflows:
+    name: Workflow files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
   browser:
     name: Browser tests (${{ matrix.site }})
     runs-on: ubuntu-latest
@@ -78,9 +87,14 @@ jobs:
   all:
     name: All checks
     if: ${{ always() }}
-    needs: [check, browser]
+    needs: [check, workflows, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - if: ${{ needs.check.result != 'success' || needs.browser.result != 'success' }}
+      - if: >-
+          ${{
+            needs.check.result != 'success' ||
+            needs.workflows.result != 'success' ||
+            needs.browser.result != 'success'
+          }}
         run: exit 1
