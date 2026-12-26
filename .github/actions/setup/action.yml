@@ -1,6 +1,11 @@
 name: Set up the workspace
 description: Install Bun, Node and the locked packages.
 
+inputs:
+  browser:
+    description: Whether to install the browser of the end-to-end tests as well.
+    default: "false"
+
 runs:
   using: composite
   steps:
@@ -13,4 +18,19 @@ runs:
         node-version-file: .nvmrc
 
     - run: bun install --frozen-lockfile
+      shell: bash
+
+    - id: playwright
+      if: ${{ inputs.browser == 'true' }}
+      run: echo "version=$(bunx playwright --version | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+      shell: bash
+
+    - uses: actions/cache@v6
+      if: ${{ inputs.browser == 'true' }}
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ steps.playwright.outputs.version }}
+
+    - if: ${{ inputs.browser == 'true' }}
+      run: bunx playwright install chromium
       shell: bash
