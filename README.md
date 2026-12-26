@@ -99,6 +99,10 @@ bun run release:check      # every gate, in order — run before deploying
 
 ## Deploying
 
+Before a release that changes the schema or the data, note the current bookmark
+of [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/),
+so there is a point to go back to.
+
 ```bash
 bun run release:check
 bun run deploy:production
