@@ -1,4 +1,3 @@
-import { verifyTurnstileToken as verifyTurnstile } from "@portfolio-stack/api/contact";
 import { updateContactStatusByEmailId } from "@portfolio-stack/db/contact";
 import { env } from "@portfolio-stack/env/server";
 import type { Context } from "hono";
@@ -13,31 +12,6 @@ const STATUS_BY_EVENT: Record<string, "sent" | "delivered" | "failed"> = {
   "email.bounced": "failed",
   "email.failed": "failed",
 };
-
-export async function assertContactRateLimit(context: Context) {
-  const limiter = env.CONTACT_RATE_LIMIT;
-  if (!limiter) {
-    return;
-  }
-
-  const ip =
-    context.req.header("cf-connecting-ip") ??
-    context.req.header("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown";
-
-  const { success } = await limiter.limit({ key: `contact:${ip}` });
-  if (!success) {
-    throw new HTTPException(429, { message: "Too many requests" });
-  }
-}
-
-export async function verifyTurnstileToken(token: string | undefined, ip?: string) {
-  return verifyTurnstile({
-    secret: env.TURNSTILE_SECRET_KEY,
-    token,
-    ip,
-  });
-}
 
 export async function handleResendWebhook(context: Context<AppEnv>) {
   const telemetry = context.get("telemetry");

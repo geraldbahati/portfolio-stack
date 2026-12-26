@@ -1,5 +1,3 @@
-export const COLOR_GRAY_400 = "oklch(0.702 0 0)";
-
 export type Oklch = { l: number; c: number; h: number };
 
 export const GRAY_400: Oklch = { l: 0.702, c: 0, h: 0 };

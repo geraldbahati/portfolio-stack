@@ -134,8 +134,6 @@ export const adminPresentationSchema = z.object({
   relatedProjectIds: z.array(adminProjectIdSchema).max(12),
 });
 
-export type AdminProjectWrite = z.infer<typeof adminProjectWriteSchema>;
-
 export type PublishableProject = {
   project: {
     title: string;

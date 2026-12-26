@@ -56,14 +56,6 @@ export function detectMediaSource(url: string): MediaSource {
   return "external";
 }
 
-export function isStreamUrl(url: string): boolean {
-  return hostnameEndsWith(url, DEFAULT_STREAM_DOMAIN);
-}
-
-export function isR2Url(url: string): boolean {
-  return hostnameEndsWith(url, DEFAULT_MEDIA_HOST);
-}
-
 export function extractStreamUid(url: string): string | null {
   const match = url.match(/cloudflarestream\.com\/([a-f0-9]+)/i);
   return match?.[1] ?? null;
@@ -169,33 +161,6 @@ export function getCfPictureSources(
   ];
 }
 
-export function cloudflareImageLoader({
-  src,
-  width,
-  quality,
-  zone = DEFAULT_TRANSFORM_ZONE,
-}: {
-  src: string;
-  width: number;
-  quality?: number;
-  zone?: string;
-}): string {
-  if (!isR2Url(src)) {
-    return src;
-  }
-
-  return getTransformedImageUrl(
-    src,
-    {
-      width,
-      quality: quality ?? 80,
-      format: "auto",
-      fit: "cover",
-    },
-    zone,
-  );
-}
-
 export interface StreamVideoUrls {
   hls: string;
   dash: string;
@@ -216,44 +181,4 @@ export function getStreamVideoUrls(
     animatedThumbnail: `https://${customer}/${uid}/thumbnails/thumbnail.gif`,
     iframe: `https://${customer}/${uid}/iframe`,
   };
-}
-
-export function parseAspectRatio(aspectRatio: string | number): {
-  width: number;
-  height: number;
-  ratio: number;
-} {
-  let ratio = 16 / 9;
-  let width = 16;
-  let height = 9;
-
-  if (typeof aspectRatio === "number") {
-    ratio = aspectRatio;
-    if (Math.abs(ratio - 16 / 9) < 0.01) {
-      width = 16;
-      height = 9;
-    } else if (Math.abs(ratio - 4 / 3) < 0.01) {
-      width = 4;
-      height = 3;
-    } else if (Math.abs(ratio - 1) < 0.01) {
-      width = 1;
-      height = 1;
-    } else {
-      width = Math.round(ratio * 100);
-      height = 100;
-    }
-  } else if (typeof aspectRatio === "string") {
-    const parts = aspectRatio.split("/");
-    if (parts.length === 2) {
-      const w = Number.parseFloat(parts[0] ?? "");
-      const h = Number.parseFloat(parts[1] ?? "");
-      if (!Number.isNaN(w) && !Number.isNaN(h) && h !== 0) {
-        width = w;
-        height = h;
-        ratio = w / h;
-      }
-    }
-  }
-
-  return { width, height, ratio };
 }
