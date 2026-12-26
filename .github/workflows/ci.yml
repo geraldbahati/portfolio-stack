@@ -8,48 +8,87 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
-  verify:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Lint, script: lint }
+          - { name: Types, script: check-types }
+          - { name: Unit tests, script: test }
+          - { name: Build, script: build }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+
+      - uses: actions/cache@v6
+        with:
+          path: .turbo
+          key: turbo-${{ matrix.script }}-${{ github.sha }}
+          restore-keys: turbo-${{ matrix.script }}-
+
+      - run: bun run ${{ matrix.script }}
+
+  browser:
+    name: Browser tests (${{ matrix.site }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { site: 3D site, id: doors, projects: --project=doors-chromium }
+          - {
+              site: classic site,
+              id: classic,
+              projects: --project=public-chromium --project=admin-chromium,
+            }
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/setup
+
+      - id: playwright
+        run: echo "version=$(bunx playwright --version | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
         with:
-          bun-version: 1.3.13
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.playwright.outputs.version }}
 
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
+      - run: bunx playwright install chromium
 
-      - run: bun install --frozen-lockfile
-
-      - run: bun run lint
-
-      - run: bun run check-types
-
-      - run: bun run test
-
-      - run: bun run build
-
-      - run: bunx playwright install --with-deps chromium
-
-      - run: bun run test:e2e
+      - run: bun run test:e2e ${{ matrix.projects }}
         env:
           # Everything runs on local emulation, but the provider insists on an account id
           # of the right shape.
           CLOUDFLARE_ACCOUNT_ID: "00000000000000000000000000000000"
           CLOUDFLARE_API_TOKEN: "local-e2e-not-a-real-token"
 
-      - uses: actions/upload-artifact@v5
-        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.id }}
           path: playwright-report/
           retention-days: 7
+
+  # One name to require before a merge, however the jobs above are split.
+  all:
+    name: All checks
+    if: ${{ always() }}
+    needs: [check, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - if: ${{ needs.check.result != 'success' || needs.browser.result != 'success' }}
+        run: exit 1
