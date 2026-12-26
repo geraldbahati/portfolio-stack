@@ -62,6 +62,8 @@ describe("admin project validation", () => {
       aspectRatio: "16/9",
       sortOrder: 0,
       details: {
+        heroImage: null,
+        heroAlt: null,
         tagline: null,
         fullDescription: null,
         services: [],

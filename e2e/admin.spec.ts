@@ -63,6 +63,10 @@ test.describe
       await expect(page.getByText("Project draft created.", { exact: false })).toBeVisible();
 
       await page.getByLabel(/Project title/).fill(updatedTitle);
+      await page
+        .getByLabel(/Main image URL/)
+        .fill("https://media.geraldbahati.dev/e2e/main-image.webp");
+      await page.getByLabel(/Main image description/).fill("The project's start page");
       await page.getByRole("button", { name: "Save project" }).click();
       await expect(page.getByText("Project changes saved.")).toBeVisible();
 
@@ -81,6 +85,7 @@ test.describe
       });
       expect(publicResponse?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1, name: updatedTitle })).toBeVisible();
+      await expect(page.getByRole("img", { name: "The project's start page" })).toBeVisible();
 
       await page.goto(`/admin/projects/${slug}/edit`);
       await page.getByLabel(new RegExp(`Type ${slug} to confirm`)).fill(slug);

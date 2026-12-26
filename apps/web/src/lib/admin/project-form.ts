@@ -41,6 +41,8 @@ export function parseAdminProjectForm(form: FormData, idOverride?: string) {
     aspectRatio: nullableText(form, "aspectRatio"),
     sortOrder: Number.parseInt(text(form, "sortOrder"), 10),
     details: {
+      heroImage: nullableText(form, "heroImage"),
+      heroAlt: nullableText(form, "heroAlt"),
       tagline: nullableText(form, "tagline"),
       fullDescription: nullableText(form, "fullDescription"),
       services: list(form, "services"),

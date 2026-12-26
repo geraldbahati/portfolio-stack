@@ -39,6 +39,8 @@ export type AdminProjectWriteInput = {
   aspectRatio: string | null;
   sortOrder: number;
   details: {
+    heroImage: string | null;
+    heroAlt: string | null;
     tagline: string | null;
     fullDescription: string | null;
     services: string[];

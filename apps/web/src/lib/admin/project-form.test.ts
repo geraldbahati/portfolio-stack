@@ -27,6 +27,19 @@ describe("admin project forms", () => {
     expect(value.poster).toBeNull();
   });
 
+  it("accepts a main image only from the media library", () => {
+    const form = validForm();
+    form.set("heroImage", "https://media.geraldbahati.dev/new-project/main.webp");
+    form.set("heroAlt", "The start page on a laptop");
+    expect(parseAdminProjectForm(form).details).toMatchObject({
+      heroImage: "https://media.geraldbahati.dev/new-project/main.webp",
+      heroAlt: "The start page on a laptop",
+    });
+
+    form.set("heroImage", "https://customer-x.cloudflarestream.com/film/thumbnails/thumbnail.jpg");
+    expect(() => parseAdminProjectForm(form)).toThrow("Use an image from the media library.");
+  });
+
   it("uses the route identifier during edits", () => {
     expect(parseAdminProjectForm(validForm(), "existing-project").id).toBe("existing-project");
   });

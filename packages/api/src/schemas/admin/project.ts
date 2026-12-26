@@ -1,4 +1,4 @@
-import { sanitizeMediaPreviewUrl } from "@portfolio-stack/media";
+import { detectMediaSource, sanitizeMediaPreviewUrl } from "@portfolio-stack/media";
 import { z } from "zod";
 
 const nullableText = (max: number) => z.string().trim().max(max).nullable();
@@ -19,6 +19,11 @@ const nullableMediaUrl = z
   .refine((value) => value === null || sanitizeMediaPreviewUrl(value) !== null, {
     message: "Use an approved HTTPS media URL.",
   });
+// The public page leaves out a main image from anywhere else.
+const nullableLibraryImage = nullableMediaUrl.refine(
+  (value) => value === null || detectMediaSource(value) === "r2",
+  { message: "Use an image from the media library." },
+);
 
 export const adminProjectIdSchema = z
   .string()
@@ -28,6 +33,8 @@ export const adminProjectIdSchema = z
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens.");
 
 export const adminProjectDetailsSchema = z.object({
+  heroImage: nullableLibraryImage,
+  heroAlt: nullableText(240),
   tagline: nullableText(180),
   fullDescription: nullableText(20_000),
   services: z.array(z.string().trim().min(1).max(80)).max(20),

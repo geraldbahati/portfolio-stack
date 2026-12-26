@@ -15,6 +15,8 @@ interface EditorValue {
   sortOrder: number;
   isPublished: boolean;
   details: {
+    heroImage: string | null;
+    heroAlt: string | null;
     tagline: string | null;
     fullDescription: string | null;
     services: string[] | null;
@@ -125,6 +127,16 @@ const publishIssues = projectPublishIssues({ project: value, details: value.deta
       </div>
     </header>
     <div class="admin-form-grid">
+      <label class="admin-field admin-field--wide">
+        <span>Main image URL</span>
+        <input name="heroImage" value={value.details?.heroImage ?? ""} type="url" maxlength="2048" inputmode="url" />
+        <small>Shown at the top of the case study and when it is shared. Upload it under Media, about 2400 × 1020 pixels, then paste its public URL.</small>
+      </label>
+      <label class="admin-field admin-field--wide">
+        <span>Main image description</span>
+        <input name="heroAlt" value={value.details?.heroAlt ?? ""} maxlength="240" />
+        <small>One sentence about what the image shows, for search engines and screen readers.</small>
+      </label>
       <label class="admin-field admin-field--wide">
         <span>Tagline</span>
         <input name="tagline" value={value.details?.tagline ?? ""} maxlength="180" />
