@@ -37,7 +37,8 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: Check the settings
+      - &preflight
+        name: Check the settings
         run: bun run preflight:production
         env: &settings
           PORTFOLIO_ENV: production
@@ -98,6 +99,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           browser: true
+
+      - *preflight
 
       - name: Deploy
         run: bun run --cwd packages/infra deploy -- --stage production --yes
