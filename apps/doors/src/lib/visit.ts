@@ -14,9 +14,7 @@ export class Visit {
     touch: window.matchMedia("(pointer: coarse)").matches,
   };
   private readonly told = new Set<string>();
-  /** What to call the links that count. */
   private readonly names = new Map<string, string>();
-  /** The page has been in sight all along. */
   private watched = !document.hidden;
   private pace: () => Pace = () => ({});
 

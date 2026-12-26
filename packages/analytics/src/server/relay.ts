@@ -14,10 +14,8 @@ export type RelayDeps = {
 };
 
 type RelayedReport = {
-  /** Separates this endpoint's rate limit from those of others that share a limiter. */
   name: string;
   maxBytes: number;
-  /** The event to forward, or null for a payload this endpoint does not relay. */
   toEvent: (payload: unknown) => PostHogEvent | null;
 };
 
@@ -30,11 +28,7 @@ function reply(status: number) {
   return new Response(null, { status, headers: responseHeaders });
 }
 
-/**
- * Read at most `maxBytes` from a body stream. Stops and cancels the stream as
- * soon as the limit is crossed, so an oversized or endless body never sits in
- * memory or keeps the Worker busy.
- */
+/** Cancels the stream at the limit, so that an endless body never sits in memory. */
 export async function readBoundedText(
   body: ReadableStream<Uint8Array> | null,
   maxBytes: number,
@@ -64,12 +58,7 @@ export async function readBoundedText(
   return new TextDecoder().decode(bytes);
 }
 
-/**
- * Relay a JSON report from the browser as one event. Cheap rejections run
- * first (content type, declared size, rate limit) so abusive traffic costs as
- * little as possible; accepted reports are forwarded after the response, under
- * a timeout.
- */
+/** The cheap rejections come first, and accepted reports are forwarded after the response. */
 export async function relayBrowserReport(
   request: Request,
   deps: RelayDeps,
@@ -106,7 +95,6 @@ export async function relayBrowserReport(
   return reply(202);
 }
 
-/** The browser's error reports, the only thing `/monitoring` relays. */
 export function handleMonitoringRequest(request: Request, deps: RelayDeps): Promise<Response> {
   return relayBrowserReport(request, deps, {
     name: "monitoring",

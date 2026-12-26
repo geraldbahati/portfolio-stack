@@ -4,16 +4,12 @@ export const SITE_NAME = "Gerald Bahati";
 
 export interface RoomInfo {
   id: SpaceId;
-  /** Where the room lives in the address bar. */
   slug: string;
-  /** What stands on its door. */
   name: string;
-  /** What stands on its tab, and in the results of a search. */
   title: string;
   /** What a visitor who cannot see the scene should know about it. */
   description: string;
   accent: string;
-  /** Interface colour that stays readable over the scene. */
   ink: Ink;
 }
 
@@ -70,7 +66,6 @@ export const ROOMS: readonly RoomInfo[] = [
   },
 ];
 
-/** The rooms with a door in the hallway. */
 export const DOORS = ROOMS.filter(({ id }) => id !== "threshold" && id !== "hallway");
 
 export const roomInfo = (id: SpaceId) => ROOMS.find((room) => room.id === id) as RoomInfo;
@@ -80,10 +75,8 @@ export const pathTo = ({ slug }: RoomInfo) => `/${slug}`;
 /** The address to pass on. The hallway has nothing to say, so whoever gets it starts at the front. */
 export const canonicalPath = (room: RoomInfo) => (room.id === "hallway" ? "/" : pathTo(room));
 
-/** Every project has an address of its own, below that of the room which shows it. */
 export const projectPath = (slug: string) => `${pathTo(roomInfo("cinema"))}/${slug}`;
 
-/** The room behind an address, if there is one. */
 export const roomAt = (path: string) =>
   path.startsWith(projectPath(""))
     ? roomInfo("cinema")

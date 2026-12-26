@@ -1,8 +1,0 @@
-dist/
-.astro/
-node_modules/
-.env
-.env.production
-.DS_Store
-blender/__pycache__/
-blender/.cache/

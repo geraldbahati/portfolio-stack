@@ -4,7 +4,6 @@ import type { Pose } from "../engine/rail";
 import type { Frame } from "../engine/types";
 import type { Stand } from "./street-nganya";
 
-/** Where the visitor stands. */
 const EYE = new Vector3(0, 1.4, -3);
 /** The bus shows its side on a wide screen, and its face on a tall one. */
 const ACROSS: Stand = { x: -1.5, z: -14, yaw: -0.89 };
@@ -43,7 +42,6 @@ const PANES: readonly Corner[] = [
   [1.23, 0.64, -8.08],
   [1.23, 2.9, -8.08],
 ];
-/** The furthest pane, which is the smallest. */
 const LAST: readonly Corner[] = [
   [1.23, 1.75, -6.85],
   [1.23, 2.9, -8.08],
@@ -66,7 +64,6 @@ function extentOf(corners: readonly Corner[], { x, yaw, z }: Stand) {
 const between = (start: number, end: number, least: number, most: number) =>
   Math.max(0, least - start) || Math.min(0, most - end);
 
-/** A tall screen has no room for its side. */
 export const isTall = ({ height, width }: Frame) => height > width;
 export const standFor = (frame: Frame) => (isTall(frame) ? FACING : ACROSS);
 

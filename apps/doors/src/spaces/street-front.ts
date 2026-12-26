@@ -20,10 +20,6 @@ import { FRONT, opened, undrawn } from "./street-way";
 /** Metres up to which the lowest step is round. From close by, only pieces of its edge get a line. */
 const RIM = 0.013;
 
-/**
- * The front door at the end of the street, in the light of the landing page. It opens as somebody
- * walks up to it, and leads back into the hallway.
- */
 export async function createFront(light: SpaceLight, context: SpaceContext) {
   const daylight = new SpaceLight(DAYLIGHT, light);
   const { atlas, dispose, part, root } = await loadFrontDoor({ light: daylight });

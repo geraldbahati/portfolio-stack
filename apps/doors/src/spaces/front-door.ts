@@ -8,7 +8,6 @@ import { SETS } from "./sets";
 
 export const PAPER = "#fbf9f4";
 
-/** The light on the front door, and on whatever goes with it. */
 export const DAYLIGHT = {
   shade: "#c4bcb4",
   mid: "#ddd6cc",
@@ -25,7 +24,6 @@ export const DOORWAY = { width: 1.3, height: 2.5 } as const;
 /** The cat beside it. The hallway ends at the front door, so it is one cat in two spaces. */
 export const FRONT_CAT = createMood();
 
-/** What shines through under it comes from all the worlds behind it in turn. */
 const LEAKS = ["#4cc3ea", "#ff8a2b", "#ff4f9b"].map((hex) => new Color(hex));
 
 export function tintLeak(color: Color, time: number) {
@@ -35,7 +33,6 @@ export function tintLeak(color: Color, time: number) {
   return color.lerpColors(from, to, smooth(phase % 1, 0.55, 1));
 }
 
-/** The front door. The hallway behind it has three more of its kind. */
 export const loadFrontDoor = (options: Omit<ModelSetOptions, "model" | "atlas">) =>
   loadModelSet({ ...options, ...SETS.door });
 
@@ -54,7 +51,6 @@ export const createGround = (light: SpaceLight, atlas: Texture | null, shown: IU
     `,
   });
 
-/** Light from what lies behind a door, as it falls out underneath. */
 export function createLeak(light: SpaceLight, door: Object3D, color: Color) {
   const open: IUniform<number> = { value: 0 };
   const gap = door.getObjectByName("glow_gap") as Mesh;

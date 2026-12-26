@@ -7,7 +7,6 @@
     "./server": "./src/server.ts"
   },
   "dependencies": {
-    "dotenv": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

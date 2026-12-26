@@ -23,7 +23,6 @@ const TURN = 170;
 const FINALE = 4600;
 const CONFETTI = ["#3fb4dc", "#ff8a2b", "#ff4f8b", "#ffd35c", "#2aa39a"];
 
-/** A star with uneven rays, on a square from -100 to 100. */
 function star(rays: number) {
   const points = Array.from({ length: rays * 2 }, (_, index) => {
     const angle = ((index + Math.random() * 0.4) / rays) * Math.PI;
@@ -45,7 +44,6 @@ function element(tag: string, ...content: (string | Node)[]) {
 const list = (words: readonly string[]) =>
   element("ul", ...words.map((word) => element("li", word)));
 
-/** Everything around the drawing, and the keyboard and screen-reader route through the site. */
 export class Hud implements DoorsHud {
   private readonly cursor: HTMLElement;
   private readonly leave: HTMLButtonElement;
@@ -288,7 +286,6 @@ export class Hud implements DoorsHud {
     this.canonical.href = path;
   }
 
-  /** Follows whatever is on show, once somebody has come for it or has turned to it. */
   private address(page: PageInfo, turned: boolean) {
     if (page.path !== location.pathname) {
       if (!turned) return;
@@ -297,7 +294,6 @@ export class Hud implements DoorsHud {
     this.entitle(page);
   }
 
-  /** Keeps the label about whatever is on show. */
   private describe(caption: Caption | null) {
     if (caption === this.caption) return;
     const { label } = this;
@@ -399,7 +395,6 @@ export class Hud implements DoorsHud {
     }
   }
 
-  /** Keeps a link over what it stands for. */
   private lay(item: HTMLElement, hotspot: Hotspot) {
     const outline = hotspot.enabled?.() !== false && this.app?.outline(hotspot);
     item.hidden = !outline;

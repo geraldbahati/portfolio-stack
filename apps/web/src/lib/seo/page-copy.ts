@@ -2,9 +2,7 @@ import { PROJECT_SEARCH_COPY } from "./project-search-copy";
 import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE } from "./site";
 
 export type PageCopy = {
-  /** Concise page title. Search engines may rewrite or truncate it to fit the result. */
   title: string;
-  /** A specific page summary; length targets are editorial guidelines, not Google limits. */
   description: string;
   path: string;
   keywords: readonly string[];
@@ -54,7 +52,6 @@ export const PAGE_COPY = {
       "How I collect, use, and protect personal information on geraldbahati.dev — including analytics consent, contact form data, and GDPR/Kenya DPA rights.",
     path: "/privacy",
     keywords: ["privacy policy", "data protection", "GDPR", "Kenya DPA"],
-    // Keep legal pages available to visitors without featuring them in search.
     indexable: false,
   },
   imprint: {
@@ -67,7 +64,6 @@ export const PAGE_COPY = {
   },
 } as const satisfies Record<string, PageCopy>;
 
-/** Paths that belong in the sitemap: everything the index is allowed to hold. */
 export const INDEXABLE_PATHS = Object.values(PAGE_COPY)
   .filter((page) => page.indexable)
   .map((page) => page.path);

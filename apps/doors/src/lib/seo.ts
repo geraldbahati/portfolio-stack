@@ -22,7 +22,6 @@ const DEGREE = JOBS.find(({ degree }) => degree);
 /** Characters of a description that a search result has room for. */
 const ROOM = 160;
 
-/** What a search result says about each room. */
 const SUMMARIES: Record<SpaceId, string> = {
   threshold:
     "Full-stack software engineer in Nairobi, Kenya. I build e-commerce with M-Pesa payments, dashboards and real-time systems. Come in and look around.",
@@ -69,13 +68,11 @@ const SEARCHES: Partial<Record<string, { topic: string; summary: string }>> = {
   },
 };
 
-/** A room, or one of the projects in it. */
 export interface Page {
   room: RoomInfo;
   project?: Project;
 }
 
-/** As many words as there is room for. */
 const clip = (text: string) =>
   text.length <= ROOM ? text : `${text.slice(0, text.lastIndexOf(" ", ROOM - 1))}…`;
 
@@ -89,7 +86,6 @@ function wordsFor({ project, room }: Page) {
   };
 }
 
-/** What is shown when somebody shares a page. The front door shares the hallway behind it. */
 function pictureFor({ project, room }: Page) {
   if (project?.film) {
     const { poster } = project.film;
@@ -114,7 +110,6 @@ type Node = Record<string, unknown>;
 /** Scripts end at the first closing tag, whatever is written around it. */
 export const toScript = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c");
 
-/** Says who this is about, and what is on the page, in the vocabulary of schema.org. */
 export function graphFor(page: Page, { contacts, projects }: Content, origin: string) {
   const { project, room } = page;
   const { canonical, description, image, title } = metaFor(page, origin);

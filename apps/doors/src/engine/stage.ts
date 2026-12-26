@@ -328,7 +328,6 @@ export class Stage {
     ]);
   }
 
-  /** Covers the frame with a flat colour. Transitions use it for the moment of crossing. */
   setWash(color: ColorRepresentation, amount: number) {
     const { r, g, b } = washColor.set(color);
     this.wash.set(r, g, b, amount);

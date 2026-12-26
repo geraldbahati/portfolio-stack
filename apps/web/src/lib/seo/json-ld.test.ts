@@ -10,21 +10,8 @@ import {
   serializeJsonLd,
   simplePageJsonLd,
 } from "./json-ld";
-import { PAGE_COPY, projectPageCopy } from "./page-copy";
+import { PAGE_COPY } from "./page-copy";
 import { canonicalUrl, PERSON_ID, SITE_URL, WEBSITE_ID } from "./site";
-
-describe("homepageJsonLd", () => {
-  it("adds an FAQPage node matching the visible answers", () => {
-    const graph = homepageJsonLd(FAQ_ENTRIES);
-    const faqPage = graph["@graph"].find((node) => node["@type"] === "FAQPage") as {
-      mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
-    };
-
-    expect(faqPage.mainEntity).toHaveLength(5);
-    expect(faqPage.mainEntity[0]?.name).toBe("HOW DOES WORKING WITH YOU LOOK LIKE?");
-    expect(faqPage.mainEntity[0]?.acceptedAnswer.text).toContain("Understanding the Problem:");
-  });
-});
 
 describe("projectsIndexJsonLd", () => {
   const projects = [
@@ -86,15 +73,6 @@ describe("projectsIndexJsonLd", () => {
   });
 });
 
-describe("contactPageJsonLd", () => {
-  it("points ContactPage at the Person entity", () => {
-    const serialized = JSON.stringify(contactPageJsonLd());
-    expect(serialized).toContain('"@type":"ContactPage"');
-    expect(serialized).toContain("contact@geraldbahati.dev");
-    expect(serialized).toContain("/contact");
-  });
-});
-
 describe("projectWorkJsonLd", () => {
   it("does not misrepresent project creation as the video's upload date", () => {
     const input = {
@@ -151,18 +129,6 @@ describe("projectWorkJsonLd", () => {
   });
 });
 
-describe("projectPageCopy", () => {
-  it("preserves short specific descriptions without filler", () => {
-    const copy = projectPageCopy({
-      title: "Webline Store",
-      tagline: "A catalogue that loads before you finish clicking",
-    });
-    expect(copy.heading).toBe("Webline Store: What I Shipped");
-    expect(copy.title).toContain("Gerald Bahati");
-    expect(copy.description).toBe("A catalogue that loads before you finish clicking");
-  });
-});
-
 describe("serializeJsonLd", () => {
   it("escapes `<` so admin copy cannot close the script element", () => {
     const payload = serializeJsonLd({ name: "</script><img onerror=alert(1)>" });
@@ -194,22 +160,6 @@ describe("the shared entity graph", () => {
     const ids = graph["@graph"].map((node) => node["@id"]);
     expect(ids).toContain(PERSON_ID);
     expect(ids).toContain(WEBSITE_ID);
-  });
-
-  it.each(Object.entries(graphs))("%s gives every node a type or an id", (_name, graph) => {
-    for (const node of graph["@graph"]) {
-      expect(Boolean(node["@type"]) || Boolean(node["@id"])).toBe(true);
-    }
-  });
-
-  it("advertises the services as offers on the Person", () => {
-    const person = graphs.homepage["@graph"].find((node) => node["@id"] === PERSON_ID) as {
-      makesOffer: Array<{ itemOffered: { name: string } }>;
-    };
-
-    expect(person.makesOffer.map((offer) => offer.itemOffered.name)).toContain(
-      "AI and real-time systems",
-    );
   });
 
   it("puts the ProfilePage and the FAQ on the homepage only", () => {

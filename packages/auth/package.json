@@ -16,8 +16,7 @@
     "@portfolio-stack/env": "workspace:*",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
-    "drizzle-orm": "catalog:",
-    "zod": "catalog:"
+    "drizzle-orm": "catalog:"
   },
   "devDependencies": {
     "@portfolio-stack/config": "workspace:*",

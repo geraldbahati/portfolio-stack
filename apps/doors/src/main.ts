@@ -17,7 +17,6 @@ const LOST_FOR_GOOD_MS = 5000;
 const world = document.querySelector("#world") as HTMLElement;
 const canvas = world.querySelector("canvas") as HTMLCanvasElement;
 
-/** Waits until the pen has set down its last line. */
 const drawn = () =>
   Promise.all(
     (world.querySelector(".sketch") as SVGElement)

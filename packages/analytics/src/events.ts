@@ -24,16 +24,14 @@ type CaptureFn = (event: string, properties?: EventProperties, options?: Capture
 type QueuedEvent = { event: string; properties?: EventProperties; timestamp: Date };
 
 /**
- * Interactions that happen while PostHog is still loading are held here, but
- * only once the visitor has accepted analytics. The cap bounds memory on a
- * page where the SDK never loads (blocked, offline); later events are dropped.
+ * Holds what happens while PostHog is loading, once the visitor has accepted analytics. The cap is
+ * for pages where it never loads.
  */
 const MAX_QUEUED_EVENTS = 50;
 
 let captureImpl: CaptureFn | null = null;
 const queue: QueuedEvent[] = [];
 
-/** Connect the loaded SDK and replay anything captured before it arrived. */
 export function setAnalyticsCapture(fn: CaptureFn | null) {
   captureImpl = fn;
   if (!fn) return;
@@ -44,7 +42,6 @@ export function setAnalyticsCapture(fn: CaptureFn | null) {
   }
 }
 
-/** Discard queued events, e.g. when the visitor declines analytics. */
 export function clearAnalyticsQueue() {
   queue.length = 0;
 }
@@ -158,10 +155,6 @@ export function trackOutboundLinkClicked(params: {
 
 export function trackFaqOpened(params: { question: string; position: number }) {
   return capture("faq_opened", params);
-}
-
-export function trackSectionViewed(params: { section_id: string; page: string }) {
-  return capture("section_viewed", params);
 }
 
 export function trackAnalyticsConsentUpdated(params: { decision: "accepted" | "rejected" }) {

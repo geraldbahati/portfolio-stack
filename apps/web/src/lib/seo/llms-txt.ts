@@ -18,16 +18,6 @@ function oneLine(value: string) {
   return value.replace(/\s+/g, " ").trim();
 }
 
-/**
- * `/llms.txt` — a plain-text index for retrieval crawlers.
- *
- * No major model provider has committed to reading this file, and the
- * published correlation studies find no citation lift from it, so it is not
- * load-bearing. It costs one prerendered route and it is the only place on the
- * site that states the positioning in flat prose, which is what a
- * retrieval-augmented answer actually quotes. The homepage is the alternative,
- * and the homepage is a scroll-driven animation.
- */
 export function renderLlmsTxt(projects: readonly LlmsTxtProject[], origin?: string): string {
   const projectLines =
     projects.length > 0

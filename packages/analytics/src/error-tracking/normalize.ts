@@ -1,10 +1,8 @@
 import { redactFreeText, sanitizeFrameLocation } from "../privacy/url";
 
 /**
- * The bounds every exception sent to PostHog satisfies. The browser builder
- * applies them before sending and the `/monitoring` relay applies them again,
- * so a report the browser builds always passes the relay's schema and an
- * outdated or hostile client still cannot push unredacted data through.
+ * The browser applies these bounds before it sends a report, and the relay applies them again,
+ * because anybody can send something there.
  */
 export const EXCEPTION_LIMITS = {
   chain: 5,
@@ -44,7 +42,6 @@ export type NormalizedException = {
   stacktrace?: { type: "raw"; frames?: NormalizedFrame[] };
 };
 
-/** Any frame-like object: parser output, or an already-validated relay payload. */
 type FrameInput = { [Key in keyof NormalizedFrame]?: unknown };
 
 type ExceptionInput = {
@@ -77,7 +74,6 @@ export function normalizeFrame(frame: FrameInput, platform: ExceptionPlatform): 
     in_app: typeof frame.in_app === "boolean" ? frame.in_app : undefined,
     chunk_id: boundedString(frame.chunk_id, EXCEPTION_LIMITS.chunkId),
   };
-  // Drop absent keys so the payload carries no `undefined` noise.
   for (const key of Object.keys(normalized) as Array<keyof NormalizedFrame>) {
     if (normalized[key] === undefined) delete normalized[key];
   }

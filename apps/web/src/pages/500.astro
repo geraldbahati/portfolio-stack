@@ -3,9 +3,7 @@ import ErrorPage from "../features/error-page/ErrorPage.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { SITE_NAME } from "../lib/seo/site";
 
-// Astro renders this for an unhandled server error and sets the status itself.
-// The thrown error is deliberately not shown: it is already reported to error tracking,
-// and its text can carry internals a visitor should never read.
+// The error itself is not shown: it has been reported already, and its text can carry internals.
 ---
 
 <SiteLayout

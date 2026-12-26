@@ -49,7 +49,6 @@ export function copyPose({ position, rotation, fov, crop, shift }: Pose, out: Po
   return Object.assign(out, { fov, crop });
 }
 
-/** Writes the pose that lies between two others. */
 export function mixPoses(from: Pose, to: Pose, amount: number, out: Pose) {
   out.position.lerpVectors(from.position, to.position, amount);
   out.rotation.slerpQuaternions(from.rotation, to.rotation, amount);
@@ -100,7 +99,6 @@ function hermite(times: number[], values: number[], segment: number, t: number) 
   );
 }
 
-/** A camera path through keyframes, sampled by scroll progress. */
 export class Rail {
   private readonly times: number[];
   private readonly channels: number[][];

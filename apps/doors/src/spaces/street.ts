@@ -32,7 +32,6 @@ const AGAIN = 1.2;
 const PULL = 5.5;
 /** A tall screen would only show the road between the houses if they did not stand closer. */
 const NARROW = 0.76;
-/** Where the cat sits when nobody would see it on the bus. */
 const KERBSIDE = new Vector3(0.82, -0.14, -12.7);
 
 /** Angle from the middle of the sun to its edge, from the door and from between the houses. */
@@ -142,7 +141,6 @@ export const createStreet: SpaceFactory = async (context) => {
 
   const cat = createCat(set, context);
   const catRay = new Ray();
-  /** Carries the cat from where it was modelled to where it sits. */
   const perch = new Group();
   root.add(perch);
   perch.add(cat.hotspot.object, ...["cat_body", "cat_head", "cat_tail"].map(part));
@@ -240,7 +238,6 @@ export const createStreet: SpaceFactory = async (context) => {
     return nganya.gone - gone;
   }
 
-  /** Smoke from the tyres in a slide, and from the exhaust as it pulls away. */
   function fume(dt: number, moved: number) {
     due -= dt;
     if (due > 0 || reducedMotion) return;
@@ -286,7 +283,6 @@ export const createStreet: SpaceFactory = async (context) => {
       paper.lay(here, FRONT, width / height, undrawn(progress), unpainted(progress));
       size.value = lerp(...SUN, smooth(progress, 0, 0.6));
       sway = lerp(...SWAY, smooth(progress, 0.2, 0.9));
-      // The bus takes it along.
       music = lerp(1, 0.25, smooth(progress, 0.05, 0.8));
       for (const row of rows) {
         row.scale.x = tall ? NARROW : 1;

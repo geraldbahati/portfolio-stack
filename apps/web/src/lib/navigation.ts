@@ -1,4 +1,3 @@
-// Navigation data shared by the navbar, footer, and FAQ section.
 export const MENU_ITEMS = [
   { label: "Home", href: "/" },
   { label: "Projects", href: "/projects" },

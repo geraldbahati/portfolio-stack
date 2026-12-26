@@ -1,14 +1,8 @@
 import { waitUntil } from "cloudflare:workers";
 
 /**
- * Per-isolate memo for public, visitor-independent data. Repeating the settings
- * and project round trips per request is the bulk of TTFB. Fresh values live
- * for 60 seconds; failed refreshes may reuse a success for five more minutes.
- * The CDN has its own cache lifetime on top of this per-isolate cache.
- *
- * Retention is off in development, where it would only hide writes. `MODE` is
- * "development" for the dev server alone — vitest reports "test" — so tests and
- * production both exercise the real TTL.
+ * Each isolate remembers public data for 60 seconds, and keeps the last success for five more
+ * minutes in case a refresh fails. Off in development, where it would only hide edits.
  */
 const DEFAULT_TTL_MS = import.meta.env.MODE === "development" ? 0 : 60_000;
 
@@ -56,10 +50,8 @@ export function readStalePublicCache<T>(key: string): T | undefined {
 }
 
 /**
- * Resolves `load` at most once per key per TTL. Concurrent callers share the
- * same in-flight promise so a burst of requests still makes one API call.
- * Failed refreshes can use a bounded stale success; missing records (null)
- * never survive their TTL, so an outage cannot extend a cached 404.
+ * Callers at the same time share one request. A missing record (null) is never kept past its time,
+ * so an outage cannot extend a cached 404.
  */
 export async function withPublicCache<T>(
   key: string,

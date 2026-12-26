@@ -279,9 +279,8 @@ function bindForm(root: HTMLElement) {
           return;
         }
 
-        // Submitting without a token when the widget is present is a guaranteed
-        // rejection, and "Invalid submission detected" reads like the visitor did
-        // something wrong. Ask them to retry instead.
+        // Without a token the server refuses the message as invalid, which would read as the
+        // visitor's mistake.
         if (turnstile && !turnstileToken) {
           setStatus("error", FORM_VERIFICATION_PENDING);
           return;

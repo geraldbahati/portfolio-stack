@@ -5,7 +5,6 @@ import { Guide, type Route } from "./guide";
 const FRAME = 1 / 60;
 const route: Route = { length: 3000, views: [1000, 2000, 3000], pace: 900 };
 
-/** Scrolls some pixels in every frame, and answers the way out when the visitor takes it. */
 function scroll(
   guide: Guide,
   seconds: number,

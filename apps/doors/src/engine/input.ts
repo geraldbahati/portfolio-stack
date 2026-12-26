@@ -29,7 +29,6 @@ function isLong(target: EventTarget | null) {
   return text !== null && text.scrollHeight > text.clientHeight;
 }
 
-/** Whether a finger pulls at this itself, instead of scrolling with it. */
 const isHandle = (target: EventTarget | null) =>
   target instanceof Element && target.closest("[data-pulls]") !== null;
 
@@ -40,13 +39,11 @@ export class Input {
   readonly touch = window.matchMedia("(pointer: coarse)").matches;
   /** Whether the pointer is not on the drawing: it has yet to move, or is on something over it. */
   onControl = true;
-  /** Whether a finger is still on the glass. */
   held = false;
   onClick: () => void = () => undefined;
   onGesture: () => void = () => undefined;
   /** A move sideways: 1 to the next exhibit, -1 to the one before. */
   onTurn: (direction: 1 | -1) => void = () => undefined;
-  /** Something that can be pulled went up or down. */
   onPull: (up: boolean) => void = () => undefined;
 
   private travelled = 0;

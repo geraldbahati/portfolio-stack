@@ -13,9 +13,8 @@ const isE2e = process.env.E2E_MODE === "true";
 /** @typedef {import("@posthog/rollup-plugin").PostHogRollupPluginOptions} SourceMapUpload */
 
 /**
- * Upload credentials for PostHog symbolication. These use posthog-cli's own
- * variable names, so the same values work for the CLI. The personal API key is
- * a build-time secret and must never be prefixed with PUBLIC_.
+ * posthog-cli's own variable names, so the same values work for the CLI.
+ *
  * @returns {SourceMapUpload | null}
  */
 function sourceMapUploadFromEnv() {
@@ -30,11 +29,10 @@ function sourceMapUploadFromEnv() {
 }
 
 /**
- * Generate hidden source maps for the browser bundle, inject PostHog chunk
- * IDs, upload the maps, and delete them before the assets are deployed. Only
- * the client environment is processed: the Worker bundle is not minified and
- * its maps would never be served. The plugin's global `config` hook is
- * dropped for the same reason; the client environment enables maps below.
+ * Uploads the maps of the browser bundle and deletes them before the assets are
+ * deployed. The plugin's global `config` hook is dropped, because only the client
+ * environment needs maps.
+ *
  * @param {SourceMapUpload} upload
  * @returns {import("vite").Plugin}
  */
@@ -49,9 +47,9 @@ function posthogSourceMaps(upload) {
 }
 
 /**
- * Maps are uploaded, never served. The plugin deletes the maps it uploads, but
- * Astro inlines some small scripts into HTML after bundling and leaves their
- * maps behind, so sweep whatever remains in the client output.
+ * Astro inlines some small scripts into HTML after bundling and leaves their maps
+ * behind, where the plugin does not look for them.
+ *
  * @returns {import("astro").AstroIntegration}
  */
 function stripPublishedSourceMaps() {
@@ -74,7 +72,7 @@ function stripPublishedSourceMaps() {
 export function createAstroConfig({ sourceMapUpload = sourceMapUploadFromEnv() } = {}) {
   return defineConfig({
     output: "server",
-    // Browser checks exercise the portfolio, without the development audit overlay.
+    // The development overlay gets in the way of browser tests.
     devToolbar: { enabled: !isE2e },
     prefetch: {
       prefetchAll: false,
@@ -143,7 +141,6 @@ export function createAstroConfig({ sourceMapUpload = sourceMapUploadFromEnv() }
           context: "server",
           optional: true,
         }),
-        // Labels server-side error reports; read at runtime from the Worker.
         ENVIRONMENT: envField.string({
           access: "public",
           context: "server",
@@ -157,14 +154,8 @@ export function createAstroConfig({ sourceMapUpload = sourceMapUploadFromEnv() }
     },
     vite: {
       cacheDir: isE2e ? "node_modules/.vite-e2e" : "node_modules/.vite",
-      // Vite's startup scan misses these: each is reached either through a
-      // dynamic import or through a workspace package it treats as source, so
-      // they are only discovered once a browser actually requests the module.
-      // Discovering a dependency mid-session triggers a re-optimize and a
-      // program reload, which aborts every request already in flight — the
-      // 502s and "failed to fetch dynamically imported module" errors that made
-      // the end-to-end suite flaky. Naming them here pre-bundles them at
-      // startup, so no reload happens after the server reports ready.
+      // Vite's startup scan misses these. Finding one later reloads the program and aborts every
+      // request in flight, which made the end-to-end tests flaky.
       optimizeDeps: {
         include: [
           "@orpc/client",

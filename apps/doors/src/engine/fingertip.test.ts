@@ -22,7 +22,6 @@ const bell = spot("bell", [0.04, 0.04], [1, 0]);
 const door = spot("door", [1.3, 2.5], [0, 0]);
 const pixelsPerMetre = HEIGHT / (2 * 8 * Math.tan((24 * Math.PI) / 180));
 
-/** Taps a number of pixels beside a point on the drawing. */
 function tap(hit: Hotspot | null, at: [number, number], beside: [number, number]) {
   const x = at[0] * pixelsPerMetre + beside[0];
   const y = at[1] * pixelsPerMetre + beside[1];

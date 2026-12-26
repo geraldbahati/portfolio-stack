@@ -26,7 +26,6 @@ const webDomain = process.env.WEB_DOMAIN?.trim();
 const adminDomain = process.env.ADMIN_DOMAIN?.trim();
 const doorsDomain = isE2e ? undefined : process.env.DOORS_DOMAIN?.trim();
 
-/** A hostname, and whatever others the same Worker answers. */
 function domainWith(name: string, ...others: (string | undefined)[]) {
   const aliases = others
     .flatMap((list) => list?.split(",") ?? [])
@@ -55,7 +54,6 @@ export const media = Cloudflare.R2.Bucket("media", {
           "https://geraldbahati.dev",
           "https://www.geraldbahati.dev",
           "http://localhost:3000",
-          // The dashboard uploads from wherever it is served.
           ...[webDomain, adminDomain].filter(Boolean).map((domain) => `https://${domain}`),
         ]),
       ],
@@ -133,9 +131,7 @@ export default Alchemy.Stack(
   "portfolio-stack",
   {
     providers: Cloudflare.providers(),
-    // The e2e stage runs entirely on local emulation, so it must not reach for
-    // the Cloudflare-hosted state store: that needs credentials, which CI has
-    // no reason to hold, and its absence failed the run before a test opened.
+    // The e2e stage runs on local emulation, and CI has no credentials for the hosted state store.
     state: isE2e ? Alchemy.localState() : Cloudflare.state(),
   },
   Effect.gen(function* () {
@@ -191,7 +187,7 @@ export default Alchemy.Stack(
       },
     });
 
-    // The second portfolio only ships once it has been given a hostname.
+    // The 3D site only ships once it has been given a hostname.
     const doorsWorker = doorsDomain
       ? yield* Cloudflare.Website.Astro("doors", {
           rootDir: "../../apps/doors",
@@ -208,7 +204,7 @@ export default Alchemy.Stack(
           },
           env: {
             PUBLIC_SERVER_URL: serverWorker.url.as<string>(),
-            // This also makes it wait until the first site has let go of a hostname that moves here.
+            // This also makes it wait until the classic site has let go of a hostname that moves here.
             PUBLIC_CLASSIC_URL: webWorker.url.as<string>(),
             PUBLIC_HOSTNAME: doorsDomain,
             PUBLIC_POSTHOG_KEY: optionalString("PUBLIC_POSTHOG_KEY"),

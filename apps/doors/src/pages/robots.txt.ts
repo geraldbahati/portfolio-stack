@@ -1,9 +1,6 @@
 import type { APIRoute } from "astro";
 
-/**
- * All of them are welcome, those that train on it too: there is nothing here to protect. They have
- * names so that a rule for everybody else can never shut them out by accident.
- */
+/** Named one by one, so that a rule for everybody else can never shut them out by accident. */
 const CRAWLERS = [
   "*",
   "GPTBot",

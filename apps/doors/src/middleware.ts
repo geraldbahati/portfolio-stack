@@ -32,7 +32,7 @@ const HEADERS: Record<string, string> = {
 };
 /** A page is on its way before anybody knows whether its words will come, so no copy may be kept. */
 const PAGE_CACHE = "public, max-age=0, must-revalidate";
-/** What only the first site has: the dashboard, and the legal pages for its cookies and its form. */
+/** What only the classic site has: the dashboard, and the legal pages for its cookies and its form. */
 const CLASSIC = /^\/(?:admin|login|privacy|imprint)(?:\/|$)/;
 
 export const onRequest = defineMiddleware(async (context, next) => {

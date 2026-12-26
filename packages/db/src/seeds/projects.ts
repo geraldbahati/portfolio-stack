@@ -35,7 +35,7 @@ export type SeedProject = {
   isPublished: boolean;
 };
 
-export const SEED_PROJECTS: SeedProject[] = [
+const SEED_PROJECTS: SeedProject[] = [
   {
     id: "webline-technologies",
     title: "Webline Technologies",

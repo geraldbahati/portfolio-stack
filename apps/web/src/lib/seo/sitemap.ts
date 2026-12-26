@@ -1,12 +1,7 @@
 import { INDEXABLE_PATHS } from "./page-copy";
 import { canonicalUrl, OG_IMAGE_URL, SITE_URL } from "./site";
 
-/**
- * Google ignores `<priority>` and `<changefreq>` outright; Bing and Yandex
- * still read them. They cost two lines each, so they stay — but `<lastmod>`
- * is the one that matters, and it is only ever written from a real row
- * timestamp so the freshness signal stays trustworthy.
- */
+/** Google ignores `<priority>` and `<changefreq>`, Bing and Yandex read them. */
 const PAGE_PRIORITY: Record<string, string> = {
   "/": "1.0",
   "/projects": "0.9",

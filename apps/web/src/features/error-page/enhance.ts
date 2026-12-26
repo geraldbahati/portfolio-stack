@@ -4,8 +4,6 @@ const prefersReducedMotion = () =>
   globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 export function enhanceErrorPage(root: HTMLElement) {
-  // Everything here decorates markup that already reads correctly, so anyone
-  // without JavaScript loses nothing but the flourish.
   const slot = root.querySelector<HTMLElement>("[data-grid-pattern-slot]");
   if (slot) {
     void import("../../lib/motion/grid-pattern").then(({ mountGridPattern }) =>

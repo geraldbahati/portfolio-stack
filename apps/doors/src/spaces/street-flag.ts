@@ -6,7 +6,6 @@ const WIDTH = 1.15;
 const HEIGHT = 0.74;
 const FINE = 220;
 
-/** Every nganya flies one. */
 export function createFlag(light: SpaceLight, still: boolean) {
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH * FINE;

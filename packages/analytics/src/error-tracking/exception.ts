@@ -69,9 +69,8 @@ function builderFor(runtime: ExceptionRuntime) {
 }
 
 /**
- * Convert any thrown value into PostHog's `$exception` properties. Messages
- * are redacted, frame locations lose their queries, every field is bounded,
- * the cause chain is capped, and frame variables are never collected.
+ * Messages are redacted, frame locations lose their queries, every field is bounded, and frame
+ * variables are never collected.
  */
 export function buildExceptionProperties(
   error: unknown,

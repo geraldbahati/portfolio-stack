@@ -12,7 +12,7 @@ describe("metricRingPercent", () => {
     expect(metricRingPercent("715ms to 24ms")).toBe(100);
   });
 
-  it("uses the original chart fallback for text-only values", () => {
+  it("fills half the ring for text-only values", () => {
     expect(metricRingPercent("Instant")).toBe(50);
     expect(metricRingPercent("M-Pesa")).toBe(50);
     expect(metricRingPercent("No account")).toBe(50);

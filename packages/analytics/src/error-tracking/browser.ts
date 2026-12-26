@@ -6,7 +6,6 @@ import type { BrowserExceptionPayload } from "./report";
 export type BrowserErrorIdentity = { distinctId: string; sessionId?: string };
 
 export type BrowserErrorReporterOptions = {
-  /** Same-origin relay that validates the report and adds the project token. */
   endpoint: string;
   /**
    * Links reports to the analytics session when the visitor has consented.
@@ -15,7 +14,6 @@ export type BrowserErrorReporterOptions = {
   getIdentity?: () => BrowserErrorIdentity | null;
 };
 
-/** One misbehaving page must not turn into a flood of reports. */
 const MAX_REPORTS_PER_PAGE = 10;
 /** Bounds parsing work when a page throws repeatedly, including duplicates. */
 const MAX_ATTEMPTS_PER_PAGE = 50;
@@ -43,7 +41,6 @@ function anonymousPageId() {
   return pageId;
 }
 
-/** Defer the stack-parsing code until the page actually has an error. */
 function loadBuilder() {
   builder ??= import("./exception").catch(() => {
     builder = null;
@@ -65,11 +62,7 @@ function shouldIgnore(error: unknown, source?: string) {
   return stack.split("\n").some((line) => EXTENSION_SOURCE.test(line.trim().replace(/^at /, "")));
 }
 
-/**
- * Two reports are duplicates only when they share the error type, message,
- * the parsed frame the error was thrown from, and the operation. The same
- * message from two call sites is two problems and is reported twice.
- */
+/** The same message from two call sites is two problems, so the frame counts as well. */
 function dedupeKey(exceptions: NormalizedException[], operation: string | undefined) {
   const [exception] = exceptions;
   const frame = originFrame(exception);
@@ -79,7 +72,6 @@ function dedupeKey(exceptions: NormalizedException[], operation: string | undefi
   return [exception?.type, exception?.value, location, operation ?? ""].join("\u0000");
 }
 
-/** The same report without stack traces: the smallest form the relay can accept. */
 function withoutStacktraces(payload: BrowserExceptionPayload): BrowserExceptionPayload {
   return {
     ...payload,
@@ -164,10 +156,7 @@ function enqueue(pending: PendingReport, source?: string) {
   void send(pending);
 }
 
-/**
- * Report uncaught browser errors through the first-party monitoring relay.
- * Installing costs two event listeners; the parser loads on the first error.
- */
+/** Costs two event listeners. The stack parser loads with the first error. */
 export function installBrowserErrorReporter(reporterOptions: BrowserErrorReporterOptions) {
   if (typeof window === "undefined" || options) return;
   options = reporterOptions;
@@ -194,7 +183,6 @@ export function installBrowserErrorReporter(reporterOptions: BrowserErrorReporte
   });
 }
 
-/** Report a failure the page recovered from but that still needs attention. */
 export function captureBrowserException(error: unknown, context?: { operation?: string }) {
   enqueue({
     error,

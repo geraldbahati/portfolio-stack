@@ -74,11 +74,9 @@ const LILAC = new Color("#ecdcff");
 
 export interface Cast {
   color: Color;
-  /** How bright the picture is, 0..1. */
   level: number;
 }
 
-/** What a picture throws into the room. */
 function readCast(picture: CanvasImageSource, out: Cast) {
   if (!samplerContext) return;
   samplerContext.drawImage(picture, 0, 0, SPILL_SAMPLES, SPILL_SAMPLES);
@@ -120,17 +118,14 @@ export class FilmLibrary {
   /** For a film whose still has not come, or never will. */
   readonly blank = drawBlank();
   readonly ending = drawEnding();
-  /** Every still in one column, for the loose strip of film outside. */
   readonly strip: CanvasTexture;
   readonly moving: VideoTexture;
-  /** What the countdown and the end card throw into the room. */
   readonly cardCast: Cast = { color: new Color("#ffe9b8"), level: 0.85 };
   /** 0 shows the still, 1 the moving picture. */
   playing = 0;
   playingIndex = -1;
 
   private readonly video = document.createElement("video");
-  /** The film on the screen, and the one that comes next. */
   private stream: Stream | null = null;
   private next: Stream | null = null;
   private wanted = -1;
@@ -191,7 +186,6 @@ export class FilmLibrary {
     print.poster = poster;
   }
 
-  /** Width over height of the moving picture. */
   get aspect() {
     const { videoWidth, videoHeight } = this.video;
     return videoHeight === 0 ? 16 / 9 : videoWidth / videoHeight;
@@ -240,7 +234,6 @@ export class FilmLibrary {
     this.playingIndex = -1;
   }
 
-  /** Lets go of everything, until somebody wants a film again. */
   rest() {
     this.stop();
     this.next?.close();

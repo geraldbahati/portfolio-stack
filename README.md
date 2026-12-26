@@ -1,60 +1,71 @@
 # portfolio-stack
 
-The source for [www.geraldbahati.dev](https://www.geraldbahati.dev) — a portfolio and case-study site, plus the admin dashboard that edits it.
+The source of [www.geraldbahati.dev](https://www.geraldbahati.dev), a portfolio
+you walk through: a front door, a hallway, and three rooms for projects,
+experience and contact. The case studies are on the classic site,
+[og.geraldbahati.dev](https://og.geraldbahati.dev). Both show the same projects,
+edited in one dashboard.
 
-Everything runs on Cloudflare: three Workers, a D1 database, an R2 bucket, KV, Images, and Stream. There is no origin server and no container.
+Everything runs on Cloudflare: three Workers, a D1 database, an R2 bucket, KV,
+Images and Stream. There is no origin server and no container.
 
 ## Architecture
 
 The two sites and the API are separate Workers and are deployed together.
 
 ```
-                      ┌──────────────────────────────┐
-  visitor ──────────► │  web Workers (Astro, SSR)    │
-                      │  www., og. and admin.…dev    │
-                      └──────────────┬───────────────┘
-                                     │ oRPC over HTTP
-                      ┌──────────────▼───────────────┐
-                      │  API Worker (Hono + oRPC)    │
-                      │  portfolio-api.…dev          │
-                      └──────┬───────────────┬───────┘
-                             │               │
-                      ┌──────▼─────┐   ┌─────▼──────┐
-                      │  D1 (SQL)  │   │  R2 media  │
-                      └────────────┘   └────────────┘
+  www.geraldbahati.dev        og. and admin.geraldbahati.dev
+┌──────────────────────┐      ┌──────────────────────┐
+│  3D site (Astro)     │      │  Classic site and    │
+│                      │      │  dashboard (Astro)   │
+└──────────┬───────────┘      └───────────┬──────────┘
+           │       oRPC over HTTP         │
+           └──────────────┬───────────────┘
+           ┌──────────────▼───────────────┐
+           │  API (Hono + oRPC)           │
+           │  portfolio-api.…dev          │
+           └──────┬───────────────┬───────┘
+                  │               │
+           ┌──────▼─────┐   ┌─────▼──────┐
+           │  D1 (SQL)  │   │  R2 media  │
+           └────────────┘   └────────────┘
 ```
 
-The web Workers render every page server-side and never talk to the database
-directly — all data crosses the oRPC boundary, so the API stays the single
-place where authorisation is enforced. Admin routes are gated in Astro
-middleware *before* rendering, and every admin procedure re-checks the
-allowlist independently rather than trusting that the page guard ran.
+Both sites render on the server and never talk to the database directly. All
+data crosses the oRPC boundary, so the API stays the single place where
+authorisation is enforced. Admin routes are gated in Astro middleware before
+rendering, and every admin procedure checks the allowlist again instead of
+trusting that guard.
 
-Media is not migrated or proxied: images live in R2 behind
-`media.geraldbahati.dev` and videos in Cloudflare Stream, both referenced by
-absolute URL.
+Images live in R2 behind `media.geraldbahati.dev` and videos in Cloudflare
+Stream, both referenced by absolute URL.
+
+The rooms are modelled, lit and baked by the Blender scripts in
+`apps/doors/blender`. Their output is committed, so Blender is only needed to
+change a room.
 
 ## Stack
 
 | Concern | Choice |
 | --- | --- |
 | Web | Astro (SSR) on Cloudflare Workers |
+| 3D | three.js, with rooms baked in Blender |
 | API | Hono + oRPC |
 | Database | Cloudflare D1 with Drizzle |
 | Auth | Better Auth, allowlisted admin |
 | Media | R2, Cloudflare Images, Cloudflare Stream |
 | Email | Resend, with signed delivery webhooks |
-| Infrastructure | Alchemy (TypeScript, not YAML) |
+| Infrastructure | Alchemy, in TypeScript |
 | Monorepo | Turborepo + Bun workspaces |
 | Tests | Vitest (unit), Playwright (end to end) |
-| Observability | PostHog error tracking, PostHog analytics (consent-gated), Workers Logs |
+| Observability | PostHog errors and analytics, Workers Logs |
 
 ## Layout
 
 ```
 apps/
-  web/         Astro site: public pages, case studies, admin dashboard
-  doors/       The second portfolio: a hallway of doors in Astro and three.js
+  doors/       3D site: Astro and three.js
+  web/         Classic site: public pages, case studies, admin dashboard
   server/      Hono API Worker: oRPC routers, webhooks, media upload
 packages/
   api/         oRPC routers and request/response schemas
@@ -64,40 +75,45 @@ packages/
   analytics/   PostHog analytics, error tracking, privacy filtering
   env/         Validated environment access
   infra/       Alchemy stack definition
-  config/      Shared TypeScript and tooling config
+  config/      Shared TypeScript config
 ```
 
 ## Getting started
 
-Requires [Bun](https://bun.sh).
+Requires [Bun](https://bun.sh) and Node 24.
 
 ```bash
 bun install
 ```
 
-Copy each `.env.example` to `.env` and fill it in — `apps/server/.env` for
-runtime credentials and `apps/web/.env` for public build values. Then:
+Copy the `.env.example` in `apps/server` and in `apps/web` to `.env` and fill
+them in. The first holds runtime credentials, the second public build values.
+Then:
 
 ```bash
 bun run dev
 ```
 
-This starts both Workers locally through Alchemy, with D1, R2, and KV emulated
-on disk. The site is on `http://localhost:4321` and the API on `http://localhost:3000`.
-`bun run dev:doors` starts only the second portfolio, on `http://localhost:4322`.
+This starts all three Workers, with D1, R2 and KV emulated on disk:
+
+- 3D site: `http://localhost:4322`
+- Classic site and dashboard: `http://localhost:4321`
+- API: `http://localhost:3000`
 
 ## Commands
 
 ```bash
-bun run check              # lint, typecheck, unit tests
-bun run test               # unit tests only
-bun run test:e2e           # Playwright, starts its own dev server
-bun run db:generate        # generate a migration from schema changes
+bun run check                  # lint, typecheck, unit tests
+bun run test:e2e               # Playwright, starts its own dev server
+bun run db:generate            # generate a migration from schema changes
 bun run preflight:production   # audit production config (prints no secrets)
-bun run release:check      # every gate, in order — run before deploying
+bun run release:check          # every gate, in order
 ```
 
 ## Deploying
+
+Production settings live in `.env.production.local`; the root
+[`.env.example`](.env.example) lists them.
 
 Before a release that changes the schema or the data, note the current bookmark
 of [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/),
@@ -109,7 +125,7 @@ bun run deploy:production
 ```
 
 Alchemy applies pending migrations from `packages/db/src/migrations` as part of
-the deploy. Do not run a separate migration command.
+the deployment. Do not run a separate migration command.
 
 ## License
 

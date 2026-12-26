@@ -140,7 +140,7 @@ export function validateProductionEnvironment(env: Environment): ReadinessIssue[
       issues,
       "error",
       "DOORS_DOMAIN",
-      "is missing, so this deployment would remove the second portfolio; leave it empty if that is what you want",
+      "is missing, so this deployment would remove the 3D site; leave it empty if that is what you want",
     );
   }
   if (doorsDomain && (!validHostname(doorsDomain) || taken.includes(doorsDomain))) {
@@ -324,25 +324,6 @@ export function validateProductionEnvironment(env: Environment): ReadinessIssue[
       "R2_BUCKET_NAME",
       "must explicitly name the production media bucket to prevent accidental adoption of a default",
     );
-  }
-
-  // Error tracking moved to PostHog. Leftover Sentry values are harmless but
-  // misleading, and the auth token is a credential that should be revoked.
-  for (const key of [
-    "SENTRY_DSN",
-    "PUBLIC_SENTRY_DSN",
-    "SENTRY_AUTH_TOKEN",
-    "SENTRY_ORG",
-    "SENTRY_PROJECT",
-  ]) {
-    if (value(env, key)) {
-      add(
-        issues,
-        "warning",
-        key,
-        "is no longer used; remove it (and revoke any Sentry auth token)",
-      );
-    }
   }
 
   const posthogServerKey = value(env, "POSTHOG_PROJECT_KEY");

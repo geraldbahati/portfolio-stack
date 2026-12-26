@@ -6,8 +6,7 @@ import { PublicDataUnavailableError, serviceUnavailable } from "../lib/data/publ
 import { renderLlmsTxt } from "../lib/seo/llms-txt";
 import { ownOrigin } from "../lib/seo/site";
 
-// Rendered per request so the work list tracks whatever is published, the
-// same way the sitemap does.
+// Rendered per request, so that it lists what is published now.
 export const prerender = false;
 
 export const GET: APIRoute = async () => {

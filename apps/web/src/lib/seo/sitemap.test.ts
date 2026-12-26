@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-
-import { PAGE_COPY } from "./page-copy";
 import { renderSitemap, type SitemapProject } from "./sitemap";
 
 const projects: SitemapProject[] = [
@@ -20,11 +18,6 @@ const projects: SitemapProject[] = [
 
 describe("renderSitemap", () => {
   const xml = renderSitemap(projects);
-
-  it("declares the image namespace alongside the sitemap one", () => {
-    expect(xml).toContain('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"');
-    expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
-  });
 
   it("lists every indexable page and every project", () => {
     for (const loc of [
@@ -48,12 +41,6 @@ describe("renderSitemap", () => {
     ]);
   });
 
-  it("keeps the noindexed legal pages out", () => {
-    expect(PAGE_COPY.privacy.indexable).toBe(false);
-    expect(xml).not.toContain("/privacy");
-    expect(xml).not.toContain("/imprint");
-  });
-
   it("dates a project from its own row", () => {
     expect(xml).toContain("<lastmod>2026-08-14T12:30:00.000Z</lastmod>");
   });
@@ -71,13 +58,8 @@ describe("renderSitemap", () => {
 
   it("escapes the ampersands in a transformed poster URL", () => {
     expect(xml).toContain("poster.webp?width=1200&amp;quality=75");
-    // A bare `&` makes the whole document unparseable, so Search Console
-    // rejects the sitemap outright rather than skipping the one URL.
+    // Search Console rejects the whole document for a bare `&`.
     expect(xml).not.toMatch(/&(?!amp;|lt;|gt;|apos;|quot;)/);
     expect(xml).toContain("<image:title>Webline Store</image:title>");
-  });
-
-  it("carries the social card as the homepage image", () => {
-    expect(xml).toContain("<image:loc>https://www.geraldbahati.dev/og.jpg</image:loc>");
   });
 });

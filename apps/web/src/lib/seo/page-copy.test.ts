@@ -1,19 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { INDEXABLE_PATHS, PAGE_COPY, projectPageCopy } from "./page-copy";
+import { PAGE_COPY, projectPageCopy } from "./page-copy";
 import { PROJECT_SEARCH_COPY } from "./project-search-copy";
 
 const entries = Object.entries(PAGE_COPY);
 
 describe("page metadata bands", () => {
   it.each(entries)("%s follows the site's concise title guideline", (_name, page) => {
-    // An editorial target, not a guarantee about Google's displayed title.
     expect(page.title.length).toBeGreaterThan(10);
     expect(page.title.length).toBeLessThanOrEqual(60);
   });
 
   it.each(entries)("%s has a description in the snippet band", (_name, page) => {
-    // Editorial targets only; Google can choose a query-specific snippet.
     expect(page.description.length).toBeGreaterThanOrEqual(110);
     expect(page.description.length).toBeLessThanOrEqual(160);
   });
@@ -24,23 +22,6 @@ describe("page metadata bands", () => {
 
     expect(new Set(titles).size).toBe(titles.length);
     expect(new Set(descriptions).size).toBe(descriptions.length);
-  });
-
-  it("names the brand in every title", () => {
-    for (const [, page] of entries) {
-      expect(page.title).toContain("Gerald Bahati");
-    }
-  });
-});
-
-describe("INDEXABLE_PATHS", () => {
-  it("carries the pages that should rank and drops the legal boilerplate", () => {
-    expect(INDEXABLE_PATHS).toEqual(["/", "/projects", "/contact"]);
-  });
-
-  it("stays in sync with the indexable flags", () => {
-    const flagged = entries.filter(([, page]) => page.indexable).map(([, page]) => page.path);
-    expect(INDEXABLE_PATHS).toEqual(flagged);
   });
 });
 

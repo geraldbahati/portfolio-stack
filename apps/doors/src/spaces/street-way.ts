@@ -4,7 +4,6 @@ import { lerp, smooth, span } from "../engine/math";
 import type { Pose } from "../engine/rail";
 import type { Frame } from "../engine/types";
 
-/** Where the front door stands: far down the street, on the road. */
 export const FRONT = new Vector3(0, -0.02, -56);
 /** Metres from there to the end of the walk, where it goes on through the door, and up to the eyes. */
 const NEAR = 5.5;
@@ -17,7 +16,6 @@ export const PACE = 580;
 /** The share of the way in which the picture opens up behind the bus, and at which they set off. */
 const OPENS = 0.19;
 const SETS_OFF = 0.1;
-/** From here on the door fills more and more of it. */
 const NARROWS = 0.6;
 /** How wide the lens is, on a wide screen and on a tall one: half of the picture a metre away. */
 const BETWEEN = [0.46, 0.74] as const;
@@ -33,7 +31,6 @@ const stride = (t: number) => (2.45 - 1.45 * t) * t * t;
 /** How far the bus has driven off, in metres. It pulls away slowly, and then faster and faster. */
 export const driven = (progress: number) => 200 * Math.max(0, progress - 0.004) ** 2;
 
-/** Down the middle of the street, from wherever the visitor has watched the bus. */
 export function walk(progress: number, from: Pose, { height, width }: Frame, out: Pose) {
   const tall = 1 - smooth(width / height, 0.7, 1.4);
   const opens = smooth(progress, 0, OPENS);
@@ -61,5 +58,4 @@ export const unpainted = (progress: number) =>
 export const undrawn = (progress: number) =>
   1.35 * smooth(progress, 0.68, 0.92) + 9 * smooth(progress, 0.92, 0.97);
 
-/** How far the front door is open by then. */
 export const opened = (progress: number) => smooth(progress, 0.78, 0.96);

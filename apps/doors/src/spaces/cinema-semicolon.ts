@@ -38,7 +38,6 @@ function semicolon() {
   }).translate(0, 0.17, -0.13);
 }
 
-/** The one that everybody was looking for. It drifts past the wreck, tumbling over and over. */
 export function createSemicolon(light: SpaceLight, { burst, find, tweens }: SpaceContext) {
   const material = createInkMaterial({ light, color: "#ffd35c", part: 0.37, unlit: 0.35 });
   const mesh = new Mesh(semicolon(), material);

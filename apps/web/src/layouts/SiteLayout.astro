@@ -47,7 +47,7 @@ interface Props {
   modifiedTime?: string;
   /** Leave unset for the site at the canonical address. */
   canonicalOrigin?: string;
-  /** Leave unset to index. `false` emits `noindex, follow` — links still flow. */
+  /** Leave unset to index. `false` emits `noindex, follow`, so links still count. */
   indexable?: boolean;
   robots?: string;
   keywords?: readonly string[];
@@ -81,10 +81,8 @@ const posthogEnabled = Boolean(PUBLIC_POSTHOG_KEY) && import.meta.env.PROD;
 const streamOrigin = `https://${PUBLIC_STREAM_CUSTOMER}`;
 
 /**
- * Without `max-image-preview:large` Google shows a thumbnail-sized image (or
- * none) beside the result and will not surface the page in Discover at all.
- * The snippet and video caps are lifted for the same reason: the defaults are
- * conservative, and nothing here needs withholding.
+ * Without `max-image-preview:large` Google shows a small thumbnail at most, and nothing in
+ * Discover.
  */
 const robotsContent =
   robots ??
@@ -92,8 +90,6 @@ const robotsContent =
     ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     : "noindex, follow");
 
-// Every page gets a card. A share with no image is a grey box on LinkedIn,
-// which is where most of this site's traffic is handed off.
 const socialImage = ogImage ?? new URL(OG_IMAGE.path, shareOrigin).href;
 const socialImageAlt = ogImageAlt ?? (ogImage ? title : OG_IMAGE.alt);
 const isDefaultSocialImage = !ogImage;
@@ -161,21 +157,16 @@ const socialProfiles = socialLinks
     <meta name="twitter:image:alt" content={socialImageAlt} />
 
     {/*
-      The brand mark is raster art, so an SVG favicon could only embed it as a
-      base64 image — no sharper than the ICO, and it needed a dark-mode CSS
-      filter that renders the glyph white and invisible against a light tab
-      bar. The multi-size ICO carries 16/32/48 hand-tuned bitmaps and is what
-      Google's crawler looks for at the root, so it serves as the one favicon.
+      The one favicon: Google looks for an ICO at the root, and a bitmap gains nothing
+      from an SVG around it.
     */}
     <link rel="icon" type="image/x-icon" sizes="32x32" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href={syneLatin} as="font" type="font/woff2" crossorigin />
     {/*
-      Project posters and hero images all come from the media zone, so the
-      handshake is on the critical path for every page that renders a card.
-      No `crossorigin` here on purpose: plain `<img>` fetches are non-CORS, and
-      a credentialed preconnect would open a second connection they cannot use.
+      Posters come from the media zone. No `crossorigin`, because plain <img> requests
+      could not use such a connection.
     */}
     <link rel="preconnect" href={PUBLIC_MEDIA_ORIGIN} />
     <link rel="dns-prefetch" href={PUBLIC_MEDIA_ORIGIN} />

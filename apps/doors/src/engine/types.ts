@@ -31,7 +31,6 @@ export interface Frame {
   height: number;
   /** Smoothed pointer in normalised device coordinates. */
   pointer: Vector2;
-  /** The pointer as a ray in this space. */
   ray: Ray;
   /** 0 while seen through a doorway, 1 once the visitor is inside. */
   presence: number;
@@ -60,21 +59,16 @@ export interface PageInfo {
   title: string;
 }
 
-/** What the label next to an exhibit says. */
 export interface Caption {
-  /** When, and for whom. */
   note?: string;
   title: string;
   /** What stands below the title while the rest is folded away. */
   brief?: string;
   text?: string;
   tags?: readonly string[];
-  /** Named lists of tags. */
   groups?: readonly { name: string; tags: readonly string[] }[];
   links?: readonly Link[];
-  /** Which exhibit this is, and of how many. */
   place?: readonly [number, number];
-  /** The page about it, if it has one of its own. */
   page?: PageInfo;
 }
 
@@ -141,13 +135,11 @@ export interface Film {
   stream: string;
   /** Seconds into the film at which its poster was taken. It starts to move from there. */
   start: number;
-  /** Where it runs, when it is public. */
   live: string | null;
 }
 
 export interface ContactLink extends Link {
   id: string;
-  /** The account's name on that network. */
   handle: string;
 }
 
@@ -171,7 +163,6 @@ export interface SpaceContext {
   detail: number;
   /** Opens a link the way a click on it would. */
   open: (href: string) => void;
-  /** Carries the visitor to one of the views of the space they are in. */
   visit: (view: number) => void;
   /** Walks through a doorway to a space, by default through the nearest that leads there. */
   travel: (to: SpaceId, through?: Portal) => void;

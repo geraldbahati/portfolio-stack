@@ -1,4 +1,3 @@
-/** The account on Cloudflare Stream that holds every project film. */
 export const STREAM = "https://customer-pdxnd9di8ybc2kur.cloudflarestream.com";
 
 const STILL_NAME = /^([0-9a-f]{32})-(\d{1,3})(-card)?$/;
@@ -14,7 +13,6 @@ export function stillPath(poster: string, seconds: number) {
   return origin === STREAM && STILL_NAME.test(name) ? `/stills/${name}.jpg` : null;
 }
 
-/** The same frame in the shape of a card. */
 export const cardPath = (still: string) => still.replace(".jpg", "-card.jpg");
 
 /** The frame on Stream behind a still's name, or null for a name this site never hands out. */

@@ -7,11 +7,8 @@ import { describeEnvFailure } from "./validate";
 let checked = false;
 let failure: string | null = null;
 
-// Checked on first access rather than at module evaluation. Cloudflare runs
-// the module once at upload to verify it starts, and bindings are not attached
-// during that phase — validating eagerly fails the deploy with
-// `ScriptStartupError` even when the environment is correct. Every call site
-// reads `env` inside a request handler, where the bindings do exist.
+// Checked on first access. Cloudflare runs the module once at upload, before bindings are attached,
+// so a check out here would fail the deployment with `ScriptStartupError`.
 export const env = new Proxy(workerEnv, {
   get(target, property, receiver) {
     if (!checked) {

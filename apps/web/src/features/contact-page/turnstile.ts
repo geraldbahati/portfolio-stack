@@ -29,10 +29,7 @@ type TokenWaiter = {
   timer: number;
 };
 
-/**
- * Turnstile normally resolves well before this; the timeout only covers slow
- * connections and interactive challenges without leaving a submit pending.
- */
+/** Covers slow connections and interactive challenges, so that no submission stays pending. */
 const TOKEN_TIMEOUT_MS = 10_000;
 let apiPromise: Promise<TurnstileApi | null> | null = null;
 

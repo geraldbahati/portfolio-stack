@@ -71,7 +71,6 @@ export class Portal {
     if (this.shut) this.shut.visible = amount < 0.001;
   }
 
-  /** Whether any of the opening can be on screen. */
   inView(camera: PerspectiveCamera) {
     sphere.center.set(0, this.height / 2, 0).applyMatrix4(this.frame);
     sphere.radius = Math.hypot(this.width, this.height) / 2 + 0.1;
@@ -84,7 +83,6 @@ export class Portal {
     return point.copy(position).applyMatrix4(matrix.copy(this.frame).invert()).z;
   }
 
-  /** Carries transforms from this side of the door to the other. */
   through(other: Portal, out: Matrix4) {
     return out.copy(this.frame).invert().premultiply(other.frame);
   }

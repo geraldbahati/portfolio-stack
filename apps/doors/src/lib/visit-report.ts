@@ -23,7 +23,6 @@ export interface VisitReport {
   /** The share of the full resolution that the device could draw at that pace. */
   sharpness?: number;
   touch?: boolean;
-  /** Addresses of the rooms they went into. */
   rooms?: string[];
   /** Contacts and projects whose links they followed, such as `contact:linkedin`. */
   links?: string[];
@@ -59,6 +58,5 @@ export function readVisit(input: unknown): VisitReport | null {
   );
   if (!known) return null;
   const visit: VisitReport = input;
-  // Every report begins a visit or goes on with one.
   return visit.outcome || visit.continued ? visit : null;
 }

@@ -27,7 +27,6 @@ export function createRocks(set: ModelSet, count: number) {
   const random = seeded(41);
   const models = Array.from({ length: ROCK_KINDS }, (_, kind) => set.part(`rock${kind}`) as Mesh);
   const rocks = Array.from({ length: count }, (_, index) => {
-    // One in three shoots past close by, on the sides where no visitor ever flies.
     const close = index % 3 === 0;
     const angle = close ? Math.PI * (0.86 + random() * 1.24) : random() * TAU;
     const reach = close ? 13 + random() * 7 : 20 + random() * 48;
@@ -79,7 +78,6 @@ export function createRocks(set: ModelSet, count: number) {
   };
 }
 
-/** Torn corners of the wreck that drag a line of light behind them. */
 const TRAILS = [
   [-5.6, 7.25, -7.7],
   [3.7, 7.25, -7.7],
@@ -91,7 +89,6 @@ const TRAILS = [
   [-7.2, -0.1, 2.1],
 ] as const;
 
-/** White streaks along the direction of flight. They are few at rest and many at speed. */
 export function createStreaks(light: SpaceLight, count: number) {
   const material = createOverlayMaterial({
     light,
@@ -165,7 +162,6 @@ function kernelGeometry(): BufferGeometry {
   return mergeGeometries(puffs);
 }
 
-/** Popcorn without gravity. It hangs around its bucket until somebody startles it. */
 export function createPopcorn(light: SpaceLight, home: Vector3, count: number) {
   const random = seeded(23);
   const material = createInkMaterial({
@@ -198,7 +194,6 @@ export function createPopcorn(light: SpaceLight, home: Vector3, count: number) {
 
   return {
     mesh,
-    /** Throws every piece away from a point. */
     burst(from: Vector3, strength: number) {
       for (const piece of pieces) {
         piece.at.lerp(from, 0.75);
@@ -236,7 +231,6 @@ export function createPopcorn(light: SpaceLight, home: Vector3, count: number) {
   };
 }
 
-/** Specks that catch the projector's light on their way through the beam. */
 export function createDust(light: SpaceLight, lens: Vector3, target: Vector3, count: number) {
   const random = seeded(77);
   const material = createOverlayMaterial({

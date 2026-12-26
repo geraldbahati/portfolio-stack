@@ -15,11 +15,7 @@ export const SOCIAL_PROFILES = [
   "https://x.com/gerald_baha",
 ] as const;
 
-/**
- * Stable `@id` values for the JSON-LD graph. Every page emits the same node
- * identifiers so a crawler that has seen one page can merge the rest into a
- * single entity rather than re-deriving a person per URL.
- */
+/** Every page uses the same ids, so that crawlers merge them into one person and one site. */
 export const PERSON_ID = `${SITE_URL}/#gerald-bahati`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const PROFILE_PAGE_ID = `${SITE_URL}/#profile-page`;
@@ -56,12 +52,7 @@ export const PERSON = {
   ],
 } as const;
 
-/**
- * Search engines dropped `meta[name=keywords]` as a ranking input long ago, so
- * these exist for the JSON-LD `about`/`keywords` fields and for the retrieval
- * crawlers that do read them. Keep them honest — they double as the wedge
- * statement the rest of the copy is written against.
- */
+/** For the JSON-LD `about` and `keywords` fields. Search engines ignore `meta[name=keywords]`. */
 export const SITE_KEYWORDS = [
   "Gerald Bahati",
   "Gerald Bahati software engineer",
@@ -81,9 +72,8 @@ export const SITE_KEYWORDS = [
 ] as const;
 
 /**
- * The default social card. A committed 1200x630 JPEG rather than a runtime
- * render: LinkedIn and X both refuse to re-fetch a card that timed out once,
- * so the image has to be on the static asset handler with no cold start.
+ * A static file instead of a render at request time, because LinkedIn and X do not come back for a
+ * card that timed out once.
  */
 export const OG_IMAGE = {
   path: "/og.jpg",
@@ -100,11 +90,7 @@ export const PORTRAIT = {
   height: 1000,
 } as const;
 
-/**
- * Services offered, mirrored from the visible copy on the homepage. Emitted as
- * `Person.makesOffer` so a "hire a developer for X" query has something
- * structured to match against.
- */
+/** The services named on the homepage, as `Person.makesOffer`. */
 export const SERVICE_OFFERINGS = [
   {
     name: "Frontend engineering",
@@ -142,11 +128,7 @@ export function canonicalUrl(pathname: string, origin: string = SITE_URL) {
   return new URL(path, origin).href;
 }
 
-/**
- * Resolves a site-relative path to an absolute URL while passing an already
- * absolute one (an R2 or Stream asset) through untouched. Structured data and
- * `og:image` both reject relative references.
- */
+/** Structured data and `og:image` need absolute URLs. */
 export function toAbsoluteSiteUrl(value: string) {
   return new URL(value, `${SITE_URL}/`).href;
 }
@@ -154,7 +136,7 @@ export function toAbsoluteSiteUrl(value: string) {
 export const OG_IMAGE_URL = toAbsoluteSiteUrl(OG_IMAGE.path);
 
 /** Hostnames attached to the Worker that redirect to {@link SITE_URL}. */
-export const ALIAS_HOSTS = ["geraldbahati.dev"] as const;
+const ALIAS_HOSTS = ["geraldbahati.dev"] as const;
 const CANONICAL_HOST = new URL(SITE_URL).hostname;
 const LEGACY_PUBLIC_PATHS = new Map([["/privacy-policy", "/privacy"]]);
 

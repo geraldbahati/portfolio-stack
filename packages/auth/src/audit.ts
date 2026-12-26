@@ -27,9 +27,8 @@ function failureReason(statusCode: number) {
 }
 
 /**
- * Describe a sign-in attempt as an audit record. Success is attributed to the
- * authenticated user; a failure records the attempted address and a reason
- * category, never the password or the provider's message.
+ * A failure records the address and a reason category, never the password or the provider's
+ * message.
  */
 export function signInAuditRecord(
   attempt: SignInAttempt,

@@ -25,7 +25,7 @@ function tone(context: BaseAudioContext, at: number, end: number, options: Oscil
   return wave;
 }
 
-/** A large room with soft walls. */
+/** The reverb of a large room with soft walls. */
 function createRoom(context: BaseAudioContext, output: AudioNode) {
   const { sampleRate } = context;
   const random = seeded(2);
@@ -74,7 +74,6 @@ export function createInstruments(context: BaseAudioContext, output: AudioNode, 
   const tines = seat(0.5, { frequency: 5200 });
   const thumbs = [aside(0.18, tines), aside(-0.3, tines)] as const;
   const tine = wave(TINE);
-  // The tune comes back a few times, softer and softer.
   const echo = new DelayNode(context, { delayTime: beat * 0.75 });
   tines.connect(new GainNode(context, { gain: 0.24 })).connect(echo);
   echo.connect(new GainNode(context, { gain: 0.3 })).connect(echo);
@@ -106,7 +105,6 @@ export function createInstruments(context: BaseAudioContext, output: AudioNode, 
       tone(context, at, at + fades * 5.5, { frequency: hertz, periodicWave: tine })
         .connect(pluck(context, at, loud * 0.21, fades))
         .connect(hand);
-      // Metal rings for a moment at a pitch of its own.
       tone(context, at, at + 0.3, { frequency: hertz * 5.4 })
         .connect(pluck(context, at, loud * 0.026, 0.05))
         .connect(hand);

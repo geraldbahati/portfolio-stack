@@ -175,9 +175,8 @@ function bindProjectCta(root: HTMLElement) {
 }
 
 /**
- * Floating live-site shortcut. Visible until the page reaches the section that
- * carries the link itself, and stays gone for everything below it — one
- * observer, no scroll listener.
+ * Shown until the page reaches the section that carries the link itself, and gone for everything
+ * below it.
  */
 function bindLiveJump(root: HTMLElement) {
   const jump = root.querySelector<HTMLElement>("[data-live-jump]");
@@ -206,9 +205,8 @@ function bindLiveJump(root: HTMLElement) {
     return () => events.abort();
   }
 
-  // Stretching the root far upwards turns "is it on screen" into "has its top
-  // come above the viewport bottom" — one state change instead of two, so an
-  // instant jump back to the top still crosses a threshold and fires.
+  // With the root stretched far upwards, the observer tells when the anchor's top passes the bottom
+  // of the window, so a jump back to the top still fires.
   const observer = new IntersectionObserver(
     (entries) => {
       const entry = entries.at(-1);

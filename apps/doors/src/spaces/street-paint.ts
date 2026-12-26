@@ -7,7 +7,6 @@ const INK = "#22183e";
 const YELLOW = "#ffb81c";
 
 interface Tint {
-  /** The colour of the tile, the one in its shaded corner, and that of the letters. */
   tile: string;
   shade: string;
   letters: string;
@@ -69,7 +68,6 @@ function fit(context: Context, words: string, weight: number, size: number, room
   return fitting;
 }
 
-/** Dots that get larger towards the lower right corner, as in a printed comic. */
 function screenTone(context: Context, x: number, y: number, width: number, height: number) {
   const pitch = height / 15;
   for (let row = 0; row * pitch < height; row++) {
@@ -98,7 +96,6 @@ function drawIcon(context: Context, id: string, x: number, y: number, size: numb
   context.restore();
 }
 
-/** The handle, in two lines when it is an address. */
 const linesOf = ({ handle }: ContactLink) => {
   const at = handle.indexOf("@");
   return at > 0 ? [handle.slice(0, at + 1), handle.slice(at + 1)] : [handle];
@@ -169,7 +166,6 @@ export function paintTile(
   });
 }
 
-/** Slanted letters with an outline that glows and a shadow of ink, as they stick them on here. */
 function sticker(
   context: Context,
   words: string,
@@ -209,7 +205,6 @@ function sticker(
   context.restore();
 }
 
-/** The windscreen, and what is stuck on it where nobody has to read the links there. */
 export function paintGlass(context: Context, width: number, height: number, name?: string) {
   const glass = context.createLinearGradient(0, 0, width * 0.5, height);
   glass.addColorStop(0, "#4a3f96");
@@ -262,7 +257,6 @@ export function paintGlass(context: Context, width: number, height: number, name
   context.restore();
 }
 
-/** What is on the side around the links: rays that start at the rear wheel, and the monogram. */
 export function paintSide(
   context: Context,
   width: number,

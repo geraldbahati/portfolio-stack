@@ -54,7 +54,6 @@ const BLINK = 1 / 30;
 
 type Seat = Required<Omit<RailKey, "at" | "roll">>;
 
-/** Places to sit, one after the other. Every one keeps the picture large and in the middle. */
 const SEATS: readonly Seat[] = [
   { eye: [1.75, 3.3, 8.9], look: [-0.95, 3.0, -7], fov: 44, crop: 0.45 },
   { eye: [-0.55, 2.4, 5.0], look: [-1.0, 3.15, -7.7], fov: 50, crop: 0.45 },
@@ -91,7 +90,6 @@ function leftOf(point: Vector3, pose: Pose, aspect: number) {
 /** How far visitors get up on the way from one seat to another, in metres. */
 const RISE = 0.9;
 
-/** Where somebody is who changes seats. Every seat has its share. */
 function between(shares: readonly number[], out: Pose) {
   eye.set(0, 0, 0);
   aim.set(0, 0, 0);
@@ -386,7 +384,6 @@ export const createCinema: SpaceFactory = async (context) => {
   };
 };
 
-/** Half torn from its rail, the curtain never quite hangs still. */
 function createCurtain(set: ModelSet, light: SpaceLight) {
   const cloth = set.part("curtain") as Mesh;
   const material = createInkMaterial({
@@ -414,7 +411,6 @@ function createCurtain(set: ModelSet, light: SpaceLight) {
   };
 }
 
-/** Even up here the cat plays by the rules. */
 function createCatHelmet(set: ModelSet, light: SpaceLight) {
   const centre = new Vector3();
   const head = set.part("cat_head");
@@ -457,7 +453,6 @@ function createCatHelmet(set: ModelSet, light: SpaceLight) {
 
 const TOWARDS_US = new Vector3(-1, 0, 1).normalize();
 
-/** Somebody came all this way for the film. The popcorn is harder, with a helmet on. */
 function createViewer(
   set: ModelSet,
   light: SpaceLight,
@@ -513,7 +508,6 @@ function createViewer(
 
   return {
     hotspot,
-    /** `farewell` turns the astronaut round to wave. */
     update(
       { dt, time, pointer }: { dt: number; time: number; pointer: { x: number; y: number } },
       farewell: number,

@@ -109,7 +109,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
       response = await next();
     }
   } catch (error) {
-    // Astro renders the 500 page after this rethrow; report the cause first.
     context.locals.telemetry?.captureException(error, {
       operation: `web.render ${context.routePattern}`,
       handled: false,

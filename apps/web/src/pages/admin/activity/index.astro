@@ -40,7 +40,6 @@ try {
     includeTotal,
   });
 } catch (cause) {
-  // The protected shell renders an explicit unavailable state below.
   Astro.locals.telemetry?.captureException(cause, { operation: "admin.activity.list" });
 }
 

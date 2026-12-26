@@ -4,7 +4,6 @@ import type { Context as HonoContext } from "hono";
 
 export type CreateContextOptions = {
   context: HonoContext;
-  /** Request-scoped telemetry, already carrying the request's correlation IDs. */
   telemetry: ServerTelemetry;
   requestId: string;
 };

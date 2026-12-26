@@ -225,7 +225,6 @@ app.onError((error, c) => {
 
 const worker: ExportedHandler<Env> = {
   fetch: app.fetch,
-  // Resolves audit intents whose outcome was never recorded. See alchemy.run.ts for the schedule.
   async scheduled(controller, _env, ctx) {
     const telemetry = workerTelemetry(ctx, {
       request_id: `cron-${controller.scheduledTime}`,

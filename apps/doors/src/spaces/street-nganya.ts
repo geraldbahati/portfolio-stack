@@ -53,7 +53,6 @@ const PATTERNS: Record<string, string> = {
   neon: "uPulse",
 };
 
-/** A body on springs, which takes a while to come to rest. */
 function createSpring(stiffness: number, friction: number) {
   let value = 0;
   let speed = 0;
@@ -70,7 +69,6 @@ function wayLeft(seconds: number) {
   return 0.5 * BRAKES * BRAKING ** 2 + SPEED * (seconds - BRAKING);
 }
 
-/** Into the road that crosses the street, as its front wheels lead it. */
 function wayOut({ x, yaw, z }: Stand) {
   const way = [{ x, z, yaw, steer: clamp(-yaw * PARKED, -LOCK, LOCK) }];
   for (let gone = STEP; gone < OUT; gone += STEP) {
@@ -97,7 +95,6 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
   const { part } = set;
   const body = part("nganya") as Mesh;
   const bus = new Group();
-  /** Everything that rests on the springs. */
   const cabin = new Group();
   bus.position.copy(body.position);
   cabin.position.set(0, WHEEL, -(FRONT + REAR) / 2);
@@ -143,7 +140,6 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
   });
 
   let stand: Stand = { x: 0, z: 0, yaw: 0 };
-  /** Where it is, and where it is heading. */
   const place = { x: 0, z: 0, yaw: 0, steer: 0, speed: 0 };
   /** For whatever it throws light or a shadow on: where it is on the ground, and its turn. */
   const ground = { value: new Vector3() };
@@ -172,7 +168,6 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
     sliding = smooth(place.speed, 0.5, 6) * smooth(turned, 0.02, 0.25);
   }
 
-  /** Takes it up to so many metres away, or back again. */
   function driveOff(metres: number, dt: number) {
     const step = clamp(metres - gone, -RUSH * dt, RUSH * dt);
     gone += step;
@@ -189,7 +184,6 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
     sliding = 0;
   }
 
-  /** Keeps time, and falls in with the music when there is some. */
   function dance(heard: number | null, dt: number) {
     beat.value += dt / BEAT;
     const late = heard === null ? 0 : heard - beat.value;
@@ -198,7 +192,6 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
     pulse.value = 1 - dancing * 0.55 * (1 - Math.exp(-3.5 * (beat.value % 1)));
   }
 
-  /** Turns the wheels by what they have rolled since the last picture. */
   function roll() {
     const [sin, cos] = [Math.sin(place.yaw), Math.cos(place.yaw)];
     for (const state of wheels) {
@@ -219,10 +212,8 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
     bus,
     cabin,
     ground,
-    /** 1 while its lamps are on. */
     power,
     pulse,
-    /** The ones that smoke in a slide. */
     tyres: wheels.map(({ wheel }): Object3D => wheel),
     /** 0..1 while the tyres scream. */
     get sliding() {
@@ -238,7 +229,6 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
     get gone() {
       return gone;
     },
-    /** Metres that it has rolled back from its stop. */
     set creep(metres: number) {
       creep = metres;
     },
@@ -246,13 +236,11 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
       if (stand !== at) out = wayOut(at);
       stand = at;
     },
-    /** Sends it back to the far end of the street. */
     wait() {
       clock = 0;
       gone = 0;
     },
     dance,
-    /** Lets it come, and then drive off so many metres. */
     update(comes: boolean, away: number, { dt, time }: { dt: number; time: number }, sunk: number) {
       if (comes) clock += dt;
       const before = place.speed;

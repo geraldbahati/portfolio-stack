@@ -2,27 +2,19 @@ import { PRIVATE_PATH_PREFIXES } from "../http/cache";
 import { SITE_URL } from "./site";
 
 /**
- * Every AI crawler is allowed, deliberately. The usual posture blocks training
- * bots to protect proprietary content; this site has none, and being in the
- * weights is the point. Named explicitly despite the wildcard so a later
- * `Disallow: *` cannot silently change the answer.
+ * Named one by one despite the wildcard, so that a later rule for everybody cannot shut them out.
  */
 export const AI_AGENTS = [
-  // OpenAI: training, search index, and on-demand user fetch.
   "GPTBot",
   "OAI-SearchBot",
   "ChatGPT-User",
-  // Anthropic.
   "ClaudeBot",
   "Claude-SearchBot",
   "Claude-User",
-  // Perplexity.
   "PerplexityBot",
   "Perplexity-User",
-  // Gemini / AI Overviews grounding, and Apple Intelligence.
   "Google-Extended",
   "Applebot-Extended",
-  // Common Crawl feeds most open training sets.
   "CCBot",
   "Amazonbot",
   "Meta-ExternalAgent",

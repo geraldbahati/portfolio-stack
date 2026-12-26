@@ -28,7 +28,6 @@ export type AuditEntry = {
   createdAt?: Date;
 };
 
-/** The single place an audit row is shaped, for batched and standalone writes alike. */
 export function auditValues(actor: AuditActor, entry: AuditEntry): typeof auditLog.$inferInsert {
   return {
     id: crypto.randomUUID(),

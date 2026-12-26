@@ -1,9 +1,3 @@
-/*
- * The original React version drove every entrance through framer-motion and a
- * hydrated component tree. Nothing here needs state, so the same choreography
- * runs as CSS keyframes and the page ships no render-blocking JavaScript.
- */
-
 .error-page {
   position: relative;
   display: flex;
@@ -25,7 +19,6 @@
   z-index: 0;
 }
 
-/* Fades the grid out from the centre so the digits stay legible over it. */
 .error-page__fade {
   z-index: 1;
   background: radial-gradient(ellipse at center, transparent 0%, var(--color-hero-bg) 70%);
@@ -119,7 +112,6 @@
   color: #fff;
 }
 
-/* The rules are drawn with pseudo-elements so the markup stays one element. */
 .error-page__tagline {
   margin-top: 4rem;
   display: flex;
@@ -163,10 +155,7 @@
   }
 }
 
-/*
- * Staggered so the eye lands on the code first. `backwards` keeps each element
- * hidden through its delay instead of flashing in place before it animates.
- */
+/* `backwards` keeps each element hidden through its delay instead of flashing in place. */
 @media (prefers-reduced-motion: no-preference) {
   .error-page__code,
   .error-page__message,

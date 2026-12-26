@@ -2,7 +2,6 @@ import { env } from "@portfolio-stack/env/server";
 
 const STREAM_API_TIMEOUT_MS = 10_000;
 
-/** Cloudflare Stream video UIDs are short alphanumeric identifiers. */
 export const STREAM_UID_PATTERN = /^[A-Za-z0-9]{1,64}$/;
 
 export class StreamConfigurationError extends Error {
@@ -31,9 +30,8 @@ type StreamEnvelope<T> = {
 };
 
 /**
- * True when Stream answered and refused the request, so it certainly did not
- * act on it. A 408, a 5xx, a timeout, or a network failure leaves the outcome
- * unknown: the work may have completed before the response was lost.
+ * A 408, a 5xx, a timeout or a network failure leaves the outcome unknown: the work may have
+ * finished before the response was lost.
  */
 export function isDefinitiveStreamRejection(error: unknown) {
   return (

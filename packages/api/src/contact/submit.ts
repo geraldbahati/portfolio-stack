@@ -152,7 +152,6 @@ export async function submitContact(
       throw new Error("Resend did not accept the confirmation email");
     }
   } catch (error) {
-    // The inquiry is already delivered; a missing acknowledgement is a warning.
     reporter.captureException(error, {
       operation: "contact.send_confirmation",
       fingerprint: "contact.send_confirmation",

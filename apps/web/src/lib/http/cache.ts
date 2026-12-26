@@ -23,9 +23,8 @@ export function isPrivatePath(pathname: string): boolean {
 }
 
 /**
- * Astro's image endpoint keys every variant on the content-hashed source plus
- * the width/quality it was asked for, so a `/_astro/` source makes the whole
- * URL content-addressed. Remote sources carry no such guarantee.
+ * Astro's image endpoint puts the hashed source, the width and the quality into the URL, so a
+ * `/_astro/` source never changes behind it. Remote sources give no such guarantee.
  */
 export function isImmutableImageRequest(pathname: string, search?: string): boolean {
   if (pathname !== IMAGE_ENDPOINT) return false;

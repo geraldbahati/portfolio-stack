@@ -19,11 +19,7 @@ const { socialLinks = [...SOCIAL_LINKS] } = Astro.props;
 const socialClass =
   "text-white hover:opacity-70 hover:scale-[1.2] hover:rotate-[5deg] active:scale-90 transition-[color,background-color,border-color,opacity,transform,box-shadow,filter] duration-300 cursor-pointer";
 const isHome = Astro.url.pathname === "/";
-/**
- * `me` is how Google and the IndieWeb reconcile these accounts with the Person
- * in the JSON-LD graph. The document head already carries `<link rel="me">`;
- * these anchors are the half a crawler actually follows.
- */
+/** `me` lets search engines match these accounts with the Person in the structured data. */
 const SOCIAL_REL = "me noopener noreferrer";
 ---
 

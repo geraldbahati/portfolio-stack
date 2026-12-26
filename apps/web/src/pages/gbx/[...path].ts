@@ -18,8 +18,10 @@ const hopByHop = new Set([
   "cookie",
 ]);
 
-/** Assets go to the CDN host, ingest to the API host. `static/` belongs to the
- * upstream path on both, so it is routed on, not stripped. */
+/**
+ * Assets come from the CDN host, everything else from the API host. `static/` is part of the path
+ * on both.
+ */
 export function posthogTarget(path: string, search: string): string {
   const isStatic = path === "static" || path.startsWith("static/");
   const base = isStatic ? ASSET_HOST : INGEST_HOST;

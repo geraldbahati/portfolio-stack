@@ -18,7 +18,6 @@ const OUTSIDE = 0.5;
 const INSIDE = 0.63;
 const ASIDE = 0.55;
 
-/** Hands out the notes of one bar after the other. */
 function createBand(context: BaseAudioContext, output: AudioNode) {
   const { bass, kalimba, piano, shaker, strings } = createInstruments(context, output, BEAT);
   const random = seeded(254);
@@ -53,7 +52,7 @@ function createBand(context: BaseAudioContext, output: AudioNode) {
   };
 }
 
-/** A worn tape, which never runs at quite the same speed. */
+/** The slow drift in pitch of a worn tape. */
 function createTape(context: BaseAudioContext) {
   const tape = new DelayNode(context, { delayTime: 0.01 });
   for (const [frequency, seconds] of [
@@ -67,7 +66,6 @@ function createTape(context: BaseAudioContext) {
   return tape;
 }
 
-/** Slow music without an end. The visitor hears it through the doors, and well in every room. */
 export function startMusic(context: AudioContext, output: AudioNode) {
   const door = new BiquadFilterNode(context, { type: "lowpass", frequency: MUFFLED, Q: 0 });
   const level = new GainNode(context, { gain: OUTSIDE });
@@ -101,12 +99,10 @@ export function startMusic(context: AudioContext, output: AudioNode) {
   conduct();
   const desk = setInterval(conduct, LOOK * 1000);
   return {
-    /** Beats since it began. */
     get beat() {
       const heard = context.currentTime - (context.outputLatency || 0);
       return bar * 4 - (next - heard) / BEAT;
     },
-    /** How well it is heard: 0 through a closed door, 1 in the room. */
     open(amount: number) {
       if (Math.abs(amount - clarity) < 0.004) return;
       clarity = amount;

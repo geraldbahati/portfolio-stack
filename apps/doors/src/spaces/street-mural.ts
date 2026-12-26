@@ -15,7 +15,6 @@ import { damp } from "../engine/math";
 import type { ContactLink } from "../engine/types";
 import { paintGlass, paintSide, paintTile, type Tile } from "./street-paint";
 
-/** How many ways to get in touch there is room for. */
 const PLACES = 6;
 
 /** The side behind the door, in metres from where it begins and from its lower edge. */
@@ -33,7 +32,6 @@ const GLASS = { width: 2.1, height: 1.35, corner: 0.2 };
 /** Pixels per metre of what is painted. */
 const FINE = { side: 340, glass: 440 };
 
-/** Tiles in rows next to each other, on glass whose corners are round. */
 function gridOf(count: number): Tile[] {
   const columns = count > 4 ? 3 : 2;
   const rows = Math.ceil(count / columns);
@@ -78,7 +76,6 @@ function glassShape() {
   return new Shape(outline.getPoints(6));
 }
 
-/** Something with a picture on it, parts of which light up. */
 function createSurface(
   light: SpaceLight,
   shape: Shape,
@@ -143,7 +140,6 @@ function createSurface(
       }));
       paint.needsUpdate = true;
     },
-    /** Which parts light up. */
     mark(places: readonly Tile[]) {
       tiles.forEach((tile, index) => {
         const {
@@ -166,10 +162,6 @@ function createSurface(
 const areaOf = (surface: Object3D, { x, y, width, height }: Tile) =>
   createHitArea(surface, [width, height, 0.02], [x + width / 2, y + height / 2, 0]);
 
-/**
- * Every way to get in touch, painted on the bus: over the windows of its side, or on the windscreen
- * for those who stand in front of it with a phone.
- */
 export function createMural(
   contacts: readonly ContactLink[],
   light: SpaceLight,
@@ -207,7 +199,6 @@ export function createMural(
 
   return {
     places,
-    /** Says whether the visitor stands in front of the windscreen, and not at the side. */
     face(ahead: boolean, name: string) {
       if (ahead === faces) return;
       faces = ahead;

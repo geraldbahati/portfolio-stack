@@ -67,12 +67,6 @@ describe("surroundingCells", () => {
   });
 });
 
-describe("GRID_CELL", () => {
-  it("matches the live 32px lattice", () => {
-    expect(GRID_CELL).toBe(32);
-  });
-});
-
 describe("mountGridPattern", () => {
   let cleanup: (() => void) | null = null;
 

@@ -32,7 +32,6 @@ function draw(context: CanvasRenderingContext2D, { color, picture }: Find, found
   context.globalAlpha = 1;
 }
 
-/** Hangs a picture of everything that has been found into the frames beside the last door. */
 export function createPictures(
   hall: ModelSet,
   scene: Scene,
@@ -87,7 +86,6 @@ export function createPictures(
   }
 
   return {
-    /** Hangs up what has been found since. */
     update() {
       for (const picture of pictures) {
         if (picture.hung || !found.has(picture.find.id)) continue;

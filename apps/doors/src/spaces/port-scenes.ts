@@ -48,7 +48,6 @@ export function createScenes(
   const { part, root } = set;
   const newest = part("newest");
 
-  // The bank, which moves with its container.
   const [vault, wheel, mug, cash] = ["vault_door", "vault_wheel", "mug", "cash"].map(part) as [
     Object3D,
     Object3D,
@@ -85,7 +84,6 @@ export function createScenes(
   steam.position.set(0, 0.29, 0.02);
   mug.add(steam);
 
-  // The conveyor belt and its robot.
   const parcel = part("parcel");
   const stamp = part("stamp");
   parcel.attach(stamp);
@@ -119,13 +117,11 @@ export function createScenes(
   });
   leds.material = blinking;
 
-  // The shop that is not finished.
   const version = part("version");
   const duck = part("duck");
   const pond = duck.position.y;
   let squeak = 0;
 
-  // The help desk.
   const [blue, sad, happy, jam] = ["glow_blue", "glow_sad", "glow_happy", "glow_jam"].map(part) as [
     Object3D,
     Object3D,
@@ -135,7 +131,6 @@ export function createScenes(
   const waves = [0, 1, 2].map((index) => part(`wifi_${index}`));
   let restarted = Number.NEGATIVE_INFINITY;
 
-  // The university.
   const cap = part("cap");
   const heart = part("glow_heart");
   const shelf = cap.position.y;
@@ -145,7 +140,6 @@ export function createScenes(
   const shout = (word: string, from: Object3D, above: number) => {
     burst(word, from.getWorldPosition(point).setY(point.y + above));
   };
-  /** Something to touch in one of the containers, as long as that one is open. */
   const toy = (
     container: number,
     object: Object3D,
@@ -214,7 +208,6 @@ export function createScenes(
       twin.visible = x < HATCH;
       mark.visible = x > STAMP;
     }
-    // The hand comes down whenever a parcel is below it.
     const since = (((time * SPEED - HATCH - STAMP) % SPACING) + SPACING) % SPACING;
     const near = Math.min(since, SPACING - since) / SPACING;
     const press = smooth(1 - near / 0.17);

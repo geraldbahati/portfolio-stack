@@ -37,10 +37,6 @@ async function verify(operation: PendingAuditOperation): Promise<Verdict> {
   return verifier(operation.entityId);
 }
 
-/**
- * Resolve intents left open when a completion write failed or a Worker was
- * evicted mid-operation. Runs on a schedule; each run handles a bounded batch.
- */
 export async function reconcileAuditedOperations(options: {
   telemetry: ServerTelemetry;
   now?: Date;

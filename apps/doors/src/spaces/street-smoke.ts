@@ -12,7 +12,6 @@ export function createSmoke(light: SpaceLight, count: number) {
     light,
     unlit: 1,
     part: 0.2,
-    // Eight small balls that have grown into one.
     local: /* glsl */ `
       vec3 way = normalize(position);
       float reach = 0.0;

@@ -14,7 +14,7 @@ import {
 } from "./timeline";
 
 describe("gallery progress", () => {
-  it("maps the 0.6 split used on the live site", () => {
+  it("gives the gallery the first 60 % of the scroll and the questions the rest", () => {
     expect(horizontalProgress(0)).toBe(0);
     expect(horizontalProgress(0.3)).toBeCloseTo(0.5);
     expect(horizontalProgress(0.6)).toBe(1);

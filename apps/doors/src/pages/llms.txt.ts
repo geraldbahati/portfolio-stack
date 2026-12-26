@@ -5,7 +5,6 @@ import { JOBS, STACK } from "../lib/experience";
 import { canonicalPath, DOORS, SITE_NAME } from "../lib/rooms";
 import { INTRODUCTION, metaFor, OFFER, type Page } from "../lib/seo";
 
-/** The whole site in plain words, for language models that would rather not walk through doors. */
 export const GET: APIRoute = async (context) => {
   const { contacts, projects } = await loadContent(context);
   const link = (name: string, page: Page) => {

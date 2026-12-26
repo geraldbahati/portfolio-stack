@@ -11,7 +11,6 @@ import door from "../assets/threshold.model.gz?url";
 import doorLight from "../assets/threshold.webp?url";
 import type { SpaceId } from "../engine/types";
 
-/** What has been built in Blender, and the light that was baked for it. */
 export const SETS = {
   door: { model: door, atlas: doorLight },
   hallway: { model: hallway, atlas: hallwayLight },
@@ -24,7 +23,6 @@ export const SETS = {
 const files = (...sets: { model: string; atlas?: string }[]) =>
   sets.flatMap((set) => Object.values(set));
 
-/** What has to be downloaded before a space can be built. */
 export const FILES: Record<SpaceId, readonly string[]> = {
   threshold: files(SETS.door),
   hallway: files(SETS.door, SETS.hallway, SETS.bug),

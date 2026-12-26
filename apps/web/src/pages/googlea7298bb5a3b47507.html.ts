@@ -1,9 +1,8 @@
 import type { APIRoute } from "astro";
 
 /**
- * Google Search Console verification. Google fetches this exact filename and
- * treats a redirect as failure, so it cannot be a static file or prerendered —
- * both route through the Cloudflare asset handler, which strips `.html`.
+ * Google Search Console verification. Google treats a redirect as a failure, and the static asset
+ * handler would strip `.html`.
  */
 export const prerender = false;
 

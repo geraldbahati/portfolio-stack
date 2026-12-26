@@ -17,7 +17,6 @@
   },
   "scripts": {
     "db:generate": "drizzle-kit generate",
-    "db:migrate:deploy": "drizzle-kit migrate",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
@@ -25,8 +24,7 @@
     "@portfolio-stack/env": "workspace:*",
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",
-    "libsql": "0.5.29",
-    "zod": "catalog:"
+    "libsql": "0.5.29"
   },
   "devDependencies": {
     "@portfolio-stack/config": "workspace:*",

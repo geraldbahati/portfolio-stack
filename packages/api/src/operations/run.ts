@@ -9,25 +9,16 @@ export type AuditedOperation = {
   entityId: string;
   metadata?: Record<string, unknown>;
   /**
-   * Whether an error proves the operation did not happen, e.g. the provider
-   * answered with a 4xx. Anything else (timeouts, network failures, 5xx) is
-   * ambiguous: the provider may have completed the work before the response
-   * was lost. Defaults to treating every error as ambiguous.
+   * Whether an error proves that the operation did not happen, such as a 4xx from the provider.
+   * Everything else is ambiguous, because the work may have finished before the response was lost.
    */
   isDefinitiveFailure?: (error: unknown) => boolean;
 };
 
 /**
- * Run an operation on an external system (Stream, R2) that cannot share a
- * transaction with the audit log:
- *
- * 1. Record the intent. If that fails, nothing has happened yet, so fail.
- * 2. Run the operation. If the provider definitively rejected it, record the
- *    failure. If the outcome is ambiguous, leave the intent pending: the
- *    reconciler checks the external system and records what actually happened.
- *    Either way the error is rethrown.
- * 3. Record success. If only this write fails, the operation did happen, so
- *    report the write failure and succeed; the reconciler resolves the intent.
+ * For operations on an external system, which cannot share a transaction with the audit log. The
+ * intent is recorded first. An ambiguous failure leaves it pending, and the reconciler finds out
+ * what happened.
  */
 export async function runAuditedOperation<T>(
   operation: AuditedOperation,

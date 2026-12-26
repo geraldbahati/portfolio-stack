@@ -37,7 +37,6 @@ export function createGrounds(corner: Vector3, doors: readonly { at: Vector3 }[]
       const z = clamp(out.z, along(nearest + STRETCH), along(nearest));
       out.set(x, 0, clamp(z, corner.z + 1.7, -2));
     },
-    /** Under the skirting that has no steps in front of it. */
     edge(near, out) {
       const away = ({ at }: { at: Vector3 }) => Math.abs(near.z - at.z);
       const beside = doors.reduce((best, door) => (away(door) < away(best) ? door : best));
@@ -54,7 +53,6 @@ export function createGrounds(corner: Vector3, doors: readonly { at: Vector3 }[]
       const x = Math.sign(out.x) * clamp(Math.abs(out.x), 0.98, 1.73);
       out.set(x, 0, clamp(out.z, -3, -1.25));
     },
-    /** From behind the frame of the door. */
     edge: (near, out) => out.set(Math.sign(near.x) * 0.84, 0, near.z),
   };
   wall.plane.position.z = corner.z + 0.05;
@@ -63,7 +61,6 @@ export function createGrounds(corner: Vector3, doors: readonly { at: Vector3 }[]
   return {
     floor,
     wall,
-    /** Takes note of what the visitor sees from here. */
     see(pose: Pose, aspect: number) {
       const high = Math.tan((openingFor(pose, aspect) * Math.PI) / 360);
       wide = high * aspect;

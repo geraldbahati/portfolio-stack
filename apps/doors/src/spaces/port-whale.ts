@@ -51,7 +51,6 @@ export function createWhale(
 
   return {
     hotspot,
-    /** `x` and `z` are where it comes up. */
     update({ dt, time }: Frame, x: number, z: number) {
       clock += dt;
       const at = (clock + ROUND - FIRST) % ROUND;

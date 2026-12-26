@@ -45,12 +45,8 @@ setup("authenticate the isolated admin account", async ({ page, request }) => {
   await mkdir(path.dirname(ADMIN_AUTH_FILE), { recursive: true });
   await page.context().storageState({ path: ADMIN_AUTH_FILE });
 
-  // Alchemy reports the port ready before Vite has compiled the module graph.
-  // Vite reloads the program whenever it meets a module it has not transformed
-  // yet, and a reload aborts every request in flight — which is what produced
-  // the intermittent 502s and "failed to fetch dynamically imported module"
-  // errors. Walking each route here forces that compilation to happen before
-  // the browser projects start, so nothing is left to discover mid-suite.
+  // Vite reloads the program whenever it meets a module it has not compiled yet, and that aborts
+  // every request in flight. After a walk through the routes nothing is left to discover.
   const routesToWarm = [
     "/",
     "/projects",
@@ -79,8 +75,6 @@ setup("authenticate the isolated admin account", async ({ page, request }) => {
         try {
           for (const route of routesToWarm) {
             await page.goto(route, { waitUntil: "load" });
-            // Matched by level, not name: the copy is marketing text and this
-            // only needs to know the page rendered.
             await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
           }
         } finally {

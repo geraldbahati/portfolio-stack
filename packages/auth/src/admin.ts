@@ -1,9 +1,6 @@
 /**
- * The only accounts permitted to reach admin procedures.
- *
- * Hardcoded rather than an environment variable: changing who can mutate
- * content should require a reviewed commit. Narrowed to the single role
- * address on the portfolio's own domain.
+ * In code instead of the environment, so that a change of who can edit content needs a reviewed
+ * commit.
  */
 export const ADMIN_EMAILS = ["hello@geraldbahati.dev"] as const;
 export const E2E_ADMIN_EMAIL = "e2e-admin@geraldbahati.dev";

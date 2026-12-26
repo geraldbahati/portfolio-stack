@@ -38,18 +38,13 @@ type Reel = Pick<Film, "poster" | "stream" | "start">;
 
 export interface Project extends Omit<Film, "page" | keyof Reel> {
   slug: string;
-  /** The address of the page about it. */
   path: string;
-  /** Where the first site tells how it was built. */
   caseStudy: string | null;
-  /** What it is, in a paragraph. */
   description: string;
   features: string[];
-  /** What there was to do for it. */
   services: string[];
   /** When its description was last changed, as an ISO date. */
   updatedAt: string;
-  /** Not every project has a film. */
   film: Reel | null;
 }
 

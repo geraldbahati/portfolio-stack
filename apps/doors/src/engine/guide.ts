@@ -41,7 +41,6 @@ export class Guide {
   at = 0;
   /** The view that somebody has asked for, past any others on the way. */
   aim: number | null = null;
-  /** Whether they are standing at a view rather than on their way to one. */
   still = false;
   heading = 1;
   private route: Route = { length: 1, views: [], pace: 1 };
@@ -63,7 +62,6 @@ export class Guide {
     return this.still && this.outwards(Math.sign(this.push)) ? this.push / LEAVE : 0;
   }
 
-  /** Where the visitor is going to come to rest, or is resting already. */
   get goal() {
     return this.still ? this.at : this.next(this.heading);
   }
@@ -82,14 +80,12 @@ export class Guide {
     this.stay = stayed;
   }
 
-  /** Sets off for the view next to the one that the visitor is at, or on the way to. */
   go(heading: number) {
     const onward = !this.still && heading === this.heading;
     const goal = this.next(heading, this.aim ?? (onward ? this.next(heading) : this.at));
     if (this.route.views.includes(goal)) this.visit(goal);
   }
 
-  /** Sets off for a view, wherever it is. */
   visit(view: number) {
     if (view === (this.still ? this.at : this.aim)) return;
     this.aim = view;
@@ -161,7 +157,6 @@ export class Guide {
     return this.route.views.includes(goal) ? 0 : this.heading;
   }
 
-  /** The view that was asked for, or else the next one that way, or the end of the rail. */
   private next(heading: number, from?: number) {
     if (from === undefined && this.aim !== null) return this.aim;
     const { views, length } = this.route;

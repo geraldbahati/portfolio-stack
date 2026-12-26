@@ -356,10 +356,8 @@ test.describe("public portfolio", () => {
     expect(body).toContain("Allow: /");
     expect(body).toContain("Disallow: /admin");
     expect(body).toContain("Sitemap: https://www.geraldbahati.dev/sitemap.xml");
-    // Retrieval crawlers get a named group so a later wildcard edit cannot
-    // quietly lock them out.
     expect(body).toContain("User-agent: OAI-SearchBot");
-    expect(body).toContain("User-agent: Claude-SearchBot");
+    expect(body).toContain("User-agent: ChatGPT-User");
     expect(body).toContain("User-agent: PerplexityBot");
 
     const manifest = await request.get("/manifest.webmanifest");
@@ -384,7 +382,6 @@ test.describe("public portfolio", () => {
     expect(xml).not.toContain("/privacy");
     expect(xml).not.toContain("/imprint");
     expect(xml).not.toContain("/admin");
-    // Unescaped ampersands make Search Console reject the whole document.
     expect(xml).not.toMatch(/&(?!amp;|lt;|gt;|apos;|quot;)/);
   });
 

@@ -7,7 +7,6 @@ function createNoise(context: BaseAudioContext) {
   return buffer;
 }
 
-/** The film projector, which rolls for as long as somebody watches. */
 export function createProjector(context: BaseAudioContext, output: AudioNode) {
   const running = new GainNode(context, { gain: 0 });
   const flutter = new GainNode(context, { gain: 0.045 });

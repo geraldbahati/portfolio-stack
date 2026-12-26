@@ -13,7 +13,6 @@ interface Header {
     turn: [number, number, number, number];
     size: [number, number, number];
   }[];
-  /** How many corners and triangles each mesh has. */
   meshes: [corners: number, triangles: number][];
   /** Whether light has been baked for it. */
   atlas: boolean;

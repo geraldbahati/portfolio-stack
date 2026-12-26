@@ -14,7 +14,6 @@ async function fetchFile(url: string) {
   return response.blob();
 }
 
-/** Gets a file, and only once however often it is asked for. */
 export function download(url: string): Promise<Blob> {
   const known = downloads.get(url);
   if (known) return known;
@@ -67,7 +66,6 @@ export interface ModelSet {
   root: Group;
   material: ShaderMaterial;
   glow: ShaderMaterial;
-  /** The baked light, for further materials. */
   atlas: Texture | null;
   /** A named part or anchor from the Blender scene. Throws when it is missing. */
   part: (name: string) => Object3D;

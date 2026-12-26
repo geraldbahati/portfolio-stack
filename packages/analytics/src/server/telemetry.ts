@@ -51,7 +51,6 @@ export interface ServerTelemetry {
   readonly context: TelemetryContext;
   capture(event: string, input: CaptureEventInput): void;
   captureException(error: unknown, input: CaptureExceptionInput): void;
-  /** Forward an already-validated event, adding this service's base properties. */
   relay(event: PostHogEvent): void;
   withContext(context: TelemetryContext): ServerTelemetry;
 }
@@ -144,7 +143,6 @@ export function createServerTelemetry(
       const merged = cleanContext({ ...context, ...input.context, operation: input.operation });
       const level = input.level ?? "error";
 
-      // Workers Logs keep a structured record even when PostHog is unavailable.
       const log = level === "warning" || level === "info" ? console.warn : console.error;
       log({
         event: "exception",
@@ -187,11 +185,3 @@ export function createServerTelemetry(
     },
   };
 }
-
-/** Telemetry for code paths that have no runtime to defer to, such as unit tests. */
-export const noopTelemetry: ServerTelemetry = createServerTelemetry({
-  apiKey: undefined,
-  service: "noop",
-  environment: "test",
-  defer: () => {},
-});

@@ -7,12 +7,10 @@ interface Shape {
   line?: string;
 }
 
-/** Something that is not on the map. The hallway hangs up a picture of it once it has been found. */
 export interface Find {
   id: FindId;
   title: string;
   text: string;
-  /** Behind the picture. */
   color: string;
   /** On a square of 64. */
   picture: readonly Shape[];

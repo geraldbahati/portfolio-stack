@@ -21,10 +21,8 @@ const LOST = 1.8;
 /** Something it crawls on: its Y axis points away from it, and its Z axis towards the visitor. */
 export interface Ground {
   plane: Object3D;
-  /** Finds a spot that the visitor can see, or moves another one there. */
   spot: (out: Vector3) => void;
   hold: (out: Vector3) => void;
-  /** Where it comes from and hides again. */
   edge: (near: Vector3, out: Vector3) => void;
 }
 
@@ -157,7 +155,6 @@ export function createBug(
       rest = 0.3 + Math.random() * 1.6;
       spot(goal);
     },
-    /** It is there again for whoever comes round. */
     reset() {
       place = "hidden";
       rest = LATE;

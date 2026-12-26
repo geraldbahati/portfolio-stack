@@ -23,5 +23,4 @@ export {
   trackProjectCardViewed,
   trackProjectOpened,
   trackScrollDepthReached,
-  trackSectionViewed,
 } from "./events";

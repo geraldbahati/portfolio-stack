@@ -8,7 +8,6 @@ export {
   type CaptureEventInput,
   type CaptureExceptionInput,
   createServerTelemetry,
-  noopTelemetry,
   type ServerTelemetry,
   type ServerTelemetryConfig,
   type TelemetryContext,

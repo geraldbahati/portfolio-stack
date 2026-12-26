@@ -5,7 +5,6 @@ import { damp, seeded, TAU } from "../engine/math";
 
 const scratch = new Object3D();
 
-/** Jacaranda petals that come down slowly, until something drives past. */
 export function createPetals(light: SpaceLight, tree: Vector3, count: number) {
   const random = seeded(4);
   const material = createInkMaterial({

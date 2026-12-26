@@ -4,7 +4,7 @@ import { BIO_BODY, BIO_TAGLINE, splitWords } from "./copy";
 import { charAnimationRangeVh, getBioCharOpacity, remap } from "./timeline";
 
 describe("bio character opacity", () => {
-  it("preserves the original staggered reveal curve", () => {
+  it("staggers the reveal from the first character to the last", () => {
     expect(getBioCharOpacity(0, 0, 100)).toBe(0.2);
     expect(getBioCharOpacity(0.015, 0, 100)).toBeCloseTo(0.6);
     expect(getBioCharOpacity(0.03, 0, 100)).toBe(1);
@@ -18,7 +18,7 @@ describe("bio character opacity", () => {
 });
 
 describe("charAnimationRangeVh", () => {
-  it("maps char 0 onto the original 55vh–56.35vh window", () => {
+  it("reveals the first character between 55vh and 56.35vh", () => {
     const range = charAnimationRangeVh(0, 100);
     expect(range.start).toBeCloseTo(55);
     expect(range.end).toBeCloseTo(56.35);

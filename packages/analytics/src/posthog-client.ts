@@ -113,10 +113,7 @@ export function schedulePostHogInitialization() {
   }
 }
 
-/**
- * The analytics identity, available only once the visitor has consented and
- * the SDK is loaded. Error reports use it to link to the visitor's session.
- */
+/** Only once the visitor has accepted analytics and the SDK is loaded. */
 export function getAnalyticsIdentity(): BrowserErrorIdentity | null {
   if (!loadedClient || getConsent() !== "accepted") return null;
   return {

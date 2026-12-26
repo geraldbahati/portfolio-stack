@@ -27,7 +27,6 @@ import { SETS } from "./sets";
 
 interface Door {
   id: RoomId;
-  /** The light that falls out of its room, and the paint that runs over it. */
   light: string;
   paint: string;
   /** Hung the other way round, so that it never opens in front of whoever comes along. */
@@ -85,7 +84,6 @@ const overshoot = (t: number) => easeOutBack(t, 0.5);
 const DIMMING = 1.1;
 const FAR = 17;
 
-/** What the bug is full of. */
 const GOO = new Color("#8fc93a");
 
 interface Stop {
@@ -100,7 +98,6 @@ interface Stop {
 const eye = new Vector3();
 const look = new Vector3();
 
-/** How far something can go before it leaves the span between two walls. */
 const reachOf = (from: number, step: number, low: number, high: number) =>
   step === 0 ? Number.POSITIVE_INFINITY : ((step > 0 ? high : low) - from) / step;
 
@@ -199,7 +196,6 @@ export const createHallway: SpaceFactory = async (context) => {
   const corner = hall.part("corner").position;
   const brush = new Vector3();
 
-  /** Where a ray meets the floor, the ceiling or a wall. */
   function meet({ origin, direction }: Ray) {
     const reach = Math.min(
       reachOf(origin.x, direction.x, -corner.x, corner.x),
@@ -226,7 +222,6 @@ export const createHallway: SpaceFactory = async (context) => {
     portal.at = views[index + 1] as number;
   });
 
-  /** Along the hallway, turning to every door. */
   function stand(progress: number, out: Pose, { width, height }: Frame) {
     const next = Math.max(
       1,
@@ -262,7 +257,6 @@ export const createHallway: SpaceFactory = async (context) => {
     return Math.min(1, amount * 1.6);
   }
 
-  /** Boards swing in the draught of whoever runs past, and when they are touched. */
   function swingSign({ sign, hovered }: Hung, draught: number, dt: number) {
     if (!sign) return;
     const pull = draught * 9 + (hovered ? 2.4 : 0);

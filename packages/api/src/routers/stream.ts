@@ -20,7 +20,6 @@ function allowedStreamOrigins() {
   return streamAllowedOrigins(parseTrustedOrigins(env.CORS_ORIGIN));
 }
 
-/** Keep provider details out of the response; the cause stays attached for error tracking. */
 function streamFailure(error: unknown, message: string): never {
   if (error instanceof StreamConfigurationError) {
     throw new ORPCError("INTERNAL_SERVER_ERROR", { message: error.message, cause: error });

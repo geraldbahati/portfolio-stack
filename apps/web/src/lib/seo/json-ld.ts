@@ -25,12 +25,7 @@ export type FaqEntry = {
   answer: string;
 };
 
-/**
- * JSON-LD is injected unescaped into a `<script>` element, so a `</script>`
- * sequence anywhere in admin-authored project copy would close the block early
- * and drop the rest of the document into the parser as markup. Escaping `<`
- * keeps the payload valid JSON while making that impossible.
- */
+/** Escapes `<`, so that project copy with a `</script>` in it cannot close the element. */
 export function serializeJsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
@@ -69,8 +64,7 @@ export function personNode(): JsonLdNode {
       },
       skills: PERSON.knowsAbout.join(", "),
     },
-    // The wedge is remote work for EU and US East teams, so the service area
-    // is deliberately wider than the home location.
+    // The work is remote, so the service area is wider than the home location.
     homeLocation: {
       "@type": "Place",
       address: {
@@ -165,9 +159,8 @@ type PageNodeInput = {
 };
 
 /**
- * The page-level node that ties a URL to the site graph. `breadcrumb` is
- * referenced by `@id` rather than nested so the BreadcrumbList stays a
- * top-level node, which is what Google's breadcrumb parser looks for.
+ * `breadcrumb` is a reference, so that the BreadcrumbList stays a top-level node, where Google
+ * looks for it.
  */
 export function pageNode(input: PageNodeInput): JsonLdNode {
   const url = canonicalUrl(input.path, input.origin);
@@ -219,9 +212,8 @@ export function faqPageJsonLd(faqs: readonly FaqEntry[]): JsonLdNode {
 }
 
 /**
- * The layout default, and the fallback for pages with nothing page-specific to
- * say — the 404 among them. Deliberately carries no page node: emitting one
- * would claim an `@id` for whatever URL happened to render it.
+ * For pages with nothing of their own to say. It has no page node, which would claim an `@id` for
+ * whatever URL rendered it.
  */
 export function personJsonLd() {
   return graph(baseNodes());
@@ -283,9 +275,8 @@ export function contactPageJsonLd() {
       }),
       mainEntity: { "@id": PERSON_ID },
     },
-    // A second node under the Person's `@id`. Consumers merge same-`@id` nodes,
-    // so the contact channel lands on the shared entity instead of floating
-    // free, without duplicating the whole Person on every page.
+    // Consumers merge nodes with the same `@id`, so the contact channel lands on the Person without
+    // repeating it on every page.
     {
       "@id": PERSON_ID,
       contactPoint: {
@@ -379,10 +370,8 @@ export function projectWorkJsonLd(input: ProjectWorkInput, origin?: string) {
     };
   }
 
-  // Client testimonials stay visible on the page but are not marked up as a
-  // Review. Google's review snippets reject CreativeWork as the reviewed type
-  // ("Invalid object type for field '<parent_node>'"), and a testimonial
-  // published by the person reviewed is a self-serving review either way.
+  // No Review for the testimonial: Google rejects a CreativeWork as the reviewed type, and it would
+  // be self-serving.
 
   return graph([
     ...baseNodes(),

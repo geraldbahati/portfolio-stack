@@ -42,9 +42,8 @@
   clip-path: inset(100% 0 0 0);
 }
 
-/* The <picture> wrappers must not become layout boxes of their own: the img
-   rules below assume they sit directly inside the panel, as they did when
-   these were bare <img> elements. */
+/* The <picture> wrappers must not become layout boxes: the rules below expect each img directly
+   inside the panel. */
 .service-panel__bg-wrap,
 .service-panel__photo-wrap {
   display: contents;

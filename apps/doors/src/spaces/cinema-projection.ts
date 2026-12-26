@@ -244,7 +244,6 @@ export function createProjection(
   return {
     screen,
     beam,
-    /** The light the picture throws into the room. */
     cast,
     /**
      * Winds the film to a position. 0 is the countdown, then one step per film, then the end card.
@@ -283,7 +282,6 @@ export function createProjection(
   };
 }
 
-/** The end of the reel has come loose and winds around the wreck. Scrolling pulls it through. */
 export function createLooseFilm(library: FilmLibrary, light: SpaceLight, path: Vector3[]) {
   const curve = new CatmullRomCurve3(path, false, "centripetal");
   const segments = 320;

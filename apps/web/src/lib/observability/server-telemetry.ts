@@ -11,11 +11,6 @@ import {
 
 type WebBindings = { CF_VERSION_METADATA?: { id: string } };
 
-/**
- * Error tracking for the web Worker, configured exactly like the API Worker:
- * same project, explicit environment and release, the same redaction, and
- * delivery after the response via `waitUntil`.
- */
 export function webTelemetry(context: TelemetryContext = {}): ServerTelemetry {
   return createServerTelemetry(
     {

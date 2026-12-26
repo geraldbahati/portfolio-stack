@@ -27,21 +27,6 @@ describe("projectMediaAssets", () => {
     expect(assets.sizes).toBe(IMAGE_PRESETS.projectCard.sizes);
   });
 
-  it("uses index sizes when provided", () => {
-    const assets = projectMediaAssets(
-      {
-        src: `https://${STREAM}/5874f6a9938431958ee99e5c9354c9b5/manifest/video.m3u8`,
-        poster: `https://${STREAM}/5874f6a9938431958ee99e5c9354c9b5/thumbnails/thumbnail.jpg`,
-        type: "video",
-      },
-      env,
-      { sizes: IMAGE_PRESETS.projectIndex.sizes },
-    );
-
-    expect(assets.sizes).toBe(IMAGE_PRESETS.projectIndex.sizes);
-    expect(assets.sizes).toContain("640px");
-  });
-
   it("routes R2 posters through /cdn-cgi/image", () => {
     const assets = projectMediaAssets(
       {

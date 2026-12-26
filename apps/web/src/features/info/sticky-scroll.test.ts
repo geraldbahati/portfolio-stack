@@ -6,7 +6,6 @@ import {
   GRAY_400,
   interpolateColor,
   interpolateOpacity,
-  PAINT_EPSILON,
   sectionProgress,
   TEXT_PRIMARY,
 } from "./sticky-scroll";
@@ -51,9 +50,5 @@ describe("color / opacity plateaus", () => {
   it("builds a top-edge clip-path", () => {
     expect(clipPathFor(0)).toBe("inset(100.00% 0 0 0)");
     expect(clipPathFor(1)).toBe("inset(0.00% 0 0 0)");
-  });
-
-  it("skips sub-pixel scroll paints", () => {
-    expect(PAINT_EPSILON).toBe(0.002);
   });
 });

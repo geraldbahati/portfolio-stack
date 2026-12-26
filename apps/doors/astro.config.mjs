@@ -18,7 +18,6 @@ export default defineConfig({
         context: "server",
         default: "https://portfolio-api.geraldbahati.dev",
       }),
-      /** Where the first site and its dashboard are. */
       PUBLIC_CLASSIC_URL: envField.string({ access: "public", context: "server", optional: true }),
       /** Every other hostname leads to this one. */
       PUBLIC_HOSTNAME: envField.string({ access: "public", context: "server", optional: true }),

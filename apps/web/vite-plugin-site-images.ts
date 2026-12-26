@@ -23,13 +23,9 @@ interface SiteImageSource {
 }
 
 /**
- * Every local image the site renders is encoded here at build time.
- *
- * The Cloudflare adapter hardwires Astro's image service to `passthrough`
- * (workerd cannot run sharp), so `<Image>`/`getImage()` emit `/_image?w=...`
- * URLs that all return the untouched original. Anything routed through this
- * plugin instead gets real AVIF/WebP variants written to `/img` under a
- * content-hashed name, served straight from the static asset handler.
+ * Every local image is encoded here at build time. Astro's image service is a passthrough on
+ * Cloudflare, because workerd cannot run sharp, so `<Image>` and `getImage()` would serve the
+ * untouched original.
  */
 export const SITE_IMAGE_SOURCES = {
   bio: { source: "src/assets/images/man-sitting.webp", preset: "bio" },
@@ -130,9 +126,8 @@ async function encodePreset(
     }
   }
 
-  // `<picture>` takes the first source it can decode, so an AVIF that is
-  // heavier than its WebP twin would be actively harmful. Drop the whole AVIF
-  // set when it does not win, rather than leaving a ragged srcset.
+  // `<picture>` takes the first source it can decode, so AVIF stays out when it is not the smaller
+  // one.
   const avifWins = encoded.avif.every(({ width: w }) => {
     const avifBytes = bytesByWidth.avif.get(w) ?? Infinity;
     const webpBytes = bytesByWidth.webp.get(w) ?? 0;

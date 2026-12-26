@@ -108,7 +108,6 @@ export const createPort: SpaceFactory = async (context) => {
   });
   scene.add(sky.mesh, root);
 
-  /** Where every stop is, from the newest container down to the crates. */
   const floors = Array.from({ length: LAST }, (_, index) => part(`floor_${LAST - 1 - index}`));
   const top = floors[0] as Object3D;
   const newest = part("newest");
@@ -167,7 +166,6 @@ export const createPort: SpaceFactory = async (context) => {
   const from = createPose();
   const to = createPose();
 
-  /** The whole stack, with the door at the visitor's back. */
   function frameAll(out: Pose, { width, height }: Frame) {
     const tall = STOREY * floors.length + CROWN;
     const away = DOORSTEP.z - top.position.z;
@@ -181,7 +179,6 @@ export const createPort: SpaceFactory = async (context) => {
     out.shift.set(aside / width, (BELOW + DOORSTEP.y / metre) / height - 0.5);
   }
 
-  /** One container, as wide as there is room for it. */
   function frameOne(index: number, out: Pose, { width, height }: Frame) {
     const floor = floors[index] as Object3D;
     const wide = width > height;

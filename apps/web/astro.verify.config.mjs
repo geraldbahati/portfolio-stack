@@ -6,9 +6,8 @@ import { createAstroConfig } from "./astro.config.mjs";
 const config = createAstroConfig({ sourceMapUpload: null });
 
 /**
- * A deployment-free production build used by CI and local verification.
- * Alchemy injects the same adapter in real deployments; this file lets
- * `bun run build` exercise the Worker bundle without changing cloud state.
+ * A production build that deploys nothing, for CI and local checks. Alchemy injects the same
+ * adapter in real deployments.
  */
 export default {
   ...config,

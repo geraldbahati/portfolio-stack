@@ -35,7 +35,6 @@ export class Sharpness {
     return Math.max(Math.min(LEAST, this.full), this.full * this.share);
   }
 
-  /** The ratio to aim for on a screen of this size. */
   fit(full: number) {
     this.full = full;
   }

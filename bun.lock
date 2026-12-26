@@ -5,10 +5,8 @@
     "": {
       "name": "portfolio-stack",
       "dependencies": {
-        "@portfolio-stack/env": "workspace:*",
         "dotenv": "catalog:",
         "marked": "^18.3.0",
-        "zod": "catalog:",
       },
       "devDependencies": {
         "@axe-core/playwright": "^4.14.1",
@@ -38,7 +36,6 @@
       "devDependencies": {
         "@alchemy.run/cloudflare-frameworks": "2.0.0-beta.72",
         "@astrojs/check": "^0.9.12",
-        "@portfolio-stack/config": "workspace:*",
         "@types/three": "^0.188.0",
         "typescript": "catalog:",
         "vite": "^8.4.0",
@@ -57,7 +54,6 @@
         "@portfolio-stack/env": "workspace:*",
         "@portfolio-stack/media": "workspace:*",
         "better-auth": "catalog:",
-        "dotenv": "catalog:",
         "hono": "catalog:",
         "resend": "^6.41.0",
         "zod": "catalog:",
@@ -82,7 +78,6 @@
         "@portfolio-stack/media": "workspace:*",
         "astro": "^7.4.13",
         "better-auth": "catalog:",
-        "dotenv": "catalog:",
         "hls.js": "^1.6.15",
         "sanitize-html": "^2.18.2",
         "sharp": "^0.34.5",
@@ -91,8 +86,6 @@
       "devDependencies": {
         "@alchemy.run/cloudflare-frameworks": "2.0.0-beta.72",
         "@astrojs/check": "^0.9.12",
-        "@cloudflare/workers-types": "catalog:",
-        "@portfolio-stack/config": "workspace:*",
         "@posthog/cli": "~0.16.2",
         "@posthog/rollup-plugin": "^1.6.1",
         "@tailwindcss/vite": "^4.3.3",
@@ -117,17 +110,12 @@
     "packages/api": {
       "name": "@portfolio-stack/api",
       "dependencies": {
-        "@orpc/client": "catalog:",
-        "@orpc/openapi": "catalog:",
         "@orpc/server": "catalog:",
-        "@orpc/zod": "catalog:",
         "@portfolio-stack/analytics": "workspace:*",
         "@portfolio-stack/auth": "workspace:*",
         "@portfolio-stack/db": "workspace:*",
         "@portfolio-stack/env": "workspace:*",
         "@portfolio-stack/media": "workspace:*",
-        "dotenv": "catalog:",
-        "drizzle-orm": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -144,7 +132,6 @@
         "better-auth": "catalog:",
         "dotenv": "catalog:",
         "drizzle-orm": "catalog:",
-        "zod": "catalog:",
       },
       "devDependencies": {
         "@portfolio-stack/config": "workspace:*",
@@ -163,7 +150,6 @@
         "dotenv": "catalog:",
         "drizzle-orm": "catalog:",
         "libsql": "0.5.29",
-        "zod": "catalog:",
       },
       "devDependencies": {
         "@portfolio-stack/config": "workspace:*",
@@ -175,7 +161,6 @@
       "name": "@portfolio-stack/env",
       "version": "0.0.0",
       "dependencies": {
-        "dotenv": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -189,7 +174,6 @@
       "name": "@portfolio-stack/infra",
       "dependencies": {
         "dotenv": "catalog:",
-        "zod": "catalog:",
       },
       "devDependencies": {
         "@effect/platform-bun": "4.0.0-rc.108",
@@ -202,9 +186,6 @@
     },
     "packages/media": {
       "name": "@portfolio-stack/media",
-      "dependencies": {
-        "zod": "catalog:",
-      },
       "devDependencies": {
         "@portfolio-stack/config": "workspace:*",
         "typescript": "catalog:",

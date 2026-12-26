@@ -98,7 +98,6 @@ canvas {
   opacity: 0.9;
 }
 
-/* The cat's ink has an edge of its own, and its whiskers are fine. */
 .sketch .cat .outline {
   stroke-width: calc(var(--pen, 0.53) * 0.8px);
 }
@@ -130,8 +129,6 @@ canvas {
     opacity: 1;
   }
 }
-
-/* The name on both sides of the door, there before anything has loaded. */
 
 .hello {
   position: absolute;
@@ -166,7 +163,6 @@ canvas {
   line-height: 1;
 }
 
-/* They make way for whoever comes in, and are there again for whoever comes round. */
 #world:is(.passing, .moved, :not([data-space="threshold"])) .hello {
   opacity: 0;
 }
@@ -178,8 +174,6 @@ canvas {
 #world:is(.passing, .moved, :not([data-space="threshold"])) .hello p:last-child {
   translate: 6vw 0;
 }
-
-/* Links that lie over the things in the drawing that stand for them. */
 
 .ways li {
   position: absolute;
@@ -217,8 +211,6 @@ canvas {
     opacity: 0;
   }
 }
-
-/* Interface */
 
 .hud {
   position: absolute;
@@ -300,8 +292,6 @@ canvas {
   }
 }
 
-/* Everything that has to be read stands on paper, whatever the world behind it looks like. */
-
 .map,
 .label,
 .leave,
@@ -336,7 +326,6 @@ canvas {
   border-left: 2.5px solid var(--night);
 }
 
-/* A door in the colour of the one in the hallway. It stands open to the room the visitor is in. */
 .map a::before {
   content: "";
   width: 0.75rem;
@@ -370,7 +359,6 @@ canvas {
   }
 }
 
-/* Somebody wants to go in there, and it is still loading. */
 .map .knocking::before {
   animation: knock 1.1s ease-in-out infinite;
 }
@@ -417,7 +405,6 @@ canvas {
   transition-delay: 0.1s, 0.1s, 0s;
 }
 
-/* A text that is too long for a low window scrolls. */
 .label-body {
   display: grid;
   align-content: start;
@@ -430,7 +417,6 @@ canvas {
   touch-action: pan-y;
 }
 
-/* Its words change one after the other. Those that go do so together. */
 .label-body > * {
   animation: write 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--i) * 0.045s) backwards;
   transition: opacity 0.17s ease;
@@ -587,8 +573,6 @@ canvas {
   transition: opacity 0.6s ease 0.8s;
 }
 
-/* What has been found. */
-
 .notice {
   position: absolute;
   top: max(1.1rem, env(safe-area-inset-top));
@@ -687,7 +671,6 @@ canvas {
   vector-effect: non-scaling-stroke;
 }
 
-/* Two stars take turns, as in a drawn film. */
 .burst path:last-child {
   animation: flicker 0.25s steps(1) infinite;
 }
@@ -742,8 +725,6 @@ canvas {
   }
 }
 
-/* Cursor */
-
 .cursor {
   position: absolute;
   top: 0;
@@ -782,7 +763,6 @@ canvas {
   scale: 0.62;
 }
 
-/* Links and buttons show the hand that everybody knows. */
 #world:has(a:hover, button:hover) .cursor {
   scale: 0;
 }
@@ -841,10 +821,8 @@ canvas {
   border-radius: 4px;
 }
 
-/*
- * Words only: for browsers without scripts or WebGL 2, and for anyone whose device gives up. Everybody
- * else finds the same links by keyboard, on a card that opens when one of them has the focus.
- */
+/* Words only, for browsers without scripts or WebGL 2. Everybody else finds the same links by
+   keyboard. */
 
 .plain {
   position: absolute;
@@ -1092,7 +1070,6 @@ html:not(.plain-only) .plain :is(h1, h2) {
   }
 }
 
-/* A phone on its side. The label hangs from its arrows, next to the way out. */
 @media (max-height: 34rem) and (min-aspect-ratio: 1) {
   .label {
     top: 4.5rem;

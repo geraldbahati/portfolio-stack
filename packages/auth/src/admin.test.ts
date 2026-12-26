@@ -4,7 +4,7 @@ import { E2E_ADMIN_EMAIL, isAdminEnabled, isAllowedAdminEmail } from "./admin";
 import { cookieAttributes, parseTrustedOrigins, streamAllowedOrigins } from "./origins";
 
 describe("admin allowlist", () => {
-  it("matches the two known addresses, case-insensitively", () => {
+  it("matches only the known address, whatever its case and spacing", () => {
     expect(isAllowedAdminEmail("hello@geraldbahati.dev")).toBe(true);
     expect(isAllowedAdminEmail("  Hello@GeraldBahati.dev ")).toBe(true);
     expect(isAllowedAdminEmail("stranger@example.com")).toBe(false);

@@ -23,7 +23,6 @@ const FADING = 0.25;
 
 interface Wash {
   color: Color;
-  /** Where the doorway is, and which way it faces. */
   at: Vector3;
   facing: Vector3;
   /** 0..1: how much paint there is, and how much there should be. */
@@ -34,7 +33,6 @@ interface Wash {
 
 const spot = new Vector3();
 
-/** White until somebody comes close. Paint runs over a door from where it is touched, and dries again. */
 export function createPaint(
   ink: HallwayInk,
   doors: readonly Pick<Wash, "color" | "at" | "facing">[],
@@ -65,7 +63,6 @@ export function createPaint(
       if (amount > 0 && wash.run === 0) touch(index, ray);
       wash.wanted = amount;
     },
-    /** Leaves a drop of the nearest door's colour on the wall the pointer moves over. */
     drip(at: Vector3) {
       if (at.distanceTo(last) < APART) return;
       last.copy(at);
@@ -79,7 +76,6 @@ export function createPaint(
       (drops[next] as { age: number }).age = 0;
       next = (next + 1) % drops.length;
     },
-    /** Leaves a stain that nobody can overlook. */
     splat({ x, y, z }: Vector3, { r, g, b }: Color) {
       const index = BLOTS - SPLATS + newest;
       ink.blots[index]?.set(x, y, z, 0);

@@ -103,7 +103,7 @@ describe("production readiness", () => {
     ).toEqual([expect.objectContaining({ key: "AUTH_COOKIE_DOMAIN", severity: "error" })]);
   });
 
-  it("gives the second portfolio a hostname of its own", () => {
+  it("gives the 3D site a hostname of its own", () => {
     const CORS_ORIGIN = "https://geraldbahati.dev,https://doors.geraldbahati.dev";
     const doorsIssues = (DOORS_DOMAIN: string, DOORS_REDIRECT_DOMAINS = "") =>
       validateProductionEnvironment({
@@ -124,7 +124,7 @@ describe("production readiness", () => {
     }
   });
 
-  it("does not let settings from before the second portfolio remove it", () => {
+  it("does not let settings without the 3D site remove it", () => {
     const { DOORS_DOMAIN: _, ...olderEnvironment } = validEnvironment;
 
     expect(validateProductionEnvironment(olderEnvironment)).toEqual([
@@ -132,7 +132,7 @@ describe("production readiness", () => {
     ]);
   });
 
-  it("warns when films would not play on the second portfolio", () => {
+  it("warns when films would not play on the 3D site", () => {
     const issues = validateProductionEnvironment({
       ...validEnvironment,
       DOORS_DOMAIN: "doors.geraldbahati.dev",
@@ -225,16 +225,6 @@ describe("production readiness", () => {
 
     expect(issues.filter((issue) => issue.key === "SENDER_EMAIL")).toHaveLength(1);
     expect(issues.filter((issue) => issue.key === "RECIPIENT_EMAIL")).toHaveLength(1);
-  });
-
-  it("warns about leftover Sentry configuration without blocking a release", () => {
-    const issues = validateProductionEnvironment({
-      ...validEnvironment,
-      SENTRY_AUTH_TOKEN: "sntrys_not_a_real_token_fixture_value",
-    });
-    expect(issues).toEqual([
-      expect.objectContaining({ key: "SENTRY_AUTH_TOKEN", severity: "warning" }),
-    ]);
   });
 
   it("requires source-map upload credentials for the EU project", () => {

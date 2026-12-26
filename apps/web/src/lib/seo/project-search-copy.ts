@@ -1,5 +1,4 @@
-// Editorial summaries of the existing public case studies. Keep these aligned
-// with the case-study content; new projects fall back to their CMS metadata.
+// Search summaries of the published case studies. New projects fall back to their CMS metadata.
 export const PROJECT_SEARCH_COPY: Record<string, { topic: string; description: string }> = {
   "webline-technologies": {
     topic: "Corporate Website",

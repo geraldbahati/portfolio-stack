@@ -9,9 +9,7 @@ import {
 
 const enabled = Boolean(PUBLIC_POSTHOG_KEY) && import.meta.env.PROD;
 
-// Essential error reporting: two listeners now, the stack parser only on the
-// first error, and delivery through the same-origin relay. It links to the
-// analytics session only when the visitor has accepted analytics.
+// Reports link to the analytics session only when the visitor has accepted analytics.
 if (enabled) {
   installBrowserErrorReporter({ endpoint: "/monitoring", getIdentity: getAnalyticsIdentity });
 }

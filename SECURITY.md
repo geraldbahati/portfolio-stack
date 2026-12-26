@@ -14,13 +14,12 @@ few days.
 
 ## Scope
 
-In scope: the two Workers in `apps/`, the shared packages in `packages/`, and
-the deployed site at `www.geraldbahati.dev` and `portfolio-api.geraldbahati.dev`.
+In scope: the three Workers in `apps/`, the shared packages in `packages/`, and
+what they serve at `www`, `og`, `admin` and `portfolio-api.geraldbahati.dev`.
 
-Out of scope: findings against Cloudflare, Resend, or PostHog
-themselves — report those to the relevant vendor. Also out of scope are
-missing headers with no demonstrated impact, and automated scanner output
-without a working exploit.
+Out of scope: findings against Cloudflare, Resend or PostHog themselves, which
+belong with those vendors, missing headers with no demonstrated impact, and
+automated scanner output without a working exploit.
 
 Please do not run denial-of-service tests, brute-force credentials, or submit
 bulk traffic through the contact form.

@@ -155,7 +155,6 @@
   stroke-dashoffset: 1;
 }
 
-/* Draws itself, holds, then wipes away tail-first, forever. */
 .project-hint.is-in .project-arrow__stroke,
 .project-jump.is-on .project-arrow__stroke {
   animation: project-arrow-draw var(--draw-cycle) linear infinite;
@@ -201,7 +200,6 @@
   }
 }
 
-/* Tap hint: sits above the video on anything narrower than the desktop layout. */
 .project-hint--tap {
   display: flex;
   flex-direction: column;
@@ -252,7 +250,6 @@
     gap: 0.25rem;
   }
 
-  /* Sweeps down-right into the top-left corner of the video. */
   .project-hint--lead {
     top: -2.75rem;
     right: calc(100% + 0.5rem);
@@ -265,7 +262,6 @@
     margin-left: var(--label-shift, -3.25rem);
   }
 
-  /* Loops back down-left into the right edge of the video, label over its tail. */
   .project-hint--visit {
     top: 26%;
     left: calc(100% + 1.25rem);
@@ -306,8 +302,6 @@
   }
 }
 
-/* Floating shortcut to the live site: hands over the link before the visitor has
-   scrolled as far as the video, then steps aside from that section down. */
 .project-jump {
   position: fixed;
   right: 1.5rem;
@@ -329,7 +323,6 @@
   pointer-events: none;
 }
 
-/* Desktop only, and only where the corner is genuinely spare. */
 @media (min-width: 1024px) and (min-height: 560px) {
   .project-jump {
     display: flex;

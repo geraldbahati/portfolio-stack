@@ -42,7 +42,7 @@ const UNCOVER = 0.7;
 const JUMP = 2;
 /** How much of the way out of a room is behind them when its door begins to fall shut. */
 const CLEAR = 0.84;
-/** How well the music is heard in a space whose doors are closed. It plays in the rooms. */
+/** How loud the music is in a space while its doors are closed, 0..1. It plays in the rooms. */
 const HEARD: Record<SpaceId, number> = {
   threshold: 0,
   hallway: 0.25,
@@ -63,9 +63,7 @@ export interface DoorsHud {
   /** The visitor wants to go somewhere that is still loading. Null once it has arrived. */
   onWait: (id: SpaceId | null) => void;
   onFind: (id: FindId) => void;
-  /** A word to shout, and where on the screen in pixels. */
   onBurst: (word: string, x: number, y: number) => void;
-  /** The visitor has pulled the label up or down. */
   onPull: (up: boolean) => void;
   /** Folds the label. False when there is nothing to fold. */
   fold: () => boolean;
@@ -76,7 +74,6 @@ interface DoorsOptions {
   surface: HTMLElement;
   films: Promise<Film[]>;
   contacts: Promise<ContactLink[]>;
-  /** What was found on earlier visits. */
   found: Iterable<FindId>;
   factories: Record<SpaceId, () => Promise<SpaceFactory>>;
   hud: DoorsHud;
@@ -186,7 +183,6 @@ export class DoorsApp {
     this.linked = hotspot;
   }
 
-  /** Where on the screen a hotspot is, in pixels. */
   outline({ object }: Hotspot) {
     return outlineOf(object, this.camera, this.frame.width, this.frame.height);
   }
@@ -225,7 +221,6 @@ export class DoorsApp {
     this.onVisibility();
   }
 
-  /** Walks through a doorway to a neighbouring space as soon as both sides are ready. */
   async travel(to: SpaceId, through?: Portal) {
     const waiting = this.wish === to;
     this.wish = to;
@@ -291,7 +286,6 @@ export class DoorsApp {
     return away < 0 || entry.inView(this.camera);
   }
 
-  /** Shows the next or the previous exhibit, or walks there. */
   turn(direction: 1 | -1) {
     const { current } = this;
     if (this.busy || !current) return;
@@ -322,7 +316,6 @@ export class DoorsApp {
     exit.open = 0;
   }
 
-  /** Shows something else, through a sheet of blank paper. */
   private async cut(change: () => void, haste = 1) {
     this.busy = true;
     try {
@@ -398,7 +391,7 @@ export class DoorsApp {
     this.progress = damp(this.progress, shareOf(space, guide.at), 5.5, dt);
   }
 
-  /** The next view, or the way out, for somebody who would rather not be moved. */
+  /** For reduced motion: jumps to the next view, or leaves at the last one. */
   private step(space: Space, heading: number) {
     const { views } = space;
     const to =
@@ -409,7 +402,6 @@ export class DoorsApp {
     else this.leave(space, heading);
   }
 
-  /** Walks through the doorway the visitor stands at, or back to the hallway. */
   private leave(space: Space, way: number) {
     const here = shareOf(space, this.guide.at);
     const portal = space.portals.find(({ at }) => Math.abs(at - here) < 1e-4);
@@ -417,7 +409,6 @@ export class DoorsApp {
     else if (way > 0) void this.travel("hallway");
   }
 
-  /** Music comes through a door as far as it is open. */
   private listen({ id, music = 1, portals }: Space) {
     const through = portals.map(({ open, to }) => open * HEARD[to]);
     this.audio.open(Math.max(HEARD[id] * music, ...through));
@@ -504,7 +495,6 @@ export class DoorsApp {
     this.stage.render({ space: near, camera: this.camera }, null, this.time);
   }
 
-  /** Leans a little towards the pointer, by a share of what is usual. */
   private sway({ sway: turns = 1 }: Space, share = 1) {
     if (this.reducedMotion || this.input.touch) return;
     const x = this.pointer.x * SWAY * share;
@@ -603,7 +593,6 @@ const right = new Vector3();
 const up = new Vector3();
 const before = new Vector3();
 
-/** The other side of a doorway. */
 const opposite = (space: Space, { key }: Portal) =>
   space.portals.find((portal) => portal.key === key);
 

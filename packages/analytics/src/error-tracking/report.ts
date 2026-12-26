@@ -4,10 +4,8 @@ import { sanitizeUrl } from "../privacy/url";
 import { EXCEPTION_LIMITS, type NormalizedException, normalizeExceptionList } from "./normalize";
 
 /**
- * The only payload the same-origin `/monitoring` endpoint relays. Every field
- * is bounded, unknown keys are rejected, and the endpoint, not the browser,
- * supplies the project token, event name, environment, and release. A caller
- * can therefore send an exception report and nothing else.
+ * The only payload that `/monitoring` relays. Every field is bounded and unknown keys are rejected.
+ * The endpoint supplies the project token, the event name and the release.
  */
 const frameSchema = z
   .object({
@@ -63,11 +61,6 @@ export const browserExceptionReportSchema = z
   })
   .strict();
 
-/**
- * What the browser sends and the relay forwards. Built from normalized
- * exceptions, so builder output and relay output share one type and every
- * report the builder makes fits the schema above (see report.test.ts).
- */
 export type BrowserExceptionPayload = {
   distinct_id: string;
   timestamp?: string;
@@ -82,11 +75,7 @@ export type BrowserExceptionPayload = {
   };
 };
 
-/**
- * Validate an untrusted report, then re-apply every browser-side filter: URL
- * scrubbing, message redaction, and frame-location stripping. An outdated or
- * hostile client therefore cannot push credentials past the relay.
- */
+/** Applies every browser-side filter again, for clients that are outdated or hostile. */
 export function parseBrowserExceptionReport(input: unknown): BrowserExceptionPayload | null {
   const parsed = browserExceptionReportSchema.safeParse(input);
   if (!parsed.success) return null;

@@ -14,7 +14,6 @@ export interface DoorsAudio {
   readonly beat: number | null;
   /** How well the music is heard: 0 through a closed door, 1 in the room behind it. */
   open: (clarity: number) => void;
-  /** Sets the film projector going, or stops it. */
   roll: (on: boolean) => void;
   suspend: () => void;
   resume: () => void;

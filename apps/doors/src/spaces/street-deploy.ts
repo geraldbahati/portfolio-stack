@@ -7,13 +7,11 @@ import type { Nganya } from "./street-nganya";
 import type { createSmoke } from "./street-smoke";
 import type { Ticker } from "./street-ticker";
 
-/** Where the bus goes after each click on its front. Nobody should go on after the last one. */
 const STAGES = ["LOCALHOST", "STAGING", "PROD", "FRIDAY 5PM"];
 const RED = "#ff3b4e";
 /** Metres that it takes to undo everything. */
 const BACK = 1.5;
 
-/** A bus on its way to production. On a Friday it does not get far. */
 export function createDeploy(
   nganya: Nganya,
   ticker: Ticker,
@@ -77,7 +75,6 @@ export function createDeploy(
 
   return {
     hotspot,
-    /** What the sign says, unless somebody is about to choose a link. */
     get sign() {
       if (down) return null;
       return STAGES[stage - 1] ?? "SAY HELLO";

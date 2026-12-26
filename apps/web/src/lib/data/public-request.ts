@@ -38,7 +38,6 @@ export async function fetchPublicData<T>(
   }
 }
 
-/** Apply to the existing error page or an endpoint's temporary failure. */
 export function serviceUnavailable(response: Response): Response {
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "no-store");

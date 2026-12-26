@@ -18,7 +18,6 @@ const SILL = 0.17;
 const DEEP = 0.24;
 /** What still shows of an open one. */
 const REST = 0.05;
-/** Slats of one shutter. */
 const SLATS = 19;
 
 const FONT = '"Syne Variable", sans-serif';
@@ -50,7 +49,6 @@ function paint(context: CanvasRenderingContext2D, job: Job, [steel, ink]: readon
     context.fillStyle = "rgb(255 255 255 / 0.13)";
     context.fillRect(0, index * slat, width, slat * 0.2);
   }
-  // The bar to pull it down by.
   context.fillStyle = "rgb(20 10 50 / 0.34)";
   context.fillRect(0, height - slat * 0.62, width, slat * 0.62);
 
@@ -77,7 +75,6 @@ function paint(context: CanvasRenderingContext2D, job: Job, [steel, ink]: readon
   write(job.sign[1], name, 800, middle + name * 0.86);
 }
 
-/** The roller shutters of the containers, each with the name of an employer on it. */
 export function createShutters(
   jobs: readonly Job[],
   floors: readonly Object3D[],
@@ -121,7 +118,6 @@ export function createShutters(
     mesh,
     /** How far each of them is open, the newest first. */
     open,
-    /** Hangs them into their containers, of which the newest is still `lifted` some metres. */
     update(lifted: number) {
       for (const [index, floor] of floors.entries()) {
         shift.set(0, SILL, -DEEP).applyQuaternion(floor.quaternion).add(floor.position);

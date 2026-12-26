@@ -59,7 +59,6 @@ if (night > 0.0 && unlit < 0.5) {
 color = mix(PAPER, color, smoothstep(0.6, 1.8, ahead));
 `;
 
-/** What the surfaces of the hallway share: how far they have been drawn, painted and darkened. */
 export function createHallwayInk(sills: readonly Vector3[], roomLight: readonly Color[]) {
   const fill = () => Array.from({ length: BLOTS }, () => new Vector4(0, 0, 0, 0));
   const blots = fill();
@@ -77,17 +76,12 @@ export function createHallwayInk(sills: readonly Vector3[], roomLight: readonly 
     uDrawn: drawn,
   };
   return {
-    /** Where paint has been put, and how far it has run. */
     blots,
-    /** Its colours, and how much of them there is. */
     pigments,
-    /** How much light each door lets through. */
     ajar,
-    /** Where the light has gone out, and how far around. */
     dark,
     /** Metres from the entrance up to which there are lines. */
     drawn,
-    /** A surface that takes on so much paint, from 0 to 1. */
     surface: (absorb: number) => ({
       head: HEAD,
       surface: SURFACE,

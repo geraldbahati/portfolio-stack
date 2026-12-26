@@ -70,7 +70,6 @@ function columnsOf(text: string) {
   return columns.slice(0, -1);
 }
 
-/** The sign over the windscreen that says where the bus goes, in lamps. */
 export function createTicker(light: SpaceLight, sign: Object3D, still: boolean) {
   const dots = new Uint8Array(COLUMNS * ROWS);
   const texture = new DataTexture(dots, COLUMNS, ROWS, RedFormat);

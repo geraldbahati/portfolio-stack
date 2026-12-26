@@ -4,7 +4,7 @@ import { gateContactSubmission } from "./gate";
 import { contactFormSchema, flattenContactErrors } from "./schema";
 
 describe("contactFormSchema", () => {
-  it("accepts a live-site shaped inquiry", () => {
+  it("accepts a complete inquiry", () => {
     const parsed = contactFormSchema.parse({
       name: "Ada",
       email: "ada@example.com",

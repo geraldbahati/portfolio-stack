@@ -1,10 +1,7 @@
 /**
- * One-off generator for the static brand assets that live in `public/`:
- * the Open Graph card, the Apple touch icon, and the PWA icons.
- *
- * These are committed rather than built on every deploy — they change only
- * when the portrait or the wedge statement changes, and the SVG text below is
- * rasterised through fontconfig, which is not guaranteed on a CI runner.
+ * Generates the static brand assets in `public/`: the Open Graph card, the Apple
+ * touch icon and the PWA icons. They are committed instead of built on every
+ * deployment, because the text goes through fontconfig, which CI may not have.
  *
  *   bun apps/web/scripts/generate-brand-assets.ts
  */
@@ -30,9 +27,7 @@ function escapeXml(value: string) {
 }
 
 async function buildOgCard() {
-  // The source is a 1792x2400 portrait on a black field. Crop to the head and
-  // upper torso at the card's portrait aspect so the face survives the
-  // downscale, then let the already-black background carry the blend.
+  // Cropped to head and shoulders, so that the face survives the downscale.
   const portrait = await sharp(join(assets, "hero-image.webp"))
     .extract({ left: 180, top: 100, width: 1422, height: 1600 })
     .resize(PORTRAIT_WIDTH, OG_HEIGHT, { fit: "cover" })
@@ -79,10 +74,7 @@ async function buildOgCard() {
 }
 
 async function buildIcons() {
-  // The brand mark is a black glyph on transparency and these tiles are
-  // black, so negate the colour channels to paint it white. `alpha: false`
-  // leaves transparency untouched, which keeps the glyph's own edges instead
-  // of filling the whole square.
+  // The mark is black and so are the tiles. `alpha: false` keeps its edges.
   const glyph = await sharp(join(assets, "logo.webp")).negate({ alpha: false }).png().toBuffer();
 
   const tile = async (size: number, padding: number) =>

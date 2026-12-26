@@ -13,7 +13,6 @@ const RETREAT = 1.2;
 const BEFORE = 0.35;
 /** Metres of way back that blur the picture as much as it gets. */
 const FAR = 24;
-/** Looking from the hallway into the room, on the way in and on the way out. */
 const INWARDS = new Quaternion();
 const SILL = new Vector3(0, EYE, 0);
 const UP = new Vector3(0, 1, 0);
@@ -22,7 +21,6 @@ const inverse = new Quaternion();
 const towards = new Quaternion();
 const scale = new Vector3();
 
-/** Somewhere in a room, and how far along its rail that is. */
 interface Place {
   pose: Pose;
   progress: number;
@@ -34,7 +32,6 @@ interface Place {
  */
 export class Crossing {
   crossed = false;
-  /** Whether the door is falling shut behind the visitor. */
   shutting = false;
   private elapsed = 0;
   private readonly duration: number;
@@ -98,12 +95,10 @@ export class Crossing {
     this.momentum = inside ? 0 : clamp((speed * this.duration) / total, 0, 2);
   }
 
-  /** Out of a room, with the eyes still on it. */
   get out() {
     return this.direction < 0;
   }
 
-  /** 0..1 along the flight. */
   get progress() {
     return clamp(this.elapsed / this.duration);
   }
@@ -123,12 +118,10 @@ export class Crossing {
     return 1 - smooth(this.progress, 0, 0.35) + smooth(this.progress, 0.65, 1);
   }
 
-  /** How far along its rail the visitor is in the space that they leave. */
   get place() {
     return this.inside ? lerp(this.inside.progress, this.entry.at, this.returned) : this.entry.at;
   }
 
-  /** 0..1 on the way back to the door. */
   get returned() {
     return this.inside ? smooth(this.elapsed, -BEFORE, RETREAT - BEFORE) : 1;
   }

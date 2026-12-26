@@ -14,13 +14,9 @@ const STILL = 0.9;
 /** How often it has to be stroked before it says what it thinks. */
 const PATIENCE = 3;
 
-/** Where a cat is looking, how far it is from blinking, and how often it has been stroked. */
 export const createMood = () => ({ yaw: 0, pitch: 0, tilt: 0, blink: 2, strokes: 0 });
 
-/**
- * Brings a set's black cat to life: it watches the pointer, blinks, and answers when touched. A cat
- * that sits in two spaces at once has one `mood` in both.
- */
+/** A cat that sits in two spaces at once has one `mood` in both. */
 export function createCat(
   set: Pick<ModelSet, "part">,
   { burst, find, tweens, reducedMotion }: SpaceContext,
