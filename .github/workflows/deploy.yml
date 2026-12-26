@@ -1,0 +1,118 @@
+name: Deploy
+
+run-name: ${{ github.event.workflow_run.display_title || 'Deploy main' }}
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Preview
+    # A pull request can come from a fork's main, and its code must never see the secrets.
+    if: >-
+      ${{
+        github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    environment:
+      name: preview
+      deployment: false
+    steps:
+      - &checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: ./.github/actions/setup
+
+      - name: Check the settings
+        run: bun run preflight:production
+        env: &settings
+          PORTFOLIO_ENV: production
+          ENVIRONMENT: production
+          DOORS_DOMAIN: www.geraldbahati.dev
+          DOORS_REDIRECT_DOMAINS: geraldbahati.dev
+          WEB_DOMAIN: og.geraldbahati.dev
+          ADMIN_DOMAIN: admin.geraldbahati.dev
+          SERVER_DOMAIN: portfolio-api.geraldbahati.dev
+          CORS_ORIGIN: https://www.geraldbahati.dev,https://og.geraldbahati.dev,https://admin.geraldbahati.dev
+          AUTH_COOKIE_DOMAIN: geraldbahati.dev
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          ENABLE_ADMIN: "true"
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_STREAM_API_TOKEN: ${{ secrets.CLOUDFLARE_STREAM_API_TOKEN }}
+          R2_BUCKET_NAME: portfolio-store
+          PUBLIC_MEDIA_ORIGIN: https://media.geraldbahati.dev
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_WEBHOOK_SECRET: ${{ secrets.RESEND_WEBHOOK_SECRET }}
+          SENDER_EMAIL: Gerald Bahati <contact@geraldbahati.dev>
+          RECIPIENT_EMAIL: contact@geraldbahati.dev
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          POSTHOG_HOST: https://eu.i.posthog.com
+          POSTHOG_PROJECT_KEY: ${{ vars.POSTHOG_PROJECT_KEY }}
+          PUBLIC_POSTHOG_HOST: /gbx
+          PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+          POSTHOG_CLI_API_KEY: ${{ secrets.POSTHOG_CLI_API_KEY }}
+          POSTHOG_CLI_PROJECT_ID: ${{ vars.POSTHOG_CLI_PROJECT_ID }}
+
+      - name: Show what would change
+        shell: bash
+        run: |
+          bun run --cwd packages/infra deploy -- --stage production --dry-run | tee plan.txt
+          { echo '```'; sed -n '/^Plan/,$p' plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        env: *settings
+
+      - name: Withdraw older versions that still wait for approval
+        run: |
+          gh run list --workflow deploy.yml --status waiting --json databaseId --jq '.[].databaseId' |
+            xargs --no-run-if-empty --max-args=1 gh run cancel
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  production:
+    name: Production
+    needs: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://www.geraldbahati.dev
+    concurrency: production
+    steps:
+      - *checkout
+
+      - uses: ./.github/actions/setup
+        with:
+          browser: true
+
+      - name: Deploy
+        run: bun run --cwd packages/infra deploy -- --stage production --yes
+        env: *settings
+
+      - name: Check every address
+        run: >-
+          bun run verify:deployment --
+          https://og.geraldbahati.dev
+          https://portfolio-api.geraldbahati.dev
+          https://admin.geraldbahati.dev
+          https://www.geraldbahati.dev
+
+      - name: Walk through the 3D site
+        run: bun run test:e2e --project=doors-chromium
+        env:
+          E2E_BASE_URL: https://og.geraldbahati.dev
+          E2E_DOORS_URL: https://www.geraldbahati.dev

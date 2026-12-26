@@ -112,20 +112,27 @@ bun run release:check          # every gate, in order
 
 ## Deploying
 
-Production settings live in `.env.production.local`; the root
-[`.env.example`](.env.example) lists them.
+Once a change is on `main` and its checks are green, the
+[Deploy workflow](.github/workflows/deploy.yml) checks the production settings
+and lists what would change. Nothing goes live before that list is approved. The
+live sites are tested right after.
+
+The settings are in the workflow file, and the secrets in the `preview` and
+`production` environments of the repository.
 
 Before a release that changes the schema or the data, note the current bookmark
 of [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/),
-so there is a point to go back to.
+so there is a point to go back to. Alchemy applies pending migrations from
+`packages/db/src/migrations` as part of the deployment. Do not run a separate
+migration command.
+
+Deploying from a computer works as well, with the settings of the root
+[`.env.example`](.env.example) in `.env.production.local`:
 
 ```bash
 bun run release:check
 bun run deploy:production
 ```
-
-Alchemy applies pending migrations from `packages/db/src/migrations` as part of
-the deployment. Do not run a separate migration command.
 
 ## License
 
