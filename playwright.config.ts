@@ -14,6 +14,7 @@ const externalAdminCredentials = Boolean(
   process.env.E2E_ADMIN_EMAIL && process.env.E2E_ADMIN_PASSWORD,
 );
 const runAdminProject = !externalBaseUrl || externalAdminCredentials;
+const seeded = externalBaseUrl ? [] : ["seed"];
 
 if (!externalBaseUrl) {
   process.env.E2E_API_URL = LOCAL_E2E_API_URL;
@@ -58,7 +59,10 @@ export default defineConfig({
         },
       },
   projects: [
-    ...(runAdminProject ? [{ name: "setup", testMatch: /auth\.setup\.ts/ }] : []),
+    ...(externalBaseUrl ? [] : [{ name: "seed", testMatch: /seed\.setup\.ts/ }]),
+    ...(runAdminProject
+      ? [{ name: "setup", testMatch: /auth\.setup\.ts/, dependencies: seeded }]
+      : []),
     {
       name: "public-chromium",
       testMatch: /public-site\.spec\.ts/,
@@ -70,7 +74,7 @@ export default defineConfig({
           {
             name: "doors-chromium",
             testMatch: /doors\.spec\.ts/,
-            dependencies: runAdminProject ? ["setup"] : [],
+            dependencies: seeded,
             timeout: 120_000,
             // The smallest window that does not get the layout for phones.
             use: {

@@ -2,37 +2,16 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { expect, type Response, test as setup } from "@playwright/test";
 
-import {
-  ADMIN_AUTH_FILE,
-  E2E_ADMIN_EMAIL,
-  E2E_ADMIN_PASSWORD,
-  E2E_SEED_SECRET,
-  e2eApiUrl,
-} from "./support";
+import { ADMIN_AUTH_FILE, adminCredentials } from "./support";
 
-setup("authenticate the isolated admin account", async ({ page, request }) => {
-  const external = Boolean(process.env.E2E_BASE_URL);
-  const email = process.env.E2E_ADMIN_EMAIL ?? (external ? "" : E2E_ADMIN_EMAIL);
-  const password = process.env.E2E_ADMIN_PASSWORD ?? (external ? "" : E2E_ADMIN_PASSWORD);
+setup("authenticate the isolated admin account", async ({ page }) => {
+  setup.setTimeout(150_000);
+  const { email, password } = adminCredentials();
 
   if (!email || !password) {
     throw new Error(
       "Authenticated external checks require E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD.",
     );
-  }
-
-  if (!external) {
-    const seedHeaders = { "x-seed-secret": E2E_SEED_SECRET };
-    const adminSeed = await request.post(`${e2eApiUrl()}/internal/seed-admin`, {
-      headers: seedHeaders,
-      data: { email, password, name: "E2E Admin" },
-    });
-    expect([200, 201]).toContain(adminSeed.status());
-
-    const projectSeed = await request.post(`${e2eApiUrl()}/internal/seed-projects`, {
-      headers: seedHeaders,
-    });
-    expect(projectSeed.status()).toBe(200);
   }
 
   await page.goto("/login?returnTo=%2Fadmin");
