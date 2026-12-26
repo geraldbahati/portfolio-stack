@@ -140,6 +140,7 @@ export function graphFor(page: Page, { contacts, projects }: Content, origin: st
       keywords: [...about.tags, ...about.services].join(", "),
       creator: person,
       ...(about.live && { sameAs: about.live }),
+      ...(about.caseStudy && { subjectOf: { "@type": "WebPage", url: about.caseStudy } }),
     };
   };
   const trail = [
@@ -200,6 +201,7 @@ export function graphFor(page: Page, { contacts, projects }: Content, origin: st
       ...person,
       name: SITE_NAME,
       url: home,
+      image: new URL("/gerald-bahati.jpg", origin).href,
       jobTitle: "Full-stack software engineer",
       description: `${INTRODUCTION} ${OFFER}`,
       email: CONTACT_EMAIL,

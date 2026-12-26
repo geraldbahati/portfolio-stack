@@ -39,6 +39,15 @@ describe("renderSitemap", () => {
     expect(xml.match(/<url>/g)).toHaveLength(5);
   });
 
+  it("lists only the case studies beside the 3D site, which has pages for the rest", () => {
+    const beside = renderSitemap(projects, "https://og.geraldbahati.dev");
+    const locations = [...beside.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, loc]) => loc);
+    expect(locations).toEqual([
+      "https://og.geraldbahati.dev/projects/webline-store",
+      "https://og.geraldbahati.dev/projects/teamflow",
+    ]);
+  });
+
   it("keeps the noindexed legal pages out", () => {
     expect(PAGE_COPY.privacy.indexable).toBe(false);
     expect(xml).not.toContain("/privacy");

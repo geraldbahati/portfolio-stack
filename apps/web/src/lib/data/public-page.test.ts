@@ -17,6 +17,7 @@ vi.mock("./orpc", () => ({
   },
 }));
 vi.mock("../observability/server-telemetry", () => ({ captureWebException: captureException }));
+vi.mock("cloudflare:workers", () => ({ waitUntil: vi.fn() }));
 
 import { clearPublicCache } from "./public-cache";
 import { loadPublishedProjectsWithSettings, loadPublishedProjectWithSettings } from "./public-page";
@@ -122,9 +123,7 @@ describe("overlapping public-page data reads", () => {
 
     const fallbackSettings = loadPublicSiteSettings();
     expect(getPublic).toHaveBeenCalledOnce();
-    await vi.advanceTimersByTimeAsync(450);
+    await vi.advanceTimersByTimeAsync(500);
     expect(await fallbackSettings).toEqual(defaultSettings);
-    expect(settingsSignal?.aborted).toBe(true);
-    expect(captureException).toHaveBeenCalledOnce();
   });
 });

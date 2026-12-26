@@ -22,6 +22,13 @@ export default defineConfig({
       PUBLIC_CLASSIC_URL: envField.string({ access: "public", context: "server", optional: true }),
       /** Every other hostname leads to this one. */
       PUBLIC_HOSTNAME: envField.string({ access: "public", context: "server", optional: true }),
+      /** Without it, problems are only logged. */
+      PUBLIC_POSTHOG_KEY: envField.string({ access: "public", context: "server", optional: true }),
+      ENVIRONMENT: envField.string({
+        access: "public",
+        context: "server",
+        default: "development",
+      }),
     },
   },
   vite: {

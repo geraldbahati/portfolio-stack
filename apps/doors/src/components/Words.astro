@@ -80,6 +80,11 @@ const others = [roomInfo("threshold"), ...DOORS].filter(({ id }) => project || i
             <a href={project.live}>See {project.title} live</a>
           </p>
         )}
+        {project.caseStudy && (
+          <p>
+            <a href={project.caseStudy}>Read the {project.title} case study</a>
+          </p>
+        )}
         <h2>What it has</h2>
         <ul>
           {project.features.map((feature) => (

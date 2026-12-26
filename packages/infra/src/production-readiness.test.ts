@@ -7,6 +7,7 @@ const validEnvironment = {
   WEB_DOMAIN: "geraldbahati.dev",
   SERVER_DOMAIN: "portfolio-api.geraldbahati.dev",
   WEB_REDIRECT_DOMAINS: "www.geraldbahati.dev",
+  DOORS_DOMAIN: "",
   CORS_ORIGIN: "https://geraldbahati.dev",
   BETTER_AUTH_SECRET: "2xmF7vRpQ9wKs4Yt8Nc6Hd3Jb5Lg1ZaE",
   AUTH_COOKIE_DOMAIN: "geraldbahati.dev",
@@ -121,6 +122,14 @@ describe("production readiness", () => {
         expect.objectContaining({ key: "DOORS_REDIRECT_DOMAINS", severity: "error" }),
       );
     }
+  });
+
+  it("does not let settings from before the second portfolio remove it", () => {
+    const { DOORS_DOMAIN: _, ...olderEnvironment } = validEnvironment;
+
+    expect(validateProductionEnvironment(olderEnvironment)).toEqual([
+      expect.objectContaining({ key: "DOORS_DOMAIN", severity: "error" }),
+    ]);
   });
 
   it("warns when films would not play on the second portfolio", () => {

@@ -135,6 +135,14 @@ export function validateProductionEnvironment(env: Environment): ReadinessIssue[
 
   const doorsDomain = normalizeDomain(value(env, "DOORS_DOMAIN"));
   const taken = [webDomain, adminDomain, serverDomain, ...redirectDomains];
+  if (env.DOORS_DOMAIN === undefined) {
+    add(
+      issues,
+      "error",
+      "DOORS_DOMAIN",
+      "is missing, so this deployment would remove the second portfolio; leave it empty if that is what you want",
+    );
+  }
   if (doorsDomain && (!validHostname(doorsDomain) || taken.includes(doorsDomain))) {
     add(
       issues,

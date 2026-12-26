@@ -1,4 +1,10 @@
 export {
+  handleMonitoringRequest,
+  type RateLimiter,
+  type RelayDeps,
+  relayBrowserReport,
+} from "./relay";
+export {
   type CaptureEventInput,
   type CaptureExceptionInput,
   createServerTelemetry,

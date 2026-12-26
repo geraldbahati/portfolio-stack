@@ -16,7 +16,7 @@
       "@orpc/server": "^1.16.7",
       "@orpc/openapi": "^1.16.7",
       "@orpc/zod": "^1.16.7",
-      "better-auth": "1.6.35",
+      "better-auth": "1.7.31",
       "@orpc/client": "^1.16.7",
       "drizzle-orm": "^0.45.4"
     }

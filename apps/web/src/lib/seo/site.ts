@@ -93,6 +93,13 @@ export const OG_IMAGE = {
   alt: `${SITE_NAME} — full-stack software engineer in Nairobi building edge-first e-commerce, M-Pesa payments, and real-time systems.`,
 } as const;
 
+/** The photo behind the structured data. The 3D site serves it, so it has one address. */
+export const PORTRAIT = {
+  url: toAbsoluteSiteUrl("/gerald-bahati.jpg"),
+  width: 1000,
+  height: 1000,
+} as const;
+
 /**
  * Services offered, mirrored from the visible copy on the homepage. Emitted as
  * `Person.makesOffer` so a "hire a developer for X" query has something
@@ -120,6 +127,15 @@ export const SERVICE_OFFERINGS = [
       "LLM product features, vector search and recommendations, and WebSocket architectures.",
   },
 ] as const;
+
+/**
+ * Where this site itself answers. That is not {@link SITE_URL} while the 3D site
+ * stands there. The 3D site has a page of its own for everything except the case
+ * studies, so those are canonical here and every other page is canonical there.
+ */
+export function ownOrigin(hostname: string | undefined) {
+  return hostname ? `https://${hostname}` : SITE_URL;
+}
 
 export function canonicalUrl(pathname: string, origin: string = SITE_URL) {
   const path = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");

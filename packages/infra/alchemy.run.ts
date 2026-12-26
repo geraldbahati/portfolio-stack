@@ -211,9 +211,34 @@ export default Alchemy.Stack(
             // This also makes it wait until the first site has let go of a hostname that moves here.
             PUBLIC_CLASSIC_URL: webWorker.url.as<string>(),
             PUBLIC_HOSTNAME: doorsDomain,
+            PUBLIC_POSTHOG_KEY: optionalString("PUBLIC_POSTHOG_KEY"),
+            CF_VERSION_METADATA: Cloudflare.Workers.VersionMetadata(),
+            MONITORING_RATE_LIMIT: Cloudflare.RateLimit("MONITORING_RATE_LIMIT", {
+              namespaceId: 1003,
+              simple: { limit: 20, period: 60 },
+            }),
+            ENVIRONMENT: optionalString("ENVIRONMENT", "development"),
           },
         })
       : undefined;
+
+    // Tests open the finished build, because putting it together can break it as well.
+    if (isE2e) {
+      yield* Cloudflare.Worker("doors", {
+        main: "../../apps/doors/dist/server/entry.mjs",
+        bundle: false,
+        // Alchemy's local runtime crashes on `_headers` and `_redirects`, so it gets none.
+        assets: { directory: "../../apps/doors/dist/client", headers: "", redirects: "" },
+        compatibility: {
+          date: WORKERS_COMPATIBILITY_DATE,
+          flags: ["nodejs_compat"],
+        },
+        dev: {
+          port: 4422,
+          strictPort: true,
+        },
+      });
+    }
 
     return {
       web: webWorker.url,

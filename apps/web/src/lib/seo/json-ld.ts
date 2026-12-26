@@ -1,10 +1,10 @@
 import { PAGE_COPY } from "./page-copy";
 import {
   canonicalUrl,
-  OG_IMAGE,
   OG_IMAGE_URL,
   PERSON,
   PERSON_ID,
+  PORTRAIT,
   PROFILE_PAGE_ID,
   SERVICE_OFFERINGS,
   SITE_DESCRIPTION,
@@ -108,10 +108,10 @@ function personImageNode(): JsonLdNode {
   return {
     "@type": "ImageObject",
     "@id": PERSON_IMAGE_ID,
-    url: OG_IMAGE_URL,
-    contentUrl: OG_IMAGE_URL,
-    width: OG_IMAGE.width,
-    height: OG_IMAGE.height,
+    url: PORTRAIT.url,
+    contentUrl: PORTRAIT.url,
+    width: PORTRAIT.width,
+    height: PORTRAIT.height,
     caption: `${PERSON.name}, ${PERSON.jobTitle} in ${PERSON.locality}`,
   };
 }
@@ -137,14 +137,17 @@ function baseNodes(): JsonLdNode[] {
   return [websiteNode(), personNode(), personImageNode()];
 }
 
-export function breadcrumbJsonLd(items: ReadonlyArray<{ name: string; path: string }>): JsonLdNode {
+export function breadcrumbJsonLd(
+  items: ReadonlyArray<{ name: string; path: string }>,
+  origin?: string,
+): JsonLdNode {
   return {
     "@type": "BreadcrumbList",
     itemListElement: items.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: canonicalUrl(item.path),
+      item: canonicalUrl(item.path, origin),
     })),
   };
 }
@@ -152,6 +155,7 @@ export function breadcrumbJsonLd(items: ReadonlyArray<{ name: string; path: stri
 type PageNodeInput = {
   type: "WebPage" | "CollectionPage" | "ContactPage" | "AboutPage" | "ProfilePage";
   path: string;
+  origin?: string;
   title: string;
   description: string;
   breadcrumb?: ReadonlyArray<{ name: string; path: string }>;
@@ -166,7 +170,7 @@ type PageNodeInput = {
  * top-level node, which is what Google's breadcrumb parser looks for.
  */
 export function pageNode(input: PageNodeInput): JsonLdNode {
-  const url = canonicalUrl(input.path);
+  const url = canonicalUrl(input.path, input.origin);
   const image = input.image ? toAbsoluteSiteUrl(input.image) : OG_IMAGE_URL;
 
   return {
@@ -188,8 +192,12 @@ export function pageNode(input: PageNodeInput): JsonLdNode {
 function breadcrumbNodeFor(
   path: string,
   items: ReadonlyArray<{ name: string; path: string }>,
+  origin?: string,
 ): JsonLdNode {
-  return { ...breadcrumbJsonLd(items), "@id": `${canonicalUrl(path)}#breadcrumb` };
+  return {
+    ...breadcrumbJsonLd(items, origin),
+    "@id": `${canonicalUrl(path, origin)}#breadcrumb`,
+  };
 }
 
 export function faqPageJsonLd(faqs: readonly FaqEntry[]): JsonLdNode {
@@ -316,16 +324,21 @@ export type ProjectWorkInput = {
   videoUploadDate?: string;
 };
 
-export function projectWorkJsonLd(input: ProjectWorkInput) {
-  const url = canonicalUrl(`/projects/${input.slug}`);
-  const workId = `${url}#work`;
+/**
+ * `origin` is where the case study stands. The work keeps one `@id` on every
+ * site that mentions it, so they all describe the same thing.
+ */
+export function projectWorkJsonLd(input: ProjectWorkInput, origin?: string) {
+  const path = `/projects/${input.slug}`;
+  const url = canonicalUrl(path, origin);
+  const workId = `${canonicalUrl(path)}#work`;
   const image = input.image || undefined;
   const videoUrl = input.videoUrl || undefined;
   const videoPoster = input.videoPoster || image;
   const breadcrumb = [
     { name: "Home", path: "/" },
     { name: "Projects", path: "/projects" },
-    { name: input.name, path: `/projects/${input.slug}` },
+    { name: input.name, path },
   ];
 
   const work: JsonLdNode = {
@@ -375,7 +388,8 @@ export function projectWorkJsonLd(input: ProjectWorkInput) {
     ...baseNodes(),
     pageNode({
       type: "WebPage",
-      path: `/projects/${input.slug}`,
+      path,
+      origin,
       title: input.name,
       description: input.description ?? "",
       breadcrumb,
@@ -384,7 +398,7 @@ export function projectWorkJsonLd(input: ProjectWorkInput) {
       dateModified: input.dateModified,
     }),
     work,
-    breadcrumbNodeFor(`/projects/${input.slug}`, breadcrumb),
+    breadcrumbNodeFor(path, breadcrumb, origin),
   ]);
 }
 

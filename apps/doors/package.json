@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource-variable/syne": "^5.2.8",
     "@orpc/client": "catalog:",
+    "@portfolio-stack/analytics": "workspace:*",
     "@portfolio-stack/api": "workspace:*",
     "astro": "^7.4.13",
     "hls.js": "^1.6.15",

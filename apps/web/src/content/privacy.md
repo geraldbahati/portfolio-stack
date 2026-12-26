@@ -1,5 +1,5 @@
-**Effective Date:** August 21, 2026<br />
-**Version:** 2.4
+**Effective Date:** December 25, 2026<br />
+**Version:** 2.5
 
 ## 1. Introduction
 
@@ -49,6 +49,8 @@ PostHog session recording and automatic element capture are disabled. The portfo
 
 Separately, Cloudflare Web Analytics measures aggregate traffic on every page load. It records the page address, the referring address, browser and operating system type, approximate country, and page-load timings. It sets no cookies, writes nothing to your device, and assigns you no identifier, so it cannot follow you between sites or be used to build a profile of you.
 
+The 3D site at [www.geraldbahati.dev](https://www.geraldbahati.dev) has no analytics to accept or decline. Instead, it sends a short visit report when you leave the page or switch away from it. The report says whether the front door opened and how quickly, how smoothly the site ran, whether your device has a touch screen, which rooms you went into, and which project or contact links you opened. It sets no cookies and writes nothing to your device. It contains no IP address, location, or identifier, so it cannot be linked to you or to another visit.
+
 ## 5. How I Use Your Information
 
 I use personal information for the following purposes and legal bases where applicable:
@@ -71,7 +73,7 @@ If I rely on consent to process information, you may withdraw that consent at an
 - **If you accept:** Analytics storage is enabled and the usage information described above may be collected.
 - **If you decline:** No analytics events are sent.
 
-Cloudflare Web Analytics sits outside that choice. Because it uses no cookies and no browser storage, it neither reads from nor writes to your device, and it runs on every page load regardless of what you decide here. It reports visit counts and page timings in aggregate only.
+Cloudflare Web Analytics sits outside that choice. Because it uses no cookies and no browser storage, it neither reads from nor writes to your device, and it runs on every page load regardless of what you decide here. It reports visit counts and page timings in aggregate only. The same goes for the visit report of the 3D site, which contains nothing that identifies you.
 
 ### Categories of storage
 
@@ -94,6 +96,7 @@ The portfolio currently uses service providers for:
 - **Email delivery:** Resend.
 - **Product analytics:** PostHog EU Cloud, only with your consent.
 - **Aggregate traffic measurement:** Cloudflare Web Analytics, cookieless and not dependent on consent.
+- **Visit reports of the 3D site:** PostHog EU Cloud, cookieless, without an identifier, and not dependent on consent.
 - **Error monitoring:** PostHog EU Cloud error tracking, used as essential operational monitoring with data minimisation and URL scrubbing.
 - **Media delivery:** Cloudflare Stream, Images, and R2.
 - **Authentication:** Better Auth for restricted administration features.
@@ -140,7 +143,7 @@ The contact form is protected by rate limiting and anti-abuse controls. When you
 
 If you are in the EU, EEA, or UK, the GDPR provides rights similar to those described above. Legal bases may include performance of a contract, compliance with legal obligations, legitimate interests in operating and protecting the site, and consent.
 
-**Consent is the basis for optional product analytics.** Nothing is collected for that purpose until you accept, and withdrawing consent is as easy as granting it. Essential security, abuse prevention, minimised application-error monitoring, and cookieless aggregate traffic measurement rely on legitimate interests in operating and protecting the Services.
+**Consent is the basis for optional product analytics.** Nothing is collected for that purpose until you accept, and withdrawing consent is as easy as granting it. Essential security, abuse prevention, minimised application-error monitoring, cookieless aggregate traffic measurement, and the anonymous visit reports of the 3D site rely on legitimate interests in operating and protecting the Services.
 
 ## 13. Children's Privacy
 

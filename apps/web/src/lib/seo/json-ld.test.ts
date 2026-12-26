@@ -129,6 +129,26 @@ describe("projectWorkJsonLd", () => {
     expect(markup).not.toContain("itemReviewed");
     expect(markup).toContain(`${SITE_URL}/projects/webline-store#work`);
   });
+
+  it("stands at this site's own hostname, but stays about the same work and person", () => {
+    const own = "https://og.geraldbahati.dev";
+    const nodes = projectWorkJsonLd({ slug: "webline-store", name: "Webline Store" }, own)[
+      "@graph"
+    ];
+    const typed = (type: string) => nodes.find((node) => node["@type"] === type);
+
+    expect(typed("WebPage")).toMatchObject({
+      "@id": `${own}/projects/webline-store#page`,
+      url: `${own}/projects/webline-store`,
+      isPartOf: { "@id": WEBSITE_ID },
+      breadcrumb: { "@id": typed("BreadcrumbList")?.["@id"] },
+    });
+    expect(typed("CreativeWork")).toMatchObject({
+      "@id": `${SITE_URL}/projects/webline-store#work`,
+      url: `${own}/projects/webline-store`,
+      author: { "@id": PERSON_ID },
+    });
+  });
 });
 
 describe("projectPageCopy", () => {

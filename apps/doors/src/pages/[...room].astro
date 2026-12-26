@@ -71,82 +71,89 @@ const opening = 2 * distance * Math.tan((fov * Math.PI) / 360);
     </script>
   </head>
   <body>
-    <main id="world" data-space="threshold">
-      <canvas aria-hidden="true"></canvas>
-      <ul class="ways" aria-label="Links"></ul>
+    <main>
+      <div id="world" data-space="threshold">
+        <canvas aria-hidden="true"></canvas>
+        <ul class="ways" aria-label="Links"></ul>
 
-      <div class="hello" aria-hidden="true">
-        <p><b>Gerald</b> <span>Full-stack software engineer</span></p>
-        <p><b>Bahati</b> <span>Nairobi, Kenya</span></p>
+        <div class="hello" aria-hidden="true">
+          <p><b>Gerald</b> <span>Full-stack software engineer</span></p>
+          <p><b>Bahati</b> <span>Nairobi, Kenya</span></p>
+        </div>
+
+        <Sketch />
+
+        <p class="hint" aria-hidden="true"></p>
+
+        <button class="hud leave" type="button" aria-label="Back to the doors" hidden>
+          <svg viewBox="0 0 48 64" aria-hidden="true">
+            <path class="leave-frame" d="M6 60V4h36v56"></path>
+            <path class="leave-fill" d="M9 60V7h30v53z"></path>
+            <path class="leave-leaf" d="M9 60V7l19 7v53z"></path>
+            <circle cx="24" cy="39" r="1.8"></circle>
+          </svg>
+        </button>
+
+        <button class="hud sound" type="button" aria-label="Sound" aria-pressed="true">
+          <svg viewBox="0 0 48 32" aria-hidden="true">
+            {[6, 15, 24, 33, 42].map((x, index) => (
+              <line x1={x} x2={x} y1="8" y2="24" style={`--i:${index}`} />
+            ))}
+          </svg>
+        </button>
+
+        <section class="hud label folded" aria-live="polite">
+          <div class="label-fold">
+            <div><div class="label-body" id="label-body" data-scrolls></div></div>
+          </div>
+          <div class="label-turn" hidden>
+            <button type="button" data-turn="-1" aria-label="Previous">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"></path></svg>
+            </button>
+            <span class="label-place"></span>
+            <button class="label-more" type="button" aria-controls="label-body" aria-expanded="false">
+              <span class="label-name"><b></b><span></span></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5l8-8 8 8"></path></svg>
+            </button>
+            <button type="button" data-turn="1" aria-label="Next">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"></path></svg>
+            </button>
+            <button class="label-close" type="button" aria-label="Close">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+            </button>
+          </div>
+        </section>
+
+        <output class="notice"></output>
+
+        <nav class="hud map" aria-label="Doors">
+          {
+            DOORS.map((door) => (
+              <a href={pathTo(door)} data-to={door.id} style={`--accent:${door.accent}`}>
+                {door.name}
+              </a>
+            ))
+          }
+        </nav>
+
+        <ul class="spots" aria-label="Things to touch here"></ul>
+        <p class="unseen" role="status" aria-live="polite">{roomInfo("threshold").description}</p>
+        <div class="cursor" aria-hidden="true"></div>
       </div>
 
-      <Sketch />
-
-      <p class="hint" aria-hidden="true"></p>
-
-      <button class="hud leave" type="button" aria-label="Back to the doors" hidden>
-        <svg viewBox="0 0 48 64" aria-hidden="true">
-          <path class="leave-frame" d="M6 60V4h36v56"></path>
-          <path class="leave-fill" d="M9 60V7h30v53z"></path>
-          <path class="leave-leaf" d="M9 60V7l19 7v53z"></path>
-          <circle cx="24" cy="39" r="1.8"></circle>
-        </svg>
-      </button>
-
-      <button class="hud sound" type="button" aria-label="Sound" aria-pressed="true">
-        <svg viewBox="0 0 48 32" aria-hidden="true">
-          {[6, 15, 24, 33, 42].map((x, index) => (
-            <line x1={x} x2={x} y1="8" y2="24" style={`--i:${index}`} />
-          ))}
-        </svg>
-      </button>
-
-      <section class="hud label folded" aria-live="polite">
-        <div class="label-fold">
-          <div><div class="label-body" id="label-body" data-scrolls></div></div>
-        </div>
-        <div class="label-turn" hidden>
-          <button type="button" data-turn="-1" aria-label="Previous">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"></path></svg>
-          </button>
-          <span class="label-place"></span>
-          <button class="label-more" type="button" aria-controls="label-body" aria-expanded="false">
-            <span class="label-name"><b></b><span></span></span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5l8-8 8 8"></path></svg>
-          </button>
-          <button type="button" data-turn="1" aria-label="Next">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"></path></svg>
-          </button>
-          <button class="label-close" type="button" aria-label="Close">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
-          </button>
-        </div>
-      </section>
-
-      <output class="notice"></output>
-
-      <nav class="hud map" aria-label="Doors">
-        {
-          DOORS.map((door) => (
-            <a href={pathTo(door)} data-to={door.id} style={`--accent:${door.accent}`}>
-              {door.name}
-            </a>
-          ))
-        }
-      </nav>
-
-      <ul class="spots" aria-label="Things to touch here"></ul>
-      <p class="unseen" role="status" aria-live="polite">{roomInfo("threshold").description}</p>
-      <div class="cursor" aria-hidden="true"></div>
+      <script>
+        import "../main";
+      </script>
+      {/* By itself, a module waits for the end of the page, and the words there may take a while. */}
+      <script is:inline>
+        import(document.currentScript.previousElementSibling.src).catch(() => {
+          document.documentElement.classList.add("plain-only");
+          if (navigator.webdriver) return;
+          const report = new Blob(['{"outcome":"no_script"}'], { type: "application/json" });
+          navigator.sendBeacon("/visit", report);
+        });
+      </script>
+      <Words {content} {page} />
     </main>
-
-    <script>
-      import "../main";
-    </script>
-    {/* By itself, a module waits for the end of the page, and the words there may take a while. */}
-    <script is:inline>
-      import(document.currentScript.previousElementSibling.src);
-    </script>
-    <Words {content} {page} />
   </body>
 </html>

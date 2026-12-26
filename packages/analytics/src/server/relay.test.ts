@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { handleMonitoringRequest, MAX_REPORT_BYTES, readBoundedText } from "./monitoring-relay";
+import { handleMonitoringRequest, MAX_REPORT_BYTES, readBoundedText } from "./relay";
 
 const report = {
   distinct_id: "page-1",

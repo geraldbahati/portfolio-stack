@@ -1,9 +1,13 @@
+import { waitUntil } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("cloudflare:workers", () => ({ waitUntil: vi.fn() }));
 
 import { clearPublicCache, readPublicCache, withPublicCache } from "./public-cache";
 
 afterEach(() => {
   clearPublicCache();
+  vi.clearAllMocks();
   vi.useRealTimers();
 });
 
@@ -32,6 +36,11 @@ describe("withPublicCache", () => {
     expect(first).toEqual(["a"]);
     expect(second).toEqual(["a"]);
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a shared load alive after the visitor who started it has left", async () => {
+    await withPublicCache("shared", vi.fn().mockResolvedValue(["a"]));
+    expect(waitUntil).toHaveBeenCalledOnce();
   });
 
   it("caches null so a missing record does not re-query every request", async () => {

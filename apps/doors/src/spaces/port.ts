@@ -146,7 +146,8 @@ export const createPort: SpaceFactory = async (context) => {
         note: `${years} · ${employer}`,
         title: role,
         brief: employer,
-        text,
+        // A line of the label must not end after the hyphen.
+        text: text.replaceAll("M-Pesa", "M-\u2060Pesa"),
         tags: tools.slice(0, SHOWN),
         place: [index + 1, LAST],
       }),

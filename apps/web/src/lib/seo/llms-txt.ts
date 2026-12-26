@@ -28,12 +28,12 @@ function oneLine(value: string) {
  * retrieval-augmented answer actually quotes. The homepage is the alternative,
  * and the homepage is a scroll-driven animation.
  */
-export function renderLlmsTxt(projects: readonly LlmsTxtProject[]): string {
+export function renderLlmsTxt(projects: readonly LlmsTxtProject[], origin?: string): string {
   const projectLines =
     projects.length > 0
       ? projects
           .map((project) => {
-            const url = canonicalUrl(`/projects/${project.id}`);
+            const url = canonicalUrl(`/projects/${project.id}`, origin);
             const summary = project.description ? `: ${oneLine(project.description)}` : "";
             return `- [${project.title}](${url})${summary}`;
           })

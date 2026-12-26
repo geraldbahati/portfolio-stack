@@ -2,6 +2,7 @@ import type { APIContext } from "astro";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const { loadPublishedProjects } = vi.hoisted(() => ({ loadPublishedProjects: vi.fn() }));
+vi.mock("astro:env/server", () => ({ PUBLIC_HOSTNAME: undefined }));
 vi.mock("./projects", () => ({ loadPublishedProjects }));
 vi.mock("../observability/server-telemetry", () => ({ captureWebException: vi.fn() }));
 vi.mock("../seo/sitemap", () => ({ renderSitemap: () => "<urlset />" }));

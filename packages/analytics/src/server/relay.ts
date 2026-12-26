@@ -1,15 +1,24 @@
-import { parseBrowserExceptionReport } from "@portfolio-stack/analytics/error-tracking/report";
-import type { ServerTelemetry } from "@portfolio-stack/analytics/server";
+import { parseBrowserExceptionReport } from "../error-tracking/report";
+import type { ServerTelemetry } from "./telemetry";
+import type { PostHogEvent } from "./transport";
 
 /** A bounded exception report is a few kilobytes; anything near this is not one. */
 export const MAX_REPORT_BYTES = 64 * 1024;
 
-type RateLimiter = { limit(options: { key: string }): Promise<{ success: boolean }> };
+export type RateLimiter = { limit(options: { key: string }): Promise<{ success: boolean }> };
 
-export type MonitoringRelayDeps = {
+export type RelayDeps = {
   enabled: boolean;
   telemetry: ServerTelemetry;
   limiter?: RateLimiter;
+};
+
+type RelayedReport = {
+  /** Separates this endpoint's rate limit from those of others that share a limiter. */
+  name: string;
+  maxBytes: number;
+  /** The event to forward, or null for a payload this endpoint does not relay. */
+  toEvent: (payload: unknown) => PostHogEvent | null;
 };
 
 const responseHeaders = {
@@ -56,13 +65,15 @@ export async function readBoundedText(
 }
 
 /**
- * The browser's error-report relay. Cheap rejections run first (method,
- * declared size, rate limit) so abusive traffic costs as little as possible;
- * accepted reports are forwarded after the response, under a timeout.
+ * Relay a JSON report from the browser as one event. Cheap rejections run
+ * first (content type, declared size, rate limit) so abusive traffic costs as
+ * little as possible; accepted reports are forwarded after the response, under
+ * a timeout.
  */
-export async function handleMonitoringRequest(
+export async function relayBrowserReport(
   request: Request,
-  deps: MonitoringRelayDeps,
+  deps: RelayDeps,
+  report: RelayedReport,
 ): Promise<Response> {
   if (!deps.enabled) return reply(503);
 
@@ -70,15 +81,15 @@ export async function handleMonitoringRequest(
   if (contentType !== "application/json") return reply(415);
 
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
-  if (declaredLength > MAX_REPORT_BYTES) return reply(413);
+  if (declaredLength > report.maxBytes) return reply(413);
 
   if (deps.limiter) {
     const client = request.headers.get("cf-connecting-ip") ?? "unknown";
-    const { success } = await deps.limiter.limit({ key: `monitoring:${client}` });
+    const { success } = await deps.limiter.limit({ key: `${report.name}:${client}` });
     if (!success) return reply(429);
   }
 
-  const text = await readBoundedText(request.body, MAX_REPORT_BYTES);
+  const text = await readBoundedText(request.body, report.maxBytes);
   if (text === null) return reply(413);
 
   let payload: unknown;
@@ -88,14 +99,28 @@ export async function handleMonitoringRequest(
     return reply(400);
   }
 
-  const report = parseBrowserExceptionReport(payload);
-  if (!report) return reply(400);
+  const event = report.toEvent(payload);
+  if (!event) return reply(400);
 
-  deps.telemetry.relay({
-    event: "$exception",
-    distinct_id: report.distinct_id,
-    timestamp: report.timestamp,
-    properties: { ...report.properties, service: "browser" },
-  });
+  deps.telemetry.relay(event);
   return reply(202);
+}
+
+/** The browser's error reports, the only thing `/monitoring` relays. */
+export function handleMonitoringRequest(request: Request, deps: RelayDeps): Promise<Response> {
+  return relayBrowserReport(request, deps, {
+    name: "monitoring",
+    maxBytes: MAX_REPORT_BYTES,
+    toEvent(payload) {
+      const report = parseBrowserExceptionReport(payload);
+      return (
+        report && {
+          event: "$exception",
+          distinct_id: report.distinct_id,
+          timestamp: report.timestamp,
+          properties: { ...report.properties, service: "browser" },
+        }
+      );
+    },
+  });
 }

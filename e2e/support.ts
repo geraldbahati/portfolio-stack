@@ -1,6 +1,7 @@
 import path from "node:path";
 
 export const LOCAL_E2E_WEB_URL = "http://localhost:4421";
+export const LOCAL_E2E_DOORS_URL = "http://localhost:4422";
 export const LOCAL_E2E_API_URL = "http://localhost:3100";
 export const E2E_ADMIN_EMAIL = "e2e-admin@geraldbahati.dev";
 export const E2E_ADMIN_PASSWORD = "e2e-admin-password-2026-only";

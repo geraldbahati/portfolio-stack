@@ -20,6 +20,15 @@ export class Sharpness {
   private before = 0;
   private trial = 0;
   private settled = false;
+  private frames = 0;
+  private seconds = 0;
+
+  /** How well the device keeps up so far. The first second is too short to tell. */
+  get summary() {
+    const { frames, full, ratio, seconds } = this;
+    if (seconds < 1) return {};
+    return { fps: Math.round(frames / seconds), sharpness: Math.round((ratio / full) * 100) / 100 };
+  }
 
   /** Canvas pixels per CSS pixel. */
   get ratio() {
@@ -33,7 +42,10 @@ export class Sharpness {
 
   /** Takes the length of every frame, and answers whether the ratio has to change. */
   observe(elapsed: number) {
-    if (this.settled || elapsed > PAUSE) return false;
+    if (elapsed > PAUSE) return false;
+    this.frames += 1;
+    this.seconds += elapsed;
+    if (this.settled) return false;
     this.pace = damp(this.pace, elapsed, 4, elapsed);
     if (this.trial > 0) {
       this.trial -= elapsed;

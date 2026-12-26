@@ -1,8 +1,10 @@
+import { PUBLIC_HOSTNAME } from "astro:env/server";
 import type { APIRoute } from "astro";
 
 import { loadPublishedProjects } from "../lib/data/projects";
 import { PublicDataUnavailableError, serviceUnavailable } from "../lib/data/public-request";
 import { renderLlmsTxt } from "../lib/seo/llms-txt";
+import { ownOrigin } from "../lib/seo/site";
 
 // Rendered per request so the work list tracks whatever is published, the
 // same way the sitemap does.
@@ -24,6 +26,7 @@ export const GET: APIRoute = async () => {
         title: project.title,
         description: project.description ?? project.alt,
       })),
+      ownOrigin(PUBLIC_HOSTNAME),
     ),
     {
       headers: {

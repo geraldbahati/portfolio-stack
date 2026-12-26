@@ -3,7 +3,7 @@ const serverUrl = process.env.SERVER_URL ?? process.argv[3];
 
 if (!webUrl || !serverUrl) {
   console.error(
-    "Usage: bun run verify:deployment -- https://staging.example.com https://api.staging.example.com [https://admin.staging.example.com]",
+    "Usage: bun run verify:deployment -- https://staging.example.com https://api.staging.example.com [https://admin.staging.example.com] [https://doors.staging.example.com]",
   );
   process.exit(1);
 }
@@ -11,10 +11,15 @@ if (!webUrl || !serverUrl) {
 const webOrigin = new URL(webUrl).origin;
 const serverOrigin = new URL(serverUrl).origin;
 const adminOrigin = new URL(process.argv[4] ?? webUrl).origin;
+const doorsOrigin = process.argv[5] && new URL(process.argv[5]).origin;
 const failures: string[] = [];
 
-if ([webOrigin, serverOrigin, adminOrigin].some((origin) => !origin.startsWith("https:"))) {
-  console.error("Production verification requires HTTPS web, API and dashboard origins.");
+if (
+  [webOrigin, serverOrigin, adminOrigin, doorsOrigin].some(
+    (origin) => origin && !origin.startsWith("https:"),
+  )
+) {
+  console.error("Production verification requires HTTPS origins.");
   process.exit(1);
 }
 
@@ -36,22 +41,27 @@ async function fetchChecked(url: string, init?: RequestInit) {
   }
 }
 
-for (const path of ["/", "/projects", "/contact", "/privacy", "/imprint"]) {
-  const response = await fetchChecked(new URL(path, webOrigin).href);
-  if (!response) continue;
-  check(response.ok, `${path} returns a successful response`);
-  check(Boolean(response.headers.get("content-security-policy")), `${path} has a CSP`);
-  check(Boolean(response.headers.get("cache-control")), `${path} has an explicit cache policy`);
+async function checkPage(url: string) {
+  const response = await fetchChecked(url);
+  if (!response) return null;
+  check(response.ok, `${url} returns a successful response`);
+  check(Boolean(response.headers.get("content-security-policy")), `${url} has a CSP`);
+  check(Boolean(response.headers.get("cache-control")), `${url} has an explicit cache policy`);
   check(
     response.headers.get("x-content-type-options") === "nosniff",
-    `${path} prevents MIME sniffing`,
+    `${url} prevents MIME sniffing`,
   );
-  check(Boolean(response.headers.get("referrer-policy")), `${path} has a referrer policy`);
-  check(Boolean(response.headers.get("permissions-policy")), `${path} has a permissions policy`);
+  check(Boolean(response.headers.get("referrer-policy")), `${url} has a referrer policy`);
+  check(Boolean(response.headers.get("permissions-policy")), `${url} has a permissions policy`);
   check(
     response.headers.get("strict-transport-security")?.includes("max-age=") === true,
-    `${path} enforces HTTPS with HSTS`,
+    `${url} enforces HTTPS with HSTS`,
   );
+  return response;
+}
+
+for (const path of ["/", "/projects", "/contact", "/privacy", "/imprint"]) {
+  await checkPage(new URL(path, webOrigin).href);
 }
 
 const robots = await fetchChecked(new URL("/robots.txt", webOrigin).href);
@@ -65,6 +75,53 @@ if (robots) {
 const manifest = await fetchChecked(new URL("/manifest.webmanifest", webOrigin).href);
 if (manifest) {
   check(manifest.ok, "/manifest.webmanifest is available");
+}
+
+if (doorsOrigin) {
+  const at = (path: string) => new URL(path, doorsOrigin).href;
+  const front = await (await checkPage(at("/")))?.text();
+  for (const path of ["/doors", "/projects", "/experience", "/contact"]) {
+    await checkPage(at(path));
+  }
+
+  const files = front?.match(/(?<=(?:src|href)=")\/_astro\/[^"]+/g) ?? [];
+  check(
+    files.some((path) => path.endsWith(".js")),
+    "the 3D site names its script",
+  );
+  for (const path of files) {
+    const file = await fetchChecked(at(path));
+    if (!file) continue;
+    check(file.ok, `${path} is available`);
+    check(
+      file.headers.get("cache-control")?.includes("immutable") === true,
+      `${path} may be kept by browsers`,
+    );
+  }
+
+  const sitemap = await fetchChecked(at("/sitemap.xml"));
+  if (sitemap) {
+    check(sitemap.ok, "the 3D site has a sitemap");
+    check((await sitemap.text()).includes(at("/projects/")), "that sitemap lists the projects");
+  }
+
+  const legal = await fetchChecked(at("/privacy"), { redirect: "manual" });
+  if (legal) {
+    check(
+      legal.headers.get("location") === new URL("/privacy", webOrigin).href,
+      "the 3D site leads to the privacy policy",
+    );
+  }
+
+  for (const path of ["/monitoring", "/visit"]) {
+    const response = await fetchChecked(at(path), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    // It answers 503 as long as it has nowhere to send a report.
+    if (response) check(response.status === 400, `${path} is on, and refuses an empty report`);
+  }
 }
 
 const admin = await fetchChecked(new URL("/admin", adminOrigin).href, { redirect: "manual" });

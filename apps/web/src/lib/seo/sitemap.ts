@@ -1,5 +1,5 @@
 import { INDEXABLE_PATHS } from "./page-copy";
-import { canonicalUrl, OG_IMAGE_URL } from "./site";
+import { canonicalUrl, OG_IMAGE_URL, SITE_URL } from "./site";
 
 /**
  * Google ignores `<priority>` and `<changefreq>` outright; Bing and Yandex
@@ -67,7 +67,11 @@ function urlTag(entry: SitemapEntry) {
   return `  <url>\n${lines.join("\n")}\n  </url>`;
 }
 
-export function sitemapEntries(projects: readonly SitemapProject[]): SitemapEntry[] {
+/** Beside the 3D site, only the case studies are canonical here, so only they are listed. */
+export function sitemapEntries(
+  projects: readonly SitemapProject[],
+  origin: string = SITE_URL,
+): SitemapEntry[] {
   // A page's freshness is the newest thing on it. The homepage and the index
   // both embed the project list, so an edit to any case study moves them too.
   const newestProject = projects
@@ -76,7 +80,8 @@ export function sitemapEntries(projects: readonly SitemapProject[]): SitemapEntr
     .sort()
     .at(-1);
 
-  const staticEntries = INDEXABLE_PATHS.map<SitemapEntry>((path) => ({
+  const paths = origin === SITE_URL ? INDEXABLE_PATHS : [];
+  const staticEntries = paths.map<SitemapEntry>((path) => ({
     loc: canonicalUrl(path),
     lastmod: path === "/" || path === "/projects" ? newestProject : undefined,
     changefreq: changeFreq(path),
@@ -85,7 +90,7 @@ export function sitemapEntries(projects: readonly SitemapProject[]): SitemapEntr
   }));
 
   const projectEntries = projects.map<SitemapEntry>((project) => ({
-    loc: canonicalUrl(`/projects/${project.id}`),
+    loc: canonicalUrl(`/projects/${project.id}`, origin),
     lastmod: project.updatedAt,
     changefreq: "monthly",
     priority: "0.7",
@@ -95,10 +100,10 @@ export function sitemapEntries(projects: readonly SitemapProject[]): SitemapEntr
   return [...staticEntries, ...projectEntries];
 }
 
-export function renderSitemap(projects: readonly SitemapProject[]): string {
+export function renderSitemap(projects: readonly SitemapProject[], origin?: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${sitemapEntries(projects).map(urlTag).join("\n")}
+${sitemapEntries(projects, origin).map(urlTag).join("\n")}
 </urlset>
 `;
 }

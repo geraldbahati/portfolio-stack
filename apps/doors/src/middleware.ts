@@ -2,6 +2,7 @@ import { PUBLIC_CLASSIC_URL, PUBLIC_HOSTNAME } from "astro:env/server";
 import { defineMiddleware } from "astro:middleware";
 
 import { STREAM } from "./lib/stream";
+import { telemetryFor } from "./lib/telemetry";
 
 const INSIGHTS = "https://static.cloudflareinsights.com https://cloudflareinsights.com";
 
@@ -34,14 +35,23 @@ const PAGE_CACHE = "public, max-age=0, must-revalidate";
 /** What only the first site has: the dashboard, and the legal pages for its cookies and its form. */
 const CLASSIC = /^\/(?:admin|login|privacy|imprint)(?:\/|$)/;
 
-export const onRequest = defineMiddleware(async ({ redirect, url }, next) => {
+export const onRequest = defineMiddleware(async (context, next) => {
+  const { locals, redirect, routePattern, url } = context;
   if (PUBLIC_CLASSIC_URL && CLASSIC.test(url.pathname)) {
     return redirect(new URL(url.pathname + url.search, PUBLIC_CLASSIC_URL).href);
   }
   if (PUBLIC_HOSTNAME && url.hostname !== PUBLIC_HOSTNAME) {
     return redirect(`https://${PUBLIC_HOSTNAME}${url.pathname}${url.search}`, 301);
   }
-  const response = await next();
+  locals.telemetry = await telemetryFor(context);
+  const response = await next().catch((error) => {
+    locals.telemetry.captureException(error, {
+      operation: `doors.render ${routePattern}`,
+      handled: false,
+      mechanism: "middleware",
+    });
+    throw error;
+  });
   for (const [name, value] of Object.entries(HEADERS)) response.headers.set(name, value);
   if (response.ok && !response.headers.has("Cache-Control")) {
     response.headers.set("Cache-Control", PAGE_CACHE);

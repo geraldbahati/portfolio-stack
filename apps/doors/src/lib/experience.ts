@@ -28,7 +28,7 @@ export const JOBS: readonly Job[] = [
     sign: ["Webline", "Technologies"],
     role: "Full-Stack Developer",
     years: "Oct 2024 – Oct 2026",
-    text: "Built a commerce platform: storefronts, dashboards and APIs, M-\u2060Pesa payments, a search that understands people and a recommender that learns from them.",
+    text: "Built a commerce platform: storefronts, dashboards and APIs, M-Pesa payments, a search that understands people and a recommender that learns from them.",
     tools: [
       "TypeScript",
       "React",

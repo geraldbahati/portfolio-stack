@@ -1,0 +1,50 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/uptime.yml]
+
+permissions: {}
+
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # A deployment takes a site away for a moment, so nothing counts as down before two minutes.
+      - name: Be patient
+        run: |
+          cat > ~/.curlrc <<'OPTIONS'
+          silent
+          show-error
+          fail
+          location
+          max-time = 20
+          retry = 4
+          retry-delay = 30
+          retry-all-errors
+          OPTIONS
+
+      - name: www opens, and its script can be loaded
+        run: |
+          page=$(curl https://www.geraldbahati.dev)
+          script=$(grep --only-matching --max-count=1 '/_astro/[^"]*\.js' <<< "$page")
+          curl --output /dev/null "https://www.geraldbahati.dev$script"
+
+      - name: og opens
+        if: ${{ !cancelled() }}
+        run: curl --output /dev/null https://og.geraldbahati.dev
+
+      - name: The dashboard lets people sign in
+        if: ${{ !cancelled() }}
+        run: curl --output /dev/null https://admin.geraldbahati.dev/login
+
+      - name: The API reads its database
+        if: ${{ !cancelled() }}
+        run: curl --output /dev/null --json '{}' https://portfolio-api.geraldbahati.dev/rpc/settings/getPublic

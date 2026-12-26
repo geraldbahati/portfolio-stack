@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 
-import { loadContent } from "../lib/content";
+import { loadContent, type Project } from "../lib/content";
 import { JOBS, STACK } from "../lib/experience";
 import { canonicalPath, DOORS, SITE_NAME } from "../lib/rooms";
 import { INTRODUCTION, metaFor, OFFER, type Page } from "../lib/seo";
@@ -13,12 +13,17 @@ export const GET: APIRoute = async (context) => {
     return `- [${name}](${canonical}): ${description}`;
   };
   const cinema = DOORS.find(({ id }) => id === "cinema") as Page["room"];
+  const work = (project: Project) => {
+    const { caseStudy, title } = project;
+    const summary = link(title, { room: cinema, project });
+    return caseStudy ? `${summary} [Case study](${caseStudy})` : summary;
+  };
   const chapters = [
     `# ${SITE_NAME}`,
     `> ${INTRODUCTION}`,
     OFFER,
     "## Projects",
-    projects.map((project) => link(project.title, { room: cinema, project })).join("\n"),
+    projects.map(work).join("\n"),
     "## Experience",
     JOBS.map(({ employer, role, text, years }) => `- ${role}, ${employer}, ${years}: ${text}`).join(
       "\n",

@@ -1,4 +1,4 @@
-import { PUBLIC_SERVER_URL } from "astro:env/server";
+import { PUBLIC_CLASSIC_URL, PUBLIC_SERVER_URL } from "astro:env/server";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { CONTACT_EMAIL } from "@portfolio-stack/api/contact/constants";
@@ -19,7 +19,7 @@ import { stillPath } from "./stream";
 
 const FETCH_MS = 3000;
 /** Goes up whenever `Content` changes its shape, because kept answers outlive a deployment. */
-const VERSION = 1;
+const VERSION = 2;
 
 /** Seconds into each film with something worth looking at. The first frames are often blank. */
 const STILLS: Record<string, number> = {
@@ -40,6 +40,8 @@ export interface Project extends Omit<Film, "page" | keyof Reel> {
   slug: string;
   /** The address of the page about it. */
   path: string;
+  /** Where the first site tells how it was built. */
+  caseStudy: string | null;
   /** What it is, in a paragraph. */
   description: string;
   features: string[];
@@ -64,10 +66,12 @@ function filmOf({ id, poster, src, type }: PublishedProject): Reel | null {
 
 async function toProject(project: PublishedProject, signal: AbortSignal): Promise<Project> {
   const slug = project.id;
+  const path = projectPath(slug);
   const details = (await api.projects.getBySlug({ slug }, { signal }))?.details;
   return {
     slug,
-    path: projectPath(slug),
+    path,
+    caseStudy: PUBLIC_CLASSIC_URL ? new URL(path, PUBLIC_CLASSIC_URL).href : null,
     title: project.title,
     tagline: details?.tagline ?? "",
     description: project.description ?? "",
@@ -109,11 +113,19 @@ export async function loadContent({
   locals,
   url,
 }: Pick<APIContext, "locals" | "url">): Promise<Content> {
+  const failed = (error: unknown, level: "error" | "warning") =>
+    locals.telemetry.captureException(error, {
+      operation: "doors.content",
+      fingerprint: "doors.content",
+      level,
+    });
   try {
-    return await remember(new URL(`/content/${VERSION}`, url), askApi, (task) =>
-      locals.cfContext?.waitUntil(task),
-    );
-  } catch {
+    return await remember(new URL(`/content/${VERSION}`, url), askApi, {
+      later: (task) => locals.cfContext?.waitUntil(task),
+      failed: (error) => failed(error, "warning"),
+    });
+  } catch (error) {
+    failed(error, "error");
     return { projects: [], contacts: toContacts(DEFAULT_PUBLIC_SITE_SETTINGS) };
   }
 }

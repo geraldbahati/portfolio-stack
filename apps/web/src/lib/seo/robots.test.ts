@@ -27,8 +27,11 @@ describe("renderRobotsTxt", () => {
     }
   });
 
-  it("points at the sitemap on the canonical host", () => {
+  it("points at the sitemap on its own host", () => {
     expect(body).toContain("Sitemap: https://www.geraldbahati.dev/sitemap.xml");
     expect(body).toContain("Host: www.geraldbahati.dev");
+    expect(renderRobotsTxt("https://og.geraldbahati.dev")).toContain(
+      "Sitemap: https://og.geraldbahati.dev/sitemap.xml",
+    );
   });
 });

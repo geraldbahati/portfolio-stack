@@ -28,19 +28,18 @@ export const AI_AGENTS = [
   "Meta-ExternalAgent",
 ] as const;
 
-export function renderRobotsTxt(): string {
+export function renderRobotsTxt(origin: string = SITE_URL): string {
   const disallow = PRIVATE_PATH_PREFIXES.map((prefix) => `Disallow: ${prefix}`).join("\n");
   const group = (userAgent: string) => `User-agent: ${userAgent}\nAllow: /\n${disallow}`;
 
-  return `# ${SITE_URL}/robots.txt
-# The bare apex 301s to this host; only www serves content.
+  return `# ${origin}/robots.txt
 
 ${group("*")}
 
 # AI answer engines and training crawlers — allowed on purpose. See /llms.txt.
 ${AI_AGENTS.map(group).join("\n\n")}
 
-Sitemap: ${SITE_URL}/sitemap.xml
-Host: ${new URL(SITE_URL).host}
+Sitemap: ${origin}/sitemap.xml
+Host: ${new URL(origin).host}
 `;
 }

@@ -1,5 +1,6 @@
 ---
 import { PUBLIC_IMAGE_TRANSFORM_ZONE } from "astro:env/client";
+import { PUBLIC_HOSTNAME } from "astro:env/server";
 import ProjectDetail from "../../features/project-detail/ProjectDetail.astro";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import { loadPublishedProjectWithSettings } from "../../lib/data/public-page";
@@ -7,6 +8,7 @@ import * as publicData from "../../lib/data/public-request";
 import { projectHeroImage, projectOgImage } from "../../lib/images/remote-image";
 import { projectWorkJsonLd } from "../../lib/seo/json-ld";
 import { projectPageCopy } from "../../lib/seo/page-copy";
+import { ownOrigin } from "../../lib/seo/site";
 
 const slug = Astro.params.slug;
 
@@ -42,6 +44,7 @@ const copy = projectPageCopy({
 const heroUrl = study.details?.heroImage;
 const heroImage = heroUrl ? projectHeroImage(heroUrl, PUBLIC_IMAGE_TRANSFORM_ZONE) : null;
 const ogImage = projectOgImage(heroUrl ?? study.project.poster, PUBLIC_IMAGE_TRANSFORM_ZONE);
+const origin = ownOrigin(PUBLIC_HOSTNAME);
 ---
 
 <SiteLayout
@@ -53,21 +56,25 @@ const ogImage = projectOgImage(heroUrl ?? study.project.poster, PUBLIC_IMAGE_TRA
   ogImageAlt={study.details?.heroAlt || `${study.project.title} case study by Gerald Bahati`}
   publishedTime={study.project.createdAt}
   modifiedTime={study.project.updatedAt}
+  canonicalOrigin={origin}
   lcpImage={heroImage?.preload}
   siteSettings={siteSettings}
-  jsonLd={projectWorkJsonLd({
-    slug: study.project.id,
-    name: study.project.title,
-    description: copy.description,
-    image: heroUrl ?? study.project.poster,
-    dateCreated: study.project.createdAt,
-    dateModified: study.project.updatedAt,
-    keywords: study.details?.services,
-    genre: study.details?.industry,
-    client: study.details?.client,
-    videoUrl: study.project.type === "video" ? study.project.src : null,
-    videoPoster: study.project.poster,
-  })}
+  jsonLd={projectWorkJsonLd(
+    {
+      slug: study.project.id,
+      name: study.project.title,
+      description: copy.description,
+      image: heroUrl ?? study.project.poster,
+      dateCreated: study.project.createdAt,
+      dateModified: study.project.updatedAt,
+      keywords: study.details?.services,
+      genre: study.details?.industry,
+      client: study.details?.client,
+      videoUrl: study.project.type === "video" ? study.project.src : null,
+      videoPoster: study.project.poster,
+    },
+    origin,
+  )}
 >
   <ProjectDetail
     study={study}

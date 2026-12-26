@@ -23,6 +23,8 @@ import type {
   SpaceId,
 } from "./engine/types";
 import type { FindId } from "./lib/finds";
+import { report } from "./lib/trouble";
+import type { Visit } from "./lib/visit";
 
 /** How long a door swings before the visitor starts to move, in seconds. */
 const HEAD_START = 0.45;
@@ -78,6 +80,7 @@ interface DoorsOptions {
   found: Iterable<FindId>;
   factories: Record<SpaceId, () => Promise<SpaceFactory>>;
   hud: DoorsHud;
+  visit: Visit;
 }
 
 export class DoorsApp {
@@ -141,7 +144,10 @@ export class DoorsApp {
         const { x, y } = at.clone().project(this.camera);
         options.hud.onBurst(word, ((x + 1) / 2) * width, ((1 - y) / 2) * height);
       },
-      open: (href) => window.open(href, "_blank", "noopener"),
+      open: (href) => {
+        options.visit.follow(href);
+        window.open(href, "_blank", "noopener");
+      },
       visit: (view) => this.visit(view),
       travel: (to, through) => void this.travel(to, through),
       isReady: (space) => this.spaces.has(space),
@@ -169,6 +175,10 @@ export class DoorsApp {
 
   get space() {
     return this.current;
+  }
+
+  get pace() {
+    return this.sharpness.summary;
   }
 
   /** A link that lies over a hotspot counts as the hotspot. */
@@ -204,7 +214,8 @@ export class DoorsApp {
     this.options.hud.onWait(id);
     try {
       return await this.load(id);
-    } catch {
+    } catch (error) {
+      report(error, `load ${id}`);
       return null;
     }
   }
@@ -338,7 +349,9 @@ export class DoorsApp {
     if (from !== space) {
       from?.onLeave?.();
       space.onEnter?.();
-      this.options.hud.onSpace(space, this.wish !== null && this.wish !== space.id);
+      const passing = this.wish !== null && this.wish !== space.id;
+      this.options.hud.onSpace(space, passing);
+      if (!passing) this.options.visit.enter(space.id);
     }
   }
 

@@ -7,6 +7,7 @@ const { listPublished, getBySlug, captureException } = vi.hoisted(() => ({
 }));
 vi.mock("./orpc", () => ({ orpc: { projects: { listPublished, getBySlug } } }));
 vi.mock("../observability/server-telemetry", () => ({ captureWebException: captureException }));
+vi.mock("cloudflare:workers", () => ({ waitUntil: vi.fn() }));
 
 import { loadPublishedProject, loadPublishedProjects } from "./projects";
 import { clearPublicCache } from "./public-cache";

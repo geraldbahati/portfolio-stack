@@ -1,3 +1,5 @@
+import { waitUntil } from "cloudflare:workers";
+
 /**
  * Per-isolate memo for public, visitor-independent data. Repeating the settings
  * and project round trips per request is the bulk of TTFB. Fresh values live
@@ -44,6 +46,15 @@ export function readPublicCache<T>(key: string): T | undefined {
   return entry.value;
 }
 
+/** The last success, for as long as it may stand in for a newer one. */
+export function readStalePublicCache<T>(key: string): T | undefined {
+  const entry = entries.get(key) as Entry<T> | undefined;
+  if (!entry || entry.value === null || entry.staleUntil <= Date.now()) {
+    return undefined;
+  }
+  return entry.value;
+}
+
 /**
  * Resolves `load` at most once per key per TTL. Concurrent callers share the
  * same in-flight promise so a burst of requests still makes one API call.
@@ -77,10 +88,8 @@ export async function withPublicCache<T>(
       return value;
     })
     .catch((error: unknown) => {
-      const stale = entries.get(key) as Entry<T> | undefined;
-      if (stale && stale.value !== null && stale.staleUntil > Date.now()) {
-        return stale.value;
-      }
+      const stale = readStalePublicCache<T>(key);
+      if (stale !== undefined) return stale;
       throw error;
     })
     .finally(() => {
@@ -88,6 +97,8 @@ export async function withPublicCache<T>(
     });
 
   inflight.set(key, promise);
+  // A load ends with the request that started it, and everyone sharing it would wait forever.
+  waitUntil(promise.catch(() => undefined));
   return promise;
 }
 

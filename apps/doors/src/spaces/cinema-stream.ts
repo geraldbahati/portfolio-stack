@@ -1,6 +1,7 @@
 import type Hls from "hls.js/light";
 
 import type { Film } from "../engine/types";
+import { report } from "../lib/trouble";
 
 /** A film on its way here. It sets off while the screen still belongs to another one. */
 export class Stream {
@@ -17,8 +18,10 @@ export class Stream {
     const { default: Hls } = await import("hls.js/light");
     if (this.closed || !Hls.isSupported()) return;
     this.hls = new Hls({ maxBufferLength: 12, startFragPrefetch: true, startPosition: start });
-    this.hls.on(Hls.Events.ERROR, (_event, { fatal }) => {
-      if (fatal) this.close();
+    this.hls.on(Hls.Events.ERROR, (_event, { error, fatal }) => {
+      if (!fatal) return;
+      this.close();
+      report(error, "film");
     });
     this.hls.loadSource(stream);
   }

@@ -22,6 +22,7 @@ import { personJsonLd, serializeJsonLd } from "../lib/seo/json-ld";
 import {
   canonicalUrl,
   OG_IMAGE,
+  ownOrigin,
   PERSON,
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
@@ -29,7 +30,6 @@ import {
   SITE_LOCALE,
   SITE_NAME,
   SITE_TITLE,
-  SITE_URL,
   TWITTER_HANDLE,
 } from "../lib/seo/site";
 import "../styles/global.css";
@@ -45,6 +45,8 @@ interface Props {
   ogType?: "website" | "article" | "profile";
   publishedTime?: string;
   modifiedTime?: string;
+  /** Leave unset for the site at the canonical address. */
+  canonicalOrigin?: string;
   /** Leave unset to index. `false` emits `noindex, follow` — links still flow. */
   indexable?: boolean;
   robots?: string;
@@ -64,6 +66,7 @@ const {
   ogType = "website",
   publishedTime,
   modifiedTime,
+  canonicalOrigin,
   indexable = true,
   robots,
   keywords = SITE_KEYWORDS,
@@ -71,9 +74,9 @@ const {
   siteSettings: preloadedSiteSettings,
 } = Astro.props;
 
-const canonical = canonicalUrl(Astro.url.pathname);
+const canonical = canonicalUrl(Astro.url.pathname, canonicalOrigin);
 // A shared link shows this site, even while another one answers at the canonical address.
-const shareOrigin = PUBLIC_HOSTNAME ? `https://${PUBLIC_HOSTNAME}` : SITE_URL;
+const shareOrigin = ownOrigin(PUBLIC_HOSTNAME);
 const posthogEnabled = Boolean(PUBLIC_POSTHOG_KEY) && import.meta.env.PROD;
 const streamOrigin = `https://${PUBLIC_STREAM_CUSTOMER}`;
 

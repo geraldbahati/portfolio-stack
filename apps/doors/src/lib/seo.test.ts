@@ -17,6 +17,7 @@ const SLUGS = [
 const project = (slug: string): Project => ({
   slug,
   path: projectPath(slug),
+  caseStudy: null,
   title: slug.replaceAll("-", " "),
   tagline: "What it is for",
   description: "It does a lot of things, and it does all of them well. ".repeat(12),

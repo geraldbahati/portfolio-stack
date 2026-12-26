@@ -4,10 +4,12 @@ import {
   ADMIN_AUTH_FILE,
   E2E_SEED_SECRET,
   LOCAL_E2E_API_URL,
+  LOCAL_E2E_DOORS_URL,
   LOCAL_E2E_WEB_URL,
 } from "./e2e/support";
 
 const externalBaseUrl = process.env.E2E_BASE_URL;
+const doorsUrl = externalBaseUrl ? process.env.E2E_DOORS_URL : LOCAL_E2E_DOORS_URL;
 const externalAdminCredentials = Boolean(
   process.env.E2E_ADMIN_EMAIL && process.env.E2E_ADMIN_PASSWORD,
 );
@@ -36,7 +38,8 @@ export default defineConfig({
   webServer: externalBaseUrl
     ? undefined
     : {
-        command: "bun run --cwd packages/infra dev -- --stage e2e",
+        command:
+          "bun run --cwd apps/doors build && bun run --cwd packages/infra dev -- --stage e2e",
         url: LOCAL_E2E_WEB_URL,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
@@ -46,6 +49,8 @@ export default defineConfig({
           CORS_ORIGIN: LOCAL_E2E_WEB_URL,
           E2E_MODE: "true",
           ENVIRONMENT: "test",
+          PUBLIC_POSTHOG_KEY: "",
+          PUBLIC_SERVER_URL: LOCAL_E2E_API_URL,
           PUBLIC_TURNSTILE_SITE_KEY: "",
           RESEND_API_KEY: "",
           SEED_ADMIN_SECRET: E2E_SEED_SECRET,
@@ -60,6 +65,22 @@ export default defineConfig({
       dependencies: runAdminProject ? ["setup"] : [],
       use: { ...devices["Desktop Chrome"] },
     },
+    ...(doorsUrl
+      ? [
+          {
+            name: "doors-chromium",
+            testMatch: /doors\.spec\.ts/,
+            dependencies: runAdminProject ? ["setup"] : [],
+            timeout: 120_000,
+            // The smallest window that does not get the layout for phones.
+            use: {
+              ...devices["Desktop Chrome"],
+              baseURL: doorsUrl,
+              viewport: { width: 960, height: 560 },
+            },
+          },
+        ]
+      : []),
     ...(runAdminProject
       ? [
           {
