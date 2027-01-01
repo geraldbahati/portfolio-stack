@@ -274,7 +274,7 @@ def text(value, size, depth, at=(0, 0, 0), color="#ffffff", rot=(0, 0, 0), font=
     mesh = bpy.data.meshes.new_from_object(holder.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     bpy.data.objects.remove(holder)
     mesh.transform(Matrix.Rotation(math.radians(90), 4, "X"))
-    # Strokes are too thin for their share of the light atlas, and would take in the dark around it.
+    # Strokes are too thin for their share of the light atlas and would pick up dark texels.
     return texels(adopt(mesh, name, at, rot, color, 30, "none"), 1 if depth else 3)
 
 
@@ -395,12 +395,12 @@ def since(mark=None):
 
 
 def carried(mark=None):
-    """As `since`, for what has become a part. `move` takes those along with everything else."""
+    """Same as `since`, for objects that were handed to `part`."""
     return len(_parts) if mark is None else [obj for obj, _ in _parts[mark:]]
 
 
 def ghost(objects):
-    """Leaves objects out of the model. They only cast their shadows into it."""
+    """Removes objects from the model, but keeps their shadows in the bake."""
     for obj in list(objects):
         _static.remove(obj)
 
@@ -574,7 +574,7 @@ def _bake(objects, size, samples, distance, exposure):
 
 
 def _around(level):
-    """What lies next to every texel, and the texel itself."""
+    """The 3 x 3 neighbourhood of every texel."""
     return [np.roll(level, (dy, dx), (0, 1)) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
 
 
@@ -584,7 +584,7 @@ def _despeckle(level):
 
 
 def _spread(level, covered, steps):
-    """Carries the light of every island over its edge. Cycles would paint over the other objects."""
+    """Extends every island over its edge. Cycles' own margin would overwrite other objects."""
     known = covered.astype(np.float32)
     level = level * known
     for _ in range(steps):
@@ -618,12 +618,12 @@ def _save_atlas(name, channels, size, output):
 
 
 AXES = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
-# Steps to a metre. A quarter of a millimetre is close enough, and packs far better than every last bit.
+# Steps per metre. A quarter of a millimetre is precise enough and compresses much better.
 GRID = 4096
 
 
 def _arrays(obj, has_atlas):
-    """Corners as whole numbers: place, normal, colour and line ID, place on the atlas. And triangles."""
+    """Vertices as integers (position, normal, colour and line ID, UV), and the triangles."""
     mesh = obj.data
     mesh.calc_loop_triangles()
     corners = np.empty(len(mesh.loop_triangles) * 3, dtype=np.int32)
@@ -663,7 +663,7 @@ def _transform(obj):
 
 
 def _save_set(name, meshes, has_atlas):
-    """Leaves the set to pack.py, which needs more than the Python inside Blender has."""
+    """Saves the set for pack.py, which needs packages that Blender's Python does not have."""
     arrays, nodes, triangles = {}, [], 0
     for index, obj in enumerate(meshes):
         rows, indices = _arrays(obj, has_atlas)

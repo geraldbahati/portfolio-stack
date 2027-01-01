@@ -1,9 +1,7 @@
 import { PRIVATE_PATH_PREFIXES } from "../http/cache";
 import { SITE_URL } from "./site";
 
-/**
- * Named one by one despite the wildcard, so that a later rule for everybody cannot shut them out.
- */
+/** Listed by name despite the wildcard, so a later rule for `*` cannot block them. */
 export const AI_AGENTS = [
   "GPTBot",
   "OAI-SearchBot",

@@ -11,7 +11,7 @@ reset(254)
 PI = math.pi
 CREAM, INK, GLOW = "#fff4c7", "#22183e", "#ffd27a"
 PINK, CYAN = "#ff3fb4", "#23f0e0"
-# Where our pavement ends and the one across the road begins, and half of what the street is wide.
+# Edges of the two pavements at the crossroads, and half the width of the road and of the street.
 KERB, FAR = 11.0, 20.6
 LANES, WALLS = 6.4, 9.0
 ROAD = -0.14
@@ -52,7 +52,7 @@ for i in range(17):
 
 
 def facade(width, height, wall, trim, lit, awning=True):
-    """What makes a wall that looks along -Y a shop, with rooms to let above it."""
+    """Turns a wall that faces -Y into a shop with flats above it."""
     window = box((width - 0.9, 0.06, 1.5), (0, -0.02, 0.85), GLOW if lit else INK)
     if lit:
         lamps.append(window)
@@ -297,7 +297,7 @@ def hidden(centre, normal):
         return True
     if centre.z < ROAD - 0.01:
         return True
-    # Nobody gets to see the backs of the houses.
+    # The backs of the houses are never in view.
     return abs(centre.x) > WALLS + 4.9 and abs(normal.x) > 0.9 and centre.y > CORNER + 0.2 or normal.y > 0.7 and centre.y > KERB + 1
 
 

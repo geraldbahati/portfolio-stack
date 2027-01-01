@@ -1,4 +1,4 @@
-/** An allowlist cannot leak a parameter that nobody thought of. */
+/** An allowlist, so unknown parameters are always dropped. */
 const ALLOWED_QUERY_PARAMS = new Set([
   "utm_source",
   "utm_medium",

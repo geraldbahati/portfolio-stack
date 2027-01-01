@@ -1,6 +1,6 @@
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
-/** 200vh pin; progress 0→1 maps to the first 100vh of document scroll. */
+/** The hero is pinned for 200vh. The first 100vh of scrolling move its progress from 0 to 1. */
 export const PIN_VH = 100;
 
 export const TIMELINE = {

@@ -28,7 +28,7 @@ def beam(a, b, size, color):
 
 
 def along(objects, distance):
-    """Puts something built on the edge of a quay that runs along +Y where the real one runs."""
+    """Moves objects that were built along +Y to the edge of the quay, `distance` metres along it."""
     way = Matrix.Rotation(AWAY, 3, "Z") @ Vector((0, distance, 0))
     return move(objects, EDGE + way, (0, 0, AWAY))
 
@@ -54,7 +54,7 @@ texels(quay, 0.045)
 
 
 def kerb(length, start, step=3):
-    """The edge of a quay, with something to tie a ship to. It runs along +Y at x = 0."""
+    """The edge of a quay with bollards, along +Y at x = 0."""
     mark = since()
     box((0.5, length, 3.4), (0.25, start + length / 2, -3.4), "#c98a63", seam="none")
     for i in range(int(min(length, 190) / step)):
@@ -83,7 +83,7 @@ for i in range(7):
 
 # ------------------------------------------------------------ the career
 
-# From the ground up: how far each container is off the line, and how far it is turned.
+# From the ground up: how far each container is moved to the side, and its rotation.
 FLOORS = ((0, 0), (0.16, 2.2), (-0.2, -1.8), (0.12, 1.4), (-0.1, -2.4), (0.1, 1.6))
 STEELS = (
     ("#6a3495", "#4b2470", "#e9dcf6", "#c9966a"),
@@ -195,7 +195,7 @@ def ship(distance, length=150, wide=27):
 
 ship(38)
 
-# ------------------------------------------------------------ the far shore, and somebody under sail
+# ------------------------------------------------------------ the far shore, and two dhows
 
 
 def dhow(at, size):
@@ -222,7 +222,7 @@ for i in range(34):
         beam((x + lean, 326, high), (x + lean + 5 * math.cos(a), 326, high + 2.4 * math.sin(a) - 1.4), 0.8, "#2f7f6d")
 texels(since(mark), 0.1)
 
-# ------------------------------------------------------------ too heavy for anybody
+# ------------------------------------------------------------ the forklift
 
 
 def forklift():
@@ -264,7 +264,7 @@ mark = since()
 forklift()
 texels(move(since(mark), (-7.2, 17.4, 0), (0, 0, -0.16)), 0.6)
 
-# ------------------------------------------------------------ somebody who ships containers, too
+# ------------------------------------------------------------ the whale
 
 
 def whale():
@@ -308,7 +308,7 @@ def whale():
 
 whale()
 
-# ------------------------------------------------------------ what brings the newest container
+# ------------------------------------------------------------ the spreader of the crane
 
 mark = since()
 box((6, 2.3, 0.34), (0, STACK + 1.3, 0.2), "#ffc83d", bevel=0.05)

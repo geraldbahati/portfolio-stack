@@ -32,7 +32,7 @@ describe("clipProgress", () => {
 });
 
 describe("color / opacity plateaus", () => {
-  it("fades dim→active in the first 10%, holds, then fades out", () => {
+  it("fades in over the first 10%, holds, then fades out", () => {
     expect(interpolateOpacity(0)).toBeCloseTo(0.3);
     expect(interpolateOpacity(0.05)).toBeCloseTo(0.65);
     expect(interpolateOpacity(0.5)).toBe(1);
