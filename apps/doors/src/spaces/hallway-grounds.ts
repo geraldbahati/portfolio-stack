@@ -4,17 +4,16 @@ import { clamp, lerp } from "../engine/math";
 import { openingFor, type Pose } from "../engine/rail";
 import type { Ground } from "./hallway-bug";
 
-/** How far down the picture something may be, from its middle to its edge: below that is the map. */
-const LOW = 0.64;
-/** Metres of floor that count from there on, and how far it reaches between the steps. */
+const LOW = 0.64; // lowest usable point, from the middle (0) to the edge (1); the map is below it
+// Metres of floor to use from there on, and half the width between the door steps.
 const STRETCH = 2.4;
 const AISLE = 0.75;
 
 const between = (low: number, high: number) => lerp(low, high, Math.random());
 
 /**
- * What the bug crawls on: the floor between the steps of the doors, and the wall at the end with the
- * pictures. `corner` is the far one on the right, up at the ceiling.
+ * Where the bug can crawl: the floor between the door steps, and the end wall with the pictures.
+ * `corner` is the far right corner of the hallway at the ceiling.
  */
 export function createGrounds(corner: Vector3, doors: readonly { at: Vector3 }[]) {
   const eye = new Vector3();

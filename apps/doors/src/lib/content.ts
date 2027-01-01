@@ -18,10 +18,10 @@ import { projectPath } from "./rooms";
 import { stillPath } from "./stream";
 
 const FETCH_MS = 3000;
-/** Goes up whenever `Content` changes its shape, because kept answers outlive a deployment. */
+/** Increase when the shape of `Content` changes, because cached copies outlive a deployment. */
 const VERSION = 2;
 
-/** Seconds into each film with something worth looking at. The first frames are often blank. */
+/** Second to use as the still of each film. The first frames are often blank. */
 const STILLS: Record<string, number> = {
   "therapy-in-kenya": 6,
   "modern-dashboard": 12,
@@ -31,7 +31,7 @@ const api: AppRouterClient = createORPCClient(
   new RPCLink({ url: `${PUBLIC_SERVER_URL.replace(/\/$/, "")}/rpc` }),
 );
 
-/** Contacts, most useful to somebody who wants to work together first. */
+/** Order of the contacts on the page. */
 const ORDER = ["email", "linkedin", "github", "whatsapp", "x", "instagram"];
 
 type Reel = Pick<Film, "poster" | "stream" | "start">;
@@ -103,7 +103,7 @@ async function askApi(): Promise<Content> {
   };
 }
 
-/** Published work and contact links. The site still opens when the API is unreachable. */
+/** Projects and contact links, or just the default links while the API is unreachable. */
 export async function loadContent({
   locals,
   url,

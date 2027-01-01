@@ -3,7 +3,7 @@ export type FindId = "bug" | "dark" | "cat" | "semicolon" | "whale" | "friday";
 interface Shape {
   path: string;
   fill?: string;
-  /** Colour of its outline, which is ink unless it says otherwise. An empty one draws none. */
+  /** Outline colour, ink by default. An empty string draws no outline. */
   line?: string;
 }
 
@@ -12,7 +12,7 @@ export interface Find {
   title: string;
   text: string;
   color: string;
-  /** On a square of 64. */
+  /** Drawn on a 64 x 64 square. */
   picture: readonly Shape[];
 }
 
@@ -24,7 +24,7 @@ const SUN = "#ffd35c";
 const dot = (x: number, y: number, r: number) =>
   `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0z`;
 
-/** In the order in which they hang in the hallway. */
+/** Ordered like the pictures in the hallway. */
 export const FINDS: readonly Find[] = [
   {
     id: "bug",
@@ -120,7 +120,7 @@ export const FINDS: readonly Find[] = [
   },
 ];
 
-/** For whoever has nothing left to find. */
+/** Shown once all of them have been found. */
 export const EVERYTHING: Omit<Find, "id"> = {
   title: "100% coverage",
   text: "You found everything. Say hello!",

@@ -7,14 +7,12 @@ import { openingFor, type Pose } from "../engine/rail";
 import type { Frame } from "../engine/types";
 import type { FilmLibrary } from "./cinema-film";
 
-/** Metres in front of the camera. Far enough that swaying does not carry the frames away. */
-const REACH = 3;
-/** Pictures beyond the first and the last, so the strip runs out of view at both ends. */
-const LEADER = 5;
+const REACH = 3; // m from the camera, far enough that the sway does not move the frames off screen
+const LEADER = 5; // extra frames at both ends, so the strip runs out of view
 
 /**
- * The strip of film the visitor picks from: one frame for every project. It hangs down the side of
- * a wide view, and runs across the top of a tall one, where the chosen frame stays in the middle.
+ * Film strip to pick a project from. Runs down the side of a wide screen and across the top of a
+ * tall one, where the chosen frame stays centred.
  */
 export function createReel(library: FilmLibrary, light: SpaceLight, still: boolean) {
   const count = library.prints.length;
@@ -114,8 +112,8 @@ export function createReel(library: FilmLibrary, light: SpaceLight, still: boole
     areas,
     hovered: -1,
     /**
-     * Hangs the strip in front of a camera. It slides in once there is something to choose.
-     * `marked` is where along it the film in the gate is, which may be between two of them.
+     * Places the strip in front of the camera and slides it in once there is something to choose.
+     * `marked` is the position of the film in the gate, possibly between two frames.
      */
     update(
       { dt, width, height }: Frame,

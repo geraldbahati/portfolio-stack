@@ -9,7 +9,7 @@ interface Outline {
 
 const corner = new Vector3();
 
-/** The rectangle that something takes up in a view of this size. None if it reaches behind the camera. */
+/** Screen rectangle of an object in pixels, or null if it reaches behind the camera. */
 export function outlineOf(
   object: Object3D,
   camera: PerspectiveCamera,

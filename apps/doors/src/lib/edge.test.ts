@@ -7,7 +7,7 @@ const MINUTE = 60_000;
 
 const failed = vi.fn();
 
-/** Asks, and waits for whatever goes on behind the visitor's back. */
+/** Also waits for the refresh in the background. */
 async function visit(ask: () => Promise<string>) {
   const tasks: Promise<unknown>[] = [];
   const answer = await remember(KEY, ask, { later: (task) => tasks.push(task), failed });

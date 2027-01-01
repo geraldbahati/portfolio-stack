@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 
-/** Named one by one, so that a rule for everybody else can never shut them out by accident. */
+/** Listed by name, so a later rule for everybody else cannot block them. */
 const CRAWLERS = [
   "*",
   "GPTBot",

@@ -3,10 +3,8 @@ import { Vector2 } from "three";
 const LINE = 18;
 const TOUCH_GAIN = 1.8;
 const TAP_SLOP = 10;
-/** Pixels sideways that turn to the next exhibit. */
-const TURN = 45;
-/** Milliseconds without sliding, after which more of it is another turn. */
-const TURN_PAUSE = 160;
+const TURN = 45; // px sideways for the next exhibit
+const TURN_PAUSE = 160; // ms without movement until another turn counts
 const KEY_STEPS: Record<string, number> = {
   ArrowDown: 160,
   ArrowUp: -160,
@@ -16,14 +14,13 @@ const KEY_STEPS: Record<string, number> = {
 };
 const KEY_TURNS: Record<string, 1 | -1> = { ArrowRight: 1, ArrowLeft: -1 };
 
-/** Pixels up or down that pull something open or shut. */
-const PULL = 24;
+const PULL = 24; // px up or down to unfold or fold the label
 
-/** Whether this is a link, a button, or the paper that they and the words around them stand on. */
+/** Links, buttons, and the panels they are on. */
 const isControl = (target: EventTarget | null) =>
   target instanceof Element && target.closest("a, button, .hud") !== null;
 
-/** Whether this is part of a text that is too long for its place, and has a scroll of its own. */
+/** Text that is too long for its box and scrolls by itself. */
 function isLong(target: EventTarget | null) {
   const text = target instanceof Element ? target.closest("[data-scrolls]") : null;
   return text !== null && text.scrollHeight > text.clientHeight;
@@ -32,17 +29,17 @@ function isLong(target: EventTarget | null) {
 const isHandle = (target: EventTarget | null) =>
   target instanceof Element && target.closest("[data-pulls]") !== null;
 
-/** Wheel, swipe, tap and pointer, reduced to a scroll distance, turns and one pointer position. */
+/** Turns wheel, touch, keyboard and pointer events into a scroll distance, turns and a pointer. */
 export class Input {
   /** Normalised device coordinates of the pointer. */
   readonly pointer = new Vector2();
   readonly touch = window.matchMedia("(pointer: coarse)").matches;
-  /** Whether the pointer is not on the drawing: it has yet to move, or is on something over it. */
+  /** True until the pointer moves, and while it is over a control instead of the canvas. */
   onControl = true;
   held = false;
   onClick: () => void = () => undefined;
   onGesture: () => void = () => undefined;
-  /** A move sideways: 1 to the next exhibit, -1 to the one before. */
+  /** 1 for the next exhibit, -1 for the previous one. */
   onTurn: (direction: 1 | -1) => void = () => undefined;
   onPull: (up: boolean) => void = () => undefined;
 
@@ -93,7 +90,7 @@ export class Input {
     this.travelled += Math.max(-260, Math.min(260, event.deltaY * unit));
   };
 
-  /** Turns once per push on a trackpad, however long its momentum goes on. */
+  /** Turns once per trackpad swipe, whatever its momentum. */
   private slide(distance: number, at: number) {
     const fresh = Math.abs(distance) > Math.abs(this.slid) * 2 + 8;
     if (fresh || at - this.slidAt > TURN_PAUSE) this.across = 0;

@@ -21,7 +21,7 @@ export const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2)
 export const easeOutBack = (t: number, overshoot = 1.70158) =>
   1 + (overshoot + 1) * (t - 1) ** 3 + overshoot * (t - 1) ** 2;
 
-/** Small deterministic generator, so scattered props land in the same place on every visit. */
+/** Seeded random numbers, so scattered props look the same on every visit. */
 export function seeded(seed: number) {
   let state = seed >>> 0;
   return () => {

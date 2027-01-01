@@ -2,13 +2,13 @@ import { type IUniform, Vector3 } from "three";
 
 import type { Pose } from "../engine/rail";
 
-/** How ragged the edges are, as a share of the picture, and how many lobes they have in a metre. */
+// Raggedness of the edges as a share of the picture, and lobes per metre.
 const TORN = 0.16;
 const LOBES = 0.34;
 
 /**
- * `sight` is a direction, as a place on a sheet of paper a metre away. Answers how far it is inside
- * the ink, and inside the paint, as shares of how ragged their edges are.
+ * `inside` tells how far a view direction is inside the ink and the paint, relative to the
+ * raggedness of their edges. `sight` is that direction on a plane one metre away.
  */
 const HEAD = /* glsl */ `
 uniform vec3 uStand;
@@ -57,13 +57,13 @@ if (uBare.y > 0.0) {
 `;
 
 /**
- * The street is a painting that is not finished around the front door. First the paint runs out
- * there, then the ink, and what is left is the sheet of paper on which the door stands.
+ * Leaves the street unfinished around the front door: the paint ends first, then the ink, until
+ * only paper is left.
  */
 export function createPaper() {
-  /** Where the visitor's eyes are, and how many metres in front of the door. */
+  /** Position of the camera, with z as the distance to the door. */
   const stand = new Vector3(0, 0, 1);
-  /** Metres around the door without ink and without paint, and how ragged that is. */
+  /** Radius without ink, radius without paint, and raggedness, in metres. */
   const bare = new Vector3(0, 0, 1);
   const uniforms: Record<string, IUniform> = { uStand: { value: stand }, uBare: { value: bare } };
   return {
@@ -71,7 +71,7 @@ export function createPaper() {
     head: HEAD,
     surface: SURFACE,
     sky: SKY,
-    /** `undrawn` and `unpainted` are shares of the picture, for somebody who looks at `door`. */
+    /** `undrawn` and `unpainted` are shares of the picture. */
     lay(
       { position, fov }: Pose,
       door: Vector3,

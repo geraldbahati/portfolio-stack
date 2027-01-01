@@ -35,22 +35,18 @@ import { createReel } from "./cinema-reel";
 import { createSemicolon } from "./cinema-semicolon";
 import { SETS } from "./sets";
 
-/** The flight from the door to the seats, and the farewell, in pixels of scrolling. */
+// Pixels of scrolling from the door to the seats, and from there to the end.
 const FLIGHT = 2600;
 const FAREWELL = 2100;
 const TOTAL = FLIGHT + FAREWELL;
-/** Pixels from one film to the next, for which the visitor stays seated. */
-const STEP = 160;
+const STEP = 160; // px between two films
 const SEATED = FLIGHT / TOTAL;
-/** Metres per second at which everything outside flies past, whether anyone scrolls or not. */
-const CRUISE = 46;
-/** How briskly the film is wound on, and visitors are carried to another seat. */
-const WINDING = 5.6;
-const SHUFFLE = 3.6;
-/** Without motion there is only a cut. */
-const AT_ONCE = 1e4;
-/** Seconds that an eye takes to see something, in which the film moves on. */
-const BLINK = 1 / 30;
+const CRUISE = 46; // m/s of everything outside
+// Damping rates for the film and for changing seats.
+const WIND_RATE = 5.6;
+const SEAT_RATE = 3.6;
+const INSTANT = 1e4; // reduced motion cuts to the next film
+const EXPOSURE = 1 / 30; // s, for the motion blur of the film
 
 type Seat = Required<Omit<RailKey, "at" | "roll">>;
 
@@ -71,24 +67,23 @@ const RAIL: readonly RailKey[] = [
   { at: 1, eye: [-16.5, 13.5, 34], look: [-0.6, 4.6, 0], fov: 46, crop: 0.2 },
 ];
 
-/** Pixels between the label and the screen, and how far the picture moves at most to leave them. */
+// Gap between label and screen in pixels, and the largest lens shift to make room for it.
 const GAP = 14;
-const FURTHEST = 0.14;
+const MAX_SHIFT = 0.14;
 
 const seen = new Vector3();
 const eye = new Vector3();
 const aim = new Vector3();
 const turned = new Quaternion();
 
-/** How far from the left something is in a view, as a share of its width. */
+/** Horizontal position in the picture, from 0 (left) to 1. */
 function leftOf(point: Vector3, pose: Pose, aspect: number) {
   seen.copy(point).sub(pose.position).applyQuaternion(turned.copy(pose.rotation).invert());
   const half = Math.tan((openingFor(pose, aspect) * Math.PI) / 360) * aspect;
   return (seen.x / -seen.z / half + 1) / 2;
 }
 
-/** How far visitors get up on the way from one seat to another, in metres. */
-const RISE = 0.9;
+const RISE = 0.9; // m that the camera rises between two seats
 
 function between(shares: readonly number[], out: Pose) {
   eye.set(0, 0, 0);
@@ -163,7 +158,7 @@ export const createCinema: SpaceFactory = async (context) => {
   const popcorn = createPopcorn(light, bucket, detail === 0 ? 22 : 46);
   const reel = createReel(library, light, reducedMotion);
   const semicolon = createSemicolon(light, context);
-  /** The sky and everything in it. The wreck stays upright, so this is what tilts when it banks. */
+  /** Everything outside. It tilts when the wreck banks, while the wreck stays level. */
   const outside = new Group();
   outside.add(streaks.mesh, ...rocks.meshes);
   scene.add(projection.screen, projection.beam, film.strip, dust.mesh, popcorn.mesh);
@@ -212,16 +207,16 @@ export const createCinema: SpaceFactory = async (context) => {
   const last = Math.max(0, films.length - 1);
   const evening = STEP * last;
   const length = TOTAL + evening;
-  /** Where on the way from the door to the farewell somebody is. It goes on after the last film. */
+  /** Camera position on the rail. Scrolling through the films does not move it. */
   const placeAt = (progress: number) => {
     const pixels = progress * length;
     return (pixels - clamp(pixels - FLIGHT, 0, evening)) / TOTAL;
   };
 
-  /** The film to show, and what should be in the gate: 0 the countdown, then every film, the end card. */
+  /** Selected film, and target frame: 0 is the countdown, then the films and the end card. */
   let chosen = 0;
   let goal = 0;
-  let winding = WINDING;
+  let winding = WIND_RATE;
   const gate = new Glide(goal);
   const shares = SEATS.map((_, index) => new Glide(index === 0 ? 1 : 0));
   let place = 0;
@@ -232,11 +227,11 @@ export const createCinema: SpaceFactory = async (context) => {
   const isShown = (index: number) => Math.abs(gate.value - index - 1) < 0.02;
   const seated = () => Math.abs(place - SEATED) < 0.02;
 
-  /** Winds the film on until a frame is in the gate. Further away takes longer, but not by much. */
+  /** Winds the film to a frame. Longer ways take only slightly longer. */
   function wind(to: number) {
     if (goal === to) return;
     goal = to;
-    winding = reducedMotion ? AT_ONCE : WINDING / (1 + Math.abs(to - gate.value) * 0.12);
+    winding = reducedMotion ? INSTANT : WIND_RATE / (1 + Math.abs(to - gate.value) * 0.12);
   }
 
   const show = (index: number) => {
@@ -244,14 +239,14 @@ export const createCinema: SpaceFactory = async (context) => {
   };
   const turn = (direction: number) => show((chosen + direction + films.length) % films.length);
 
-  /** The rail leads to the first seat. The visitor sits wherever the film on show put them. */
+  /** Follows the rail to the first seat, then moves to the seat of the current film. */
   function look(progress: number, out: Pose, { width, height }: Frame) {
     const at = placeAt(progress);
     rail.sample(at, out);
     const near = 1 - smooth(Math.abs(at - SEATED), 0.004, 0.09);
     if (near === 0) return;
     const covered = width > height ? (besideLabel(width) + GAP) / width : 0;
-    chair.shift.x = clamp(covered - leftOf(edge, chair, width / height), 0, FURTHEST);
+    chair.shift.x = clamp(covered - leftOf(edge, chair, width / height), 0, MAX_SHIFT);
     mixPoses(out, chair, near, out);
   }
 
@@ -316,7 +311,7 @@ export const createCinema: SpaceFactory = async (context) => {
       const leaving = Math.abs(position - library.playingIndex - 1);
       const wanted = goal === 0 ? chosen : goal - 1;
       library.update(inside ? wanted : -1, isShown(wanted), inside && leaving < 0.98, dt);
-      projection.wind(position, reducedMotion ? 0 : speed * BLINK, countdown);
+      projection.wind(position, reducedMotion ? 0 : speed * EXPOSURE, countdown);
       const flicker = reducedMotion ? 1 : 0.985 + Math.sin(time * 47) * 0.015;
       const shutter = (1 - smooth(speed, 0, 2) * 0.3) * flicker;
       const { color, level } = projection.cast;
@@ -324,7 +319,7 @@ export const createCinema: SpaceFactory = async (context) => {
       projection.brightness = (0.45 + level * 0.45) * shutter;
 
       const seat = chosen % SEATS.length;
-      const shuffle = reducedMotion ? AT_ONCE : SHUFFLE;
+      const shuffle = reducedMotion ? INSTANT : SEAT_RATE;
       between(
         shares.map((share, index) => share.follow(index === seat ? 1 : 0, shuffle, dt)),
         chair,

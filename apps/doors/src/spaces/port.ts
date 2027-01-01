@@ -16,15 +16,15 @@ import { createShutters, openAt } from "./port-shutters";
 import { createWhale } from "./port-whale";
 import { SETS } from "./sets";
 
-/** Size of a container, as in blender/jobs.py. */
+// Container size, as in blender/jobs.py.
 const WIDE = 6.06;
 const DEEP = 2.6;
 const STOREY = 2.9;
 
-/** The whole stack from the door, then every container from the newest down to the crates. */
+/** The whole stack, every job from the newest down, and the crates. */
 const STOPS = JOBS.length + 2;
 const LAST = STOPS - 1;
-/** Pixels of scrolling from one stop to the next. The first way is the longest. */
+// Pixels of scrolling to the first container, and from one to the next.
 const APPROACH = 1500;
 const DOWN = 860;
 const LENGTH = APPROACH + DOWN * (LAST - 1);
@@ -32,26 +32,23 @@ const VIEWS = Array.from({ length: STOPS }, (_, stop) =>
   stop === 0 ? 0 : (APPROACH + DOWN * (stop - 1)) / LENGTH,
 );
 
-/** Where the visitor stands at first, and what the picture has to leave free around the stack. */
+// First view: where the camera stands, and the space above and below the stack in pixels.
 const DOORSTEP = new Vector3(0, 1.7, -1.5);
 const ABOVE = 64;
 const BELOW = 96;
-const OPENING = 38;
-/** What the cat and the crane need above the containers, in metres. */
-const CROWN = 1.1;
-const GAP = 44;
-/** What the buttons take at the top of a tall screen, and a job and the map at the bottom of it. */
+const OPENING = 38; // fov in front of a container
+const HEADROOM = 1.1; // m above the stack, for the cat and the crane
+const GAP = 44; // px between the label and a container
+// Space for the buttons at the top of a tall screen, and for label and map at the bottom (px).
 const BUTTONS = 72;
 const WORDS = 400;
 
-/** When the crane lowers the newest container, when it leaves, and when the visit goes on by itself. */
+// Seconds in which the crane lowers a container and leaves, and until the tour goes on.
 const LOWER = [0.1, 2] as const;
 const GO = [2.3, 4.6] as const;
 const ONWARD = 2.9;
-/** Metres above its place at which the newest container starts. */
-const HANG = 15;
-/** Height of the cat in the model's metres. It is a large cat. */
-const CAT = 1.7;
+const HANG = 15; // m above its place, where the container starts
+const CAT_SCALE = 1.7;
 
 const UP = new Vector3(0, 1, 0);
 const front = new Vector3();
@@ -127,7 +124,7 @@ export const createPort: SpaceFactory = async (context) => {
   den.position.copy(seat).negate();
   den.add(cat.hotspot.object, ...["cat_body", "cat_head", "cat_tail"].map(part));
   perch.add(den);
-  perch.scale.setScalar(CAT);
+  perch.scale.setScalar(CAT_SCALE);
   root.add(perch);
 
   const doorway = new Portal({
@@ -145,7 +142,7 @@ export const createPort: SpaceFactory = async (context) => {
         note: `${years} · ${employer}`,
         title: role,
         brief: employer,
-        // A line of the label must not end after the hyphen.
+        // The word joiner keeps "M-Pesa" on one line.
         text: text.replaceAll("M-Pesa", "M-\u2060Pesa"),
         tags: tools.slice(0, SHOWN),
         place: [index + 1, LAST],
@@ -154,7 +151,7 @@ export const createPort: SpaceFactory = async (context) => {
     { title: "Tech stack", groups: STACK, place: [LAST, LAST] },
   ];
 
-  /** Which stop the visitor is at. Halves are between two. */
+  /** Current stop. Fractions are between two stops. */
   const stopAt = (progress: number) => {
     const pixels = progress * LENGTH;
     return pixels < APPROACH ? pixels / APPROACH : 1 + (pixels - APPROACH) / DOWN;
@@ -167,14 +164,14 @@ export const createPort: SpaceFactory = async (context) => {
   const to = createPose();
 
   function frameAll(out: Pose, { width, height }: Frame) {
-    const tall = STOREY * floors.length + CROWN;
+    const tall = STOREY * floors.length + HEADROOM;
     const away = DOORSTEP.z - top.position.z;
     const metre = tall / (height - ABOVE - BELOW);
     out.position.copy(DOORSTEP);
     out.rotation.identity();
     out.fov = (Math.atan((metre * height) / 2 / away) * 360) / Math.PI;
     out.crop = 1;
-    // On a phone it stands a little to the left, or nobody would ever see the whale.
+    // On phones the stack moves to the left, so the whale is in view.
     const aside = width > height ? 0 : -Math.max(0, width - WIDE / metre - 24) * 0.3;
     out.shift.set(aside / width, (BELOW + DOORSTEP.y / metre) / height - 0.5);
   }
@@ -217,7 +214,7 @@ export const createPort: SpaceFactory = async (context) => {
     };
   });
 
-  // Next to the things that answer in an open container there is only something to look at.
+  // An open container swallows clicks next to its objects, or they would fold the label.
   const insides = floors.map((floor, index): Hotspot => {
     const size = [WIDE * 1.28, STOREY * 1.28, 0.1] as const;
     return {
@@ -273,7 +270,7 @@ export const createPort: SpaceFactory = async (context) => {
       whale.update(frame, frame.width > frame.height ? 21 : 11.5, -76);
 
       catRay.copy(frame.ray);
-      catRay.origin.sub(perch.position).divideScalar(CAT).add(seat);
+      catRay.origin.sub(perch.position).divideScalar(CAT_SCALE).add(seat);
       cat.update({ ...frame, ray: catRay });
     },
     onEnter() {

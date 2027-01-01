@@ -1,4 +1,4 @@
-/** The monogram on a square of 500, to be filled by the even-odd rule: its letters are cut out. */
+/** Monogram on a 500 x 500 square. Needs the even-odd fill rule: the letters are cut out. */
 export const LOGO = [
   "M247 71 378 185V313L247 426 116 313V185z",
   "M242 97V177H217V154L158 206V293L203 332V366L133 305V194z",

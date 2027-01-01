@@ -16,12 +16,11 @@ export const DAYLIGHT = {
   grain: 0.14,
 } as const;
 
-/** How far its leaf swings, in radians. */
-export const SWING = 1.95;
+export const SWING = 1.95; // rad when fully open
 
 export const DOORWAY = { width: 1.3, height: 2.5 } as const;
 
-/** The cat beside it. The hallway ends at the front door, so it is one cat in two spaces. */
+/** Shared by every space that shows the front door, so it stays the same cat. */
 export const FRONT_CAT = createMood();
 
 const LEAKS = ["#4cc3ea", "#ff8a2b", "#ff4f9b"].map((hex) => new Color(hex));
@@ -36,7 +35,7 @@ export function tintLeak(color: Color, time: number) {
 export const loadFrontDoor = (options: Omit<ModelSetOptions, "model" | "atlas">) =>
   loadModelSet({ ...options, ...SETS.door });
 
-/** The paper around the front door. It takes the shadows, and nobody sees where it ends. */
+/** Paper around the door. Shows the baked shadow and fades into the blank page. */
 export const createGround = (light: SpaceLight, atlas: Texture | null, shown: IUniform<number>) =>
   createInkMaterial({
     light,
@@ -80,7 +79,7 @@ export function createLeak(light: SpaceLight, door: Object3D, color: Color) {
   door.add(spill);
   return {
     color,
-    /** 0..1: how much of it gets lost because the door stands open. */
+    /** How far the door is open, 0..1. Fades the light on the ground. */
     open,
     dispose() {
       shine.dispose();

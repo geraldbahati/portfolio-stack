@@ -43,7 +43,7 @@ svg {
   --sheet: var(--paper);
   position: fixed;
   inset: 0;
-  /* Unlike hidden, it cannot be scrolled by whatever takes the focus either. */
+  /* Unlike hidden, this does not scroll when something inside gets the focus. */
   overflow: clip;
   color: var(--ink);
   touch-action: none;
@@ -71,7 +71,7 @@ canvas {
   opacity: 1;
 }
 
-/* The front door is drawn by hand while the real one loads behind it. Its lines are traced from that. */
+/* Sketch of the front door, shown while the 3D one loads. */
 
 .sketch {
   position: absolute;
@@ -84,7 +84,7 @@ canvas {
   transition: opacity 0.4s ease 0.45s;
 }
 
-/* The dash overshoots its path at both ends, or round caps leave a dot before it is drawn. */
+/* Longer than the path, because round caps leave a dot before it is drawn. */
 .sketch .line {
   stroke-width: calc(var(--pen, 0.53) * 1.5px);
   stroke-dasharray: 1.1 1.3;
@@ -194,7 +194,7 @@ canvas {
   visibility: hidden;
 }
 
-/* A finger never hovers, so the arrow that others see on the cursor stands on the picture. */
+/* Touch screens have no hover, so the arrow is on the picture instead of the cursor. */
 .ways svg {
   position: absolute;
   top: 0.45rem;
@@ -494,7 +494,7 @@ canvas {
   color: inherit;
 }
 
-/* The label grows upwards, so its arrows stay where they are however much there is to read. */
+/* Grows upwards, so the arrows stay in place. */
 .label-turn {
   display: flex;
   align-items: center;
@@ -755,7 +755,7 @@ canvas {
   scale: 1;
 }
 
-/* A ring, so that whatever it points at stays readable. */
+/* A ring, so that the target stays readable. */
 .cursor[data-kind="press"] {
   border: 3px solid var(--night);
   outline: 2.5px solid var(--paper);
@@ -776,7 +776,7 @@ canvas {
   cursor: none;
 }
 
-/* The same controls for keyboards and screen readers. Each one appears when focused. */
+/* Controls for keyboards and screen readers, visible on focus. */
 
 .unseen,
 .spots {
@@ -821,8 +821,7 @@ canvas {
   border-radius: 4px;
 }
 
-/* Words only, for browsers without scripts or WebGL 2. Everybody else finds the same links by
-   keyboard. */
+/* Text version for browsers without scripts or WebGL 2. The controls above have the same links. */
 
 .plain {
   position: absolute;
@@ -890,7 +889,7 @@ html:not(.plain-only) .plain :is(h1, h2) {
   }
 }
 
-/* A phone, or a narrow window. */
+/* Phones and narrow windows. */
 @media (max-width: 48rem) and (max-aspect-ratio: 1) {
   .map {
     right: max(0.75rem, env(safe-area-inset-right));
@@ -947,7 +946,7 @@ html:not(.plain-only) .plain :is(h1, h2) {
   }
 }
 
-/* On a phone the words would hide what they are about, so they are folded away behind its title. */
+/* Phones fold the label to its title, or it would cover the exhibit. */
 @media (max-width: 48rem) and (max-aspect-ratio: 1), (max-height: 34rem) and (min-aspect-ratio: 1) {
   .label-fold {
     display: grid;
@@ -1145,8 +1144,8 @@ html:not(.plain-only) .plain :is(h1, h2) {
 }
 
 /*
- * On a tall screen the name stands above the door, whose top is 1.34 metres above the middle. It
- * shrinks where the sound button leaves it little room.
+ * Tall screens show the name above the door, whose top is 1.34 metres above the middle. It shrinks
+ * where the sound button leaves little room.
  */
 @media (max-aspect-ratio: 1) {
   .hello {

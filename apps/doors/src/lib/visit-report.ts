@@ -1,6 +1,6 @@
 import { pathTo, ROOMS } from "./rooms";
 
-/** `left_early` is before the front door could be opened. All after it left visitors with the words. */
+/** `left_early` is before the front door could be opened. The ones after it fell back to text. */
 const OUTCOMES = [
   "opened",
   "left_early",
@@ -12,19 +12,19 @@ const OUTCOMES = [
 
 export type Outcome = (typeof OUTCOMES)[number];
 
-/** What a visit was like. Nothing in it says whose visit it was. */
+/** Anonymous summary of a visit. */
 export interface VisitReport {
-  /** The visitor has come back to a page that has reported already. Everything in here is news. */
+  /** Follow-up of an earlier report. Only contains what is new. */
   continued?: boolean;
   outcome?: Outcome;
   /** Milliseconds until the front door could be opened. */
   opened_ms?: number;
   fps?: number;
-  /** The share of the full resolution that the device could draw at that pace. */
+  /** Share of the full resolution at that frame rate. */
   sharpness?: number;
   touch?: boolean;
   rooms?: string[];
-  /** Contacts and projects whose links they followed, such as `contact:linkedin`. */
+  /** Contacts and projects that were opened, such as `contact:linkedin`. */
   links?: string[];
 }
 
@@ -50,7 +50,7 @@ const FIELDS: Record<keyof VisitReport, (value: unknown) => boolean> = {
   links: list(MOST_LINKS, (link) => LINK.test(link)),
 };
 
-/** Anybody can send anything here. Only what this site could have written is a report. */
+/** The endpoint is public, so only accept reports this site could have sent. */
 export function readVisit(input: unknown): VisitReport | null {
   if (typeof input !== "object" || input === null) return null;
   const known = Object.entries(input).every(

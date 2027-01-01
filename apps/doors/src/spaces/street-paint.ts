@@ -22,7 +22,7 @@ const TINTS: Record<string, Tint> = {
 };
 const PLAIN: Tint = { tile: "#38305c", shade: "#1d1736", letters: CREAM };
 
-/** Outlines on a square, and whether they are filled or drawn with a line. */
+/** Paths on a square of `size`, stroked unless `filled`. */
 const ICONS: Record<string, { size: number; path: string; filled?: boolean }> = {
   email: { size: 24, path: "M3 5h18v14H3zM3.5 6l8.5 7.5L20.5 6" },
   linkedin: {
@@ -49,7 +49,7 @@ const ICONS: Record<string, { size: number; path: string; filled?: boolean }> = 
   },
 };
 
-/** A rectangle on something painted, in metres from its lower left corner. */
+/** Rectangle in metres, from the lower left corner of the panel. */
 export interface Tile {
   x: number;
   y: number;
@@ -59,7 +59,7 @@ export interface Tile {
 
 type Context = CanvasRenderingContext2D;
 
-/** Sets the largest lettering up to `size` with which the words fit into `room`. */
+/** Sets the largest font size up to `size` at which the words fit into `room`. */
 function fit(context: Context, words: string, weight: number, size: number, room: number) {
   context.font = `${weight} ${size}px ${FONT}`;
   const { width } = context.measureText(words);
@@ -102,8 +102,8 @@ const linesOf = ({ handle }: ContactLink) => {
 };
 
 /**
- * One way to get in touch. `wide` stretches the icon, for whatever is looked at from the side.
- * Without `handles` there is only the name under it.
+ * Paints one contact. `wide` stretches the icon for panels that are seen at an angle. Without
+ * `handles` only the name is shown.
  */
 export function paintTile(
   context: Context,

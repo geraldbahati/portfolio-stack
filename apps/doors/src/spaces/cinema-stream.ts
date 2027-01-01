@@ -3,7 +3,7 @@ import type Hls from "hls.js/light";
 import type { Film } from "../engine/types";
 import { report } from "../lib/trouble";
 
-/** A film on its way here. It sets off while the screen still belongs to another one. */
+/** Video stream of a film. Starts loading while another one is still on screen. */
 export class Stream {
   private hls: Hls | null = null;
   private closed = false;
@@ -13,7 +13,7 @@ export class Stream {
     this.opened = this.open(film);
   }
 
-  /** Browsers that can only play a stream by themselves keep its pixels to themselves too. */
+  /** Needs hls.js, because native HLS playback does not let WebGL read the pixels. */
   private async open({ start, stream }: Film) {
     const { default: Hls } = await import("hls.js/light");
     if (this.closed || !Hls.isSupported()) return;

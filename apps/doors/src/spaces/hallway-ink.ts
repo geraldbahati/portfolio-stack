@@ -1,6 +1,6 @@
 import { type Color, type IUniform, type Vector3, Vector4 } from "three";
 
-/** How many blots of paint there can be at a time. The last of them are thick on every surface. */
+// Maximum number of paint blots. The last SPLATS of them are opaque on every surface.
 export const BLOTS = 14;
 export const SPLATS = 3;
 
@@ -80,7 +80,7 @@ export function createHallwayInk(sills: readonly Vector3[], roomLight: readonly 
     pigments,
     ajar,
     dark,
-    /** Metres from the entrance up to which there are lines. */
+    /** Metres from the entrance that have been drawn so far. */
     drawn,
     surface: (absorb: number) => ({
       head: HEAD,

@@ -5,45 +5,37 @@ import type { ModelSet } from "../engine/assets";
 import { createInkMaterial, type SpaceLight } from "../engine/ink-material";
 import { clamp, damp, lerp, smooth, TAU } from "../engine/math";
 
-/** Radius of a wheel, and metres from the bumper to the axles, as in blender/nganya.py. */
+// Wheel radius and distance from the bumper to the axles in metres, as in blender/nganya.py.
 const WHEEL = 0.47;
 const FRONT = 1.55;
 const REAR = 6.6;
 const ROAD = -0.14;
 
-/** Metres per second squared, the seconds spent on the brakes, and those at full speed before. */
-const BRAKES = 14;
-const BRAKING = 1.75;
-const RACING = 1.2;
+const BRAKES = 14; // m/s²
+const BRAKING = 1.75; // s
+const RACING = 1.2; // s at full speed before that
 const SPEED = BRAKES * BRAKING;
-/** Seconds before it stands in which the tail swings round, and those that everybody gets to look. */
-const SLIDE = 1.5;
-const LOOK = 0.7;
-/** Where its lane is, and how many metres before the stop it leaves it. */
-const LANE = 2.9;
-const SWERVE = 30;
+const SLIDE = 1.5; // s of sliding at the end
+const LOOK = 0.7; // s to take a look before the visitor can go on
+const LANE = 2.9; // x of its lane
+const SWERVE = 30; // m before the stop, where it leaves the lane
 
-/** Metres per second squared with which it pulls away, and per second at most when it is late. */
-const PULL = 5.5;
-const RUSH = 26;
-/** Metres of its way out that are worked out, and from one place on it to the next. */
-const OUT = 40;
-const STEP = 0.1;
-/** Radians that the front wheels can turn, and the share of a slide in which they are left. */
-const LOCK = 0.62;
-const PARKED = 0.38;
+const PULL = 5.5; // m/s²
+const RUSH = 26; // m/s at most when it has to catch up
+// The way out is computed in advance, this far (m) and in steps of this size (m).
+const EXIT_LENGTH = 40;
+const EXIT_STEP = 0.1;
+const MAX_STEER = 0.62; // rad
+const PARKED_STEER = 0.38; // steering angle after the stop, as a share of the yaw
 
-/** Where it stops: the middle of its bumper on the ground, and how far it has turned. */
+/** Where it stops: middle of the front bumper, and yaw. */
 export interface Stand {
   x: number;
   z: number;
   yaw: number;
 }
 
-/**
- * What makes the lamps of a group blink. `here` is a place on the bus. Like on the real ones, they
- * keep the beat of the music.
- */
+/** Blinking per lamp group in GLSL, on the beat. `here` is the position on the bus. */
 const PATTERNS: Record<string, string> = {
   bullets: "step(0.5, fract(here.x * 0.9 + here.y * 1.7 + here.z * 0.45 - uBeat))",
   bars: "mix(0.35, 1.0, step(0.5, fract(here.x * 0.42 - here.z * 0.2 - uBeat * 0.5)))",
@@ -63,23 +55,23 @@ function createSpring(stiffness: number, friction: number) {
   };
 }
 
-/** Metres still to go when it stands in so many seconds. */
+/** Distance to the stop, that many seconds before it stands still. */
 function wayLeft(seconds: number) {
   if (seconds < BRAKING) return 0.5 * BRAKES * Math.max(0, seconds) ** 2;
   return 0.5 * BRAKES * BRAKING ** 2 + SPEED * (seconds - BRAKING);
 }
 
 function wayOut({ x, yaw, z }: Stand) {
-  const way = [{ x, z, yaw, steer: clamp(-yaw * PARKED, -LOCK, LOCK) }];
-  for (let gone = STEP; gone < OUT; gone += STEP) {
+  const way = [{ x, z, yaw, steer: clamp(-yaw * PARKED_STEER, -MAX_STEER, MAX_STEER) }];
+  for (let gone = EXIT_STEP; gone < EXIT_LENGTH; gone += EXIT_STEP) {
     const from = way[way.length - 1] as (typeof way)[number];
-    const wanted = clamp((-Math.PI / 2 - from.yaw) * 2, -LOCK, LOCK);
-    const steer = damp(from.steer, wanted, 7, STEP / Math.sqrt(2 * PULL * gone));
-    const turned = from.yaw + (STEP * Math.tan(steer)) / (REAR - FRONT);
-    // The rear axle only ever moves straight ahead.
+    const wanted = clamp((-Math.PI / 2 - from.yaw) * 2, -MAX_STEER, MAX_STEER);
+    const steer = damp(from.steer, wanted, 7, EXIT_STEP / Math.sqrt(2 * PULL * gone));
+    const turned = from.yaw + (EXIT_STEP * Math.tan(steer)) / (REAR - FRONT);
+    // The rear axle only moves straight ahead, as in a bicycle model.
     way.push({
-      x: from.x - Math.sin(from.yaw) * REAR + Math.sin(turned) * (REAR + STEP),
-      z: from.z - Math.cos(from.yaw) * REAR + Math.cos(turned) * (REAR + STEP),
+      x: from.x - Math.sin(from.yaw) * REAR + Math.sin(turned) * (REAR + EXIT_STEP),
+      z: from.z - Math.cos(from.yaw) * REAR + Math.cos(turned) * (REAR + EXIT_STEP),
       yaw: turned,
       steer,
     });
@@ -88,8 +80,8 @@ function wayOut({ x, yaw, z }: Stand) {
 }
 
 /**
- * The bus. It races down the street, breaks into a slide and stops across it. Every wheel turns as
- * far as the ground passes under it, and the ones in front steer.
+ * The bus, a nganya. It races down the street, brakes into a slide and stops across it. Its wheels
+ * roll with the distance and the front ones steer.
  */
 export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
   const { part } = set;
@@ -107,7 +99,7 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
 
   const power = { value: 1 };
   const beat = { value: 0 };
-  /** How bright they are when nothing but the beat decides. Without music they are steady. */
+  /** Brightness on the beat, constant without music. */
   const pulse = { value: 1 };
   let dancing = 0;
   const lamps = Object.entries(PATTERNS).map(([name, pattern]): ShaderMaterial => {
@@ -141,12 +133,12 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
 
   let stand: Stand = { x: 0, z: 0, yaw: 0 };
   const place = { x: 0, z: 0, yaw: 0, steer: 0, speed: 0 };
-  /** For whatever it throws light or a shadow on: where it is on the ground, and its turn. */
+  /** Position and yaw, for its shadow and the light on the road. */
   const ground = { value: new Vector3() };
   let clock = 0;
   let sliding = 0;
   let creep = 0;
-  /** Metres that it has driven off again. */
+  /** Metres driven since leaving. */
   let gone = 0;
   let out: ReturnType<typeof wayOut> = [];
   const springs = {
@@ -164,18 +156,22 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
     place.x = lerp(stand.x, LANE, smooth(way, 1, SWERVE)) - Math.sin(place.yaw) * creep;
     place.z = stand.z - way - Math.cos(place.yaw) * creep;
     place.speed = Math.min(SPEED, BRAKES * left);
-    place.steer = clamp(-place.yaw * lerp(PARKED, 1, smooth(place.speed, 0, 5)), -LOCK, LOCK);
+    place.steer = clamp(
+      -place.yaw * lerp(PARKED_STEER, 1, smooth(place.speed, 0, 5)),
+      -MAX_STEER,
+      MAX_STEER,
+    );
     sliding = smooth(place.speed, 0.5, 6) * smooth(turned, 0.02, 0.25);
   }
 
   function driveOff(metres: number, dt: number) {
     const step = clamp(metres - gone, -RUSH * dt, RUSH * dt);
     gone += step;
-    const index = Math.min(gone / STEP, out.length - 2);
+    const index = Math.min(gone / EXIT_STEP, out.length - 2);
     const [from, to] = [out[Math.floor(index)], out[Math.floor(index) + 1]];
     if (!from || !to) return;
     const share = index % 1;
-    const beyond = gone - index * STEP;
+    const beyond = gone - index * EXIT_STEP;
     place.yaw = lerp(from.yaw, to.yaw, share);
     place.x = lerp(from.x, to.x, share) + Math.sin(place.yaw) * beyond;
     place.z = lerp(from.z, to.z, share) + Math.cos(place.yaw) * beyond;
@@ -215,11 +211,11 @@ export function createNganya(set: ModelSet, light: SpaceLight, still: boolean) {
     power,
     pulse,
     tyres: wheels.map(({ wheel }): Object3D => wheel),
-    /** 0..1 while the tyres scream. */
+    /** 0..1, for the smoke of the tyres. */
     get sliding() {
       return sliding;
     },
-    /** Whether it stands where it can be read, and whether it has done so for a moment. */
+    /** `stands` once it has stopped, `seen` a moment later. */
     get stands() {
       return gone === 0 && (still || clock > RACING + BRAKING - 0.3);
     },

@@ -17,8 +17,7 @@ import { Stream } from "./cinema-stream";
 const FONT = '"Syne Variable", sans-serif';
 const PAPER = "#f7ecce";
 const INK = "#1c1730";
-/** How long somebody has to want a film before its video is worth loading, in seconds. */
-const SETTLE = 0.2;
+const LOAD_DELAY = 0.2; // s a film has to stay selected before its video loads
 const SPILL_SAMPLES = 8;
 
 const loader = new TextureLoader().setCrossOrigin("anonymous");
@@ -69,7 +68,7 @@ sampler.width = SPILL_SAMPLES;
 sampler.height = SPILL_SAMPLES;
 const samplerContext = sampler.getContext("2d", { willReadFrequently: true });
 
-/** Pale pictures light the room in the wreck's own lilac, colourful ones in their colour. */
+/** Light for pale stills. Colourful ones use their own colour. */
 const LILAC = new Color("#ecdcff");
 
 export interface Cast {
@@ -111,17 +110,17 @@ interface Print {
 const CELL_WIDTH = 384;
 const CELL_HEIGHT = 216;
 
-/** The reels: a still each, and one shared video for whichever film is in the gate. */
+/** One still per film, and one video element for the film on screen. */
 export class FilmLibrary {
   readonly prints: Print[];
   readonly count = drawCount();
-  /** For a film whose still has not come, or never will. */
+  /** For a still that is loading or has failed. */
   readonly blank = drawBlank();
   readonly ending = drawEnding();
   readonly strip: CanvasTexture;
   readonly moving: VideoTexture;
   readonly cardCast: Cast = { color: new Color("#ffe9b8"), level: 0.85 };
-  /** 0 shows the still, 1 the moving picture. */
+  /** 0 shows the still, 1 the video. */
   playing = 0;
   playingIndex = -1;
 
@@ -168,7 +167,7 @@ export class FilmLibrary {
     document.addEventListener("visibilitychange", this.onVisibility);
   }
 
-  /** Nothing keeps streaming in a tab nobody looks at. */
+  /** Pauses the video in background tabs. */
   private readonly onVisibility = () => {
     if (document.hidden) this.video.pause();
     else if (this.playingIndex !== -1) this.video.play().catch(() => undefined);
@@ -192,8 +191,8 @@ export class FilmLibrary {
   }
 
   /**
-   * Call every frame with the film to show, whether it stands still in the gate already, and whether
-   * the one that plays is still to be seen. It rolls out of the picture without stopping.
+   * Call every frame. `ready` means that the selected film has stopped in the gate, `visible` that
+   * the playing one is still on screen. It keeps playing until it is out of view.
    */
   update(index: number, ready: boolean, visible: boolean, dt: number) {
     if (index !== this.wanted) {
@@ -204,7 +203,7 @@ export class FilmLibrary {
     }
     this.waited += dt;
     const film = this.prints[index]?.film;
-    if (film && index !== this.playingIndex && this.waited > SETTLE) {
+    if (film && index !== this.playingIndex && this.waited > LOAD_DELAY) {
       this.next ??= new Stream(film);
     }
     if (this.playingIndex !== -1 && !visible) {
@@ -225,7 +224,7 @@ export class FilmLibrary {
     }
   }
 
-  /** Lets go of the video, so only one film is ever decoding. */
+  /** Releases the video, so only one film is decoded at a time. */
   private stop() {
     this.video.pause();
     this.stream?.close();

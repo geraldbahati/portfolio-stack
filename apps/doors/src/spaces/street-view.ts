@@ -5,21 +5,21 @@ import type { Frame } from "../engine/types";
 import type { Stand } from "./street-nganya";
 
 const EYE = new Vector3(0, 1.4, -3);
-/** The bus shows its side on a wide screen, and its face on a tall one. */
+// Side view for wide screens, front view for tall ones.
 const ACROSS: Stand = { x: -1.5, z: -14, yaw: -0.89 };
 const FACING: Stand = { x: 0.1, z: -14, yaw: -0.13 };
 
-/** What the interface needs at the edges, in pixels, and the width that a link should have. */
+// Margins for the interface, in pixels.
 const ABOVE = 20;
 const BELOW = 92;
 const ASIDE = 18;
-/** The same for a link, which must not lie under anything, and the width that it should have. */
+// Margins for the contact links, and the smallest width they should have, in pixels.
 const CLEAR = { above: 72, below: 78 };
 const LINK = 92;
 
 type Corner = readonly [across: number, up: number, ahead: number];
 
-/** The outermost corners of the bus, of its face alone, and of what has to be read on it. */
+// Corners of the bus, of its front, of the panels with the links, and of the last link.
 const WHOLE: readonly Corner[] = [
   [-1.56, 2.9, 0.12],
   [1.56, 1.6, 0.12],
@@ -47,7 +47,7 @@ const LAST: readonly Corner[] = [
   [1.23, 2.9, -8.08],
 ];
 
-/** The space that corners take up in the picture, in metres on a wall one metre away. */
+/** Bounding box of the corners on a plane one metre away. */
 function extentOf(corners: readonly Corner[], { x, yaw, z }: Stand) {
   const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
   const seen = corners.map(([across, up, ahead]) => {
@@ -60,14 +60,14 @@ function extentOf(corners: readonly Corner[], { x, yaw, z }: Stand) {
   return { left, right, bottom, top, width: right - left, height: top - bottom };
 }
 
-/** Moves a stretch as little as possible to get it between two limits. */
+/** Smallest shift that gets a range between two limits. */
 const between = (start: number, end: number, least: number, most: number) =>
   Math.max(0, least - start) || Math.min(0, most - end);
 
 export const isTall = ({ height, width }: Frame) => height > width;
 export const standFor = (frame: Frame) => (isTall(frame) ? FACING : ACROSS);
 
-/** Fills the screen with the bus, and gets closer where its links would be too small. */
+/** Fits the bus into the screen, and moves closer if its links would be too small. */
 export function frameBus(out: Pose, frame: Frame) {
   const { height, width } = frame;
   const side = !isTall(frame);

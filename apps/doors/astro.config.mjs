@@ -12,16 +12,16 @@ export default defineConfig({
   },
   env: {
     schema: {
-      // Published projects and contact links are public, so local work reads the live ones.
+      // Public data, so local development can read it from production.
       PUBLIC_SERVER_URL: envField.string({
         access: "public",
         context: "server",
         default: "https://portfolio-api.geraldbahati.dev",
       }),
       PUBLIC_CLASSIC_URL: envField.string({ access: "public", context: "server", optional: true }),
-      /** Every other hostname leads to this one. */
+      /** Canonical hostname. All others redirect here. */
       PUBLIC_HOSTNAME: envField.string({ access: "public", context: "server", optional: true }),
-      /** Without it, problems are only logged. */
+      /** Errors are only logged without it. */
       PUBLIC_POSTHOG_KEY: envField.string({ access: "public", context: "server", optional: true }),
       ENVIRONMENT: envField.string({
         access: "public",
@@ -32,7 +32,7 @@ export default defineConfig({
   },
   vite: {
     build: {
-      // three.js is one indivisible renderer; splitting it only adds round trips.
+      // three.js is one big chunk; splitting it only adds round trips.
       chunkSizeWarningLimit: 800,
     },
     optimizeDeps: {

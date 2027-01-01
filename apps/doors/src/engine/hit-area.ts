@@ -2,7 +2,7 @@ import { BoxGeometry, Mesh, MeshBasicMaterial, type Object3D } from "three";
 
 const unseen = new MeshBasicMaterial();
 
-/** An invisible box that can be pointed at, sized for fingers rather than for the drawing. */
+/** Invisible box for the pointer, sized for fingers rather than for the drawing. */
 export function createHitArea(
   parent: Object3D,
   size: readonly [number, number, number],

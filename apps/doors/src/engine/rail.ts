@@ -6,9 +6,9 @@ export interface Pose {
   position: Vector3;
   rotation: Quaternion;
   fov: number;
-  /** What a narrow screen gives up: 0 keeps the full width in frame, 1 keeps the full height. */
+  /** How narrow screens crop: 0 keeps the full width in frame, 1 the full height. */
   crop: number;
-  /** Shares of its width and height by which the picture moves right and up, without a turn. */
+  /** Lens shift to the right and up, as shares of the picture. */
   shift: Vector2;
 }
 

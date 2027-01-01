@@ -26,24 +26,19 @@ import type { FindId } from "./lib/finds";
 import { report } from "./lib/trouble";
 import type { Visit } from "./lib/visit";
 
-/** How long a door swings before the visitor starts to move, in seconds. */
-const HEAD_START = 0.45;
+const HEAD_START = 0.45; // s the door swings before the camera moves
 const PAPER = "#fbf9f4";
 const MAX_STEP = 1 / 20;
 const SWAY = 0.035;
-/** Seconds in which nothing follows the pointer yet, while the door takes over from its sketch. */
-const HANDOVER = 0.9;
-/** Pixels per second at which visitors are carried from one view to the next. */
-const PACE = 900;
-/** Seconds in which a sheet of paper covers one picture, and uncovers the next. */
+const HANDOVER = 0.9; // s without pointer sway while the 3D door replaces the sketch
+const DEFAULT_PACE = 900; // px/s between two views
+// A cut fades to blank paper and back (seconds).
 const COVER = 0.4;
 const UNCOVER = 0.7;
-/** Metres in one frame that are no walk, but the change to another picture. */
-const JUMP = 2;
-/** How much of the way out of a room is behind them when its door begins to fall shut. */
-const CLEAR = 0.84;
-/** How loud the music is in a space while its doors are closed, 0..1. It plays in the rooms. */
-const HEARD: Record<SpaceId, number> = {
+const JUMP = 2; // m per frame; more than that is a cut, not movement
+const SHUT_AT = 0.84; // share of the way out after which the door falls shut
+/** Music level per space while its doors are closed, 0..1. */
+const MUSIC_LEVEL: Record<SpaceId, number> = {
   threshold: 0,
   hallway: 0.25,
   cinema: 1,
@@ -52,20 +47,20 @@ const HEARD: Record<SpaceId, number> = {
 };
 
 export interface DoorsHud {
-  /** The visitor has arrived somewhere new, or is only `passing` on the way to somewhere else. */
+  /** `passing` is true if the visitor is only on the way to another space. */
   onSpace: (space: Space, passing: boolean) => void;
   /**
-   * `progress` is where the visitor is, or where they have asked to go. `leaving` goes from 0 to 1 or
-   * -1 while they scroll on past an end.
+   * `progress` is the current or requested rail position. `leaving` goes to 1 or -1 when scrolling
+   * past an end.
    */
   onFrame: (space: Space, progress: number, leaving: number) => void;
   onHover: (hotspot: Hotspot | null) => void;
-  /** The visitor wants to go somewhere that is still loading. Null once it has arrived. */
+  /** The space being waited for, or null once it has loaded. */
   onWait: (id: SpaceId | null) => void;
   onFind: (id: FindId) => void;
   onBurst: (word: string, x: number, y: number) => void;
   onPull: (up: boolean) => void;
-  /** Folds the label. False when there is nothing to fold. */
+  /** Returns false if there is no label to fold. */
   fold: () => boolean;
 }
 
@@ -99,14 +94,13 @@ export class DoorsApp {
   private current: Space | null = null;
   private crossing: Crossing | null = null;
   private busy = false;
-  /** Where the visitor asked to go while that was not possible yet. */
+  /** Destination requested while it was loading or another crossing was running. */
   private wish: SpaceId | null = null;
   private progress = 0;
-  /** Metres per second at which the visitor moves by scrolling. */
-  private speed = 0;
+  private speed = 0; // m/s from scrolling
   private readonly guide = new Guide();
   private hovered: Hotspot | null = null;
-  /** The hotspot whose link is under the pointer, or has the focus. */
+  /** Hotspot of the link that is hovered or focused. */
   private linked: Hotspot | null = null;
   private handle = 0;
   private last = 0;
@@ -178,7 +172,7 @@ export class DoorsApp {
     return this.sharpness.summary;
   }
 
-  /** A link that lies over a hotspot counts as the hotspot. */
+  /** Links on top of the canvas stand in for their hotspot. */
   point(hotspot: Hotspot | null) {
     this.linked = hotspot;
   }
@@ -187,7 +181,7 @@ export class DoorsApp {
     return outlineOf(object, this.camera, this.frame.width, this.frame.height);
   }
 
-  /** Builds a space once and gets it ready to draw, so opening its door never stutters. */
+  /** Builds and compiles a space once, so opening its door does not stutter. */
   load(id: SpaceId): Promise<Space> {
     let pending = this.loads.get(id);
     if (!pending) {
@@ -205,7 +199,7 @@ export class DoorsApp {
     return pending;
   }
 
-  /** Waits for a world that is still loading. One that cannot be fetched is a locked door. */
+  /** Loads a space while the HUD shows that it is loading. Returns null if that fails. */
   private async reach(id: SpaceId) {
     this.options.hud.onWait(id);
     try {
@@ -241,7 +235,7 @@ export class DoorsApp {
     try {
       const opening = from.swing?.(entry, true) ?? space.swing?.(exit, true);
       if (!from.swing) entry.open = 1;
-      // Nobody waits for a door that opens behind their back.
+      // No need to wait for a door that opens behind the visitor.
       if (opening && from.swing) {
         await this.tweens.run(() => undefined, { duration: HEAD_START });
       }
@@ -264,10 +258,7 @@ export class DoorsApp {
     }
   }
 
-  /**
-   * Whether there is a way through a door, and between which poses. It starts where the visitor
-   * stands, or in a room at the door that they came in by.
-   */
+  /** Writes the start and end pose, and returns whether the camera can move between them. */
   private canWalk(
     from: Space,
     to: Space,
@@ -281,7 +272,7 @@ export class DoorsApp {
     from.pose(entry.at, departure, this.frame);
     if (entry.side(departure.position) > 0) copyPose(this.pose, departure);
     const away = entry.side(departure.position);
-    // A shot from far enough back can stand behind its own doorway, and there is no way in from there.
+    // A pose far enough back can end up behind its own doorway.
     if (away * exit.side(arrival.position) >= 0) return false;
     return away < 0 || entry.inView(this.camera);
   }
@@ -349,8 +340,8 @@ export class DoorsApp {
   }
 
   private stand(space: Space, progress: number) {
-    const { scrollLength: length, views, pace = PACE, scenic } = space;
-    // Without motion nobody is carried anywhere, so they start where there is something to see.
+    const { scrollLength: length, views, pace = DEFAULT_PACE, scenic } = space;
+    // Nothing moves by itself with reduced motion, so start at a view.
     const at = this.reducedMotion ? closest(views, progress) : progress;
     const route = { length, views: views.map((view) => view * length), pace, scenic };
     this.guide.start(route, at * length, this.reducedMotion ? UNCOVER : 0);
@@ -391,7 +382,7 @@ export class DoorsApp {
     this.progress = damp(this.progress, shareOf(space, guide.at), 5.5, dt);
   }
 
-  /** For reduced motion: jumps to the next view, or leaves at the last one. */
+  /** Reduced motion: cuts to the next view, or leaves at the last one. */
   private step(space: Space, heading: number) {
     const { views } = space;
     const to =
@@ -410,8 +401,8 @@ export class DoorsApp {
   }
 
   private listen({ id, music = 1, portals }: Space) {
-    const through = portals.map(({ open, to }) => open * HEARD[to]);
-    this.audio.open(Math.max(HEARD[id] * music, ...through));
+    const through = portals.map(({ open, to }) => open * MUSIC_LEVEL[to]);
+    this.audio.open(Math.max(MUSIC_LEVEL[id] * music, ...through));
   }
 
   private render(dt: number) {
@@ -435,7 +426,7 @@ export class DoorsApp {
       const visible = crossing.returned === 1 && doorway.inView(this.camera);
       this.draw(inside, visible ? outside : null, doorway, beyond);
       this.options.hud.onFrame(inside, crossing.exit.at, 0);
-      if (!crossing.shutting && crossing.progress > (crossing.out ? CLEAR : 0.999)) {
+      if (!crossing.shutting && crossing.progress > (crossing.out ? SHUT_AT : 0.999)) {
         crossing.shutting = true;
         void this.shutBehind(crossing);
       }
@@ -596,7 +587,7 @@ const before = new Vector3();
 const opposite = (space: Space, { key }: Portal) =>
   space.portals.find((portal) => portal.key === key);
 
-/** Rail position after so many pixels of scrolling. */
+/** Pixels scrolled to rail position, 0..1. */
 const shareOf = ({ scrollLength }: Space, at: number) => scrollLength && at / scrollLength;
 
 const closest = (views: readonly number[], at: number) =>

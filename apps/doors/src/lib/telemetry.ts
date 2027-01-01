@@ -6,7 +6,7 @@ import {
 } from "@portfolio-stack/analytics/server";
 import type { APIContext } from "astro";
 
-/** What the Worker has been given. A local server runs in Node, and has nothing to give. */
+/** Bindings of the Worker. Empty on a local server, which runs in Node. */
 const bindings: Promise<Partial<App.Bindings>> = import("cloudflare:workers").then(
   ({ env }) => env,
   () => ({}),

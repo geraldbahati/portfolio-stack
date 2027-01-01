@@ -5,7 +5,7 @@ import { createInkMaterial, type SpaceLight } from "../engine/ink-material";
 import { TAU } from "../engine/math";
 import type { Hotspot, SpaceContext } from "../engine/types";
 
-/** From the open space on the left of the screen up over its top, which is where a phone looks. */
+/** From the left of the screen to above it, where it is in view on phones. */
 const DRIFT = new CatmullRomCurve3(
   [
     [-13, 2.6, -8],
@@ -15,8 +15,7 @@ const DRIFT = new CatmullRomCurve3(
     [1.6, 9.8, -9],
   ].map(([x, y, z]) => new Vector3(x, y, z)),
 );
-/** Seconds for the way there and back. */
-const ROUND = 52;
+const ROUND = 52; // s there and back
 
 function semicolon() {
   const dot = new Shape(new Path().absarc(0, 0.46, 0.26, 0, TAU).getPoints(20));

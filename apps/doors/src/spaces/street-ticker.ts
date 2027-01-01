@@ -5,13 +5,11 @@ import { createInkMaterial, type SpaceLight } from "../engine/ink-material";
 const COLUMNS = 64;
 const ROWS = 7;
 const PITCH = 0.0334;
-/** Seconds that a long text takes per column, and that a new one takes per row to roll in. */
-const PACE = 0.04;
-const ROLL = 0.035;
-/** Columns between the end of a long text and its next beginning. */
-const GAP = 22;
+const PACE = 0.04; // s per column of a long text
+const ROLL = 0.035; // s per row when a new text rolls in
+const GAP = 22; // empty columns before a long text repeats
 
-/** Letters five lamps wide. Every byte is a column with its lowest bit on top. */
+/** 5 x 7 font in hex, one byte per column, lowest bit on top. */
 const LETTERS: Record<string, string> = {
   " ": "0000000000",
   "!": "00005f0000",
@@ -99,7 +97,7 @@ export function createTicker(light: SpaceLight, sign: Object3D, still: boolean) 
   let clock = 0;
   let next = AMBER;
 
-  /** What stands in a column after so many seconds, as far as the text has rolled in. */
+  /** Lamps of one column. Short texts are centred, long ones scroll by `moved` columns. */
   function columnAt(text: readonly number[], column: number, moved: number) {
     if (text.length <= COLUMNS) return text[column - ((COLUMNS - text.length) >> 1)] ?? 0;
     return text[(column + moved) % (text.length + GAP)] ?? 0;
@@ -108,7 +106,7 @@ export function createTicker(light: SpaceLight, sign: Object3D, still: boolean) 
   function draw() {
     const rolled = still ? ROWS : Math.min(ROWS, Math.floor(clock / ROLL));
     const seconds = Math.max(0, clock - 1);
-    // Without motion a long text is shown page by page.
+    // With reduced motion, long texts are shown page by page.
     const moved = still ? Math.floor(seconds / 1.6) * (COLUMNS - 4) : Math.floor(seconds / PACE);
     for (let column = 0; column < COLUMNS; column++) {
       const now = columnAt(columns, column, moved) << (ROWS - rolled);

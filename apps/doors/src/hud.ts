@@ -10,17 +10,15 @@ const ICONS: Partial<Record<string, string>> = {
   visit: '<path d="M23 41l18-18M25 23h16v16"/>',
 };
 
-/** What the cursor turns into over something, cropped by so many pixels on every side. */
+/** Cursor for a hotspot. `crop` trims that many pixels off every side. */
 function iconOf({ cursor }: Hotspot, crop = 0) {
   const icon = cursor && ICONS[cursor];
   const size = 64 - crop * 2;
   return icon ? `<svg viewBox="${crop} ${crop} ${size} ${size}">${icon}</svg>` : "";
 }
 
-/** Milliseconds in which the words of a label fade before others take their place, as in doors.css. */
-const TURN = 170;
-/** Milliseconds from the last find to the word that it was the last. */
-const FINALE = 4600;
+const LABEL_FADE = 170; // ms, same as in doors.css
+const FINALE = 4600; // ms from the last find to the final notice
 const CONFETTI = ["#3fb4dc", "#ff8a2b", "#ff4f8b", "#ffd35c", "#2aa39a"];
 
 function star(rays: number) {
@@ -63,7 +61,7 @@ export class Hud implements DoorsHud {
   private readonly labelClose: HTMLButtonElement;
   private readonly turns: HTMLButtonElement[];
   private readonly notice: HTMLElement;
-  /** Phones pass this address on when somebody shares the page. */
+  /** Phones share this address. */
   private readonly canonical: HTMLLinkElement;
   private readonly small = window.matchMedia(SMALL);
   private caption: Caption | null = null;
@@ -154,7 +152,7 @@ export class Hud implements DoorsHud {
     else this.unfold(true);
   }
 
-  /** On a small screen the words wait behind the title until somebody wants to read them. */
+  /** Small screens only show the title until the label is opened. */
   private unfold(open: boolean) {
     this.unfolded = open;
     this.label.classList.toggle("folded", !open);
@@ -166,7 +164,7 @@ export class Hud implements DoorsHud {
     const { id, description, ink, title } = room;
     const { world } = this;
     if (!passing && roomAt(location.pathname) !== room) history.pushState(null, "", pathTo(room));
-    // The page has come with the right words for the first room.
+    // The server has already rendered the title of the first room.
     if (world.classList.contains("open")) this.entitle({ title, path: canonicalPath(room) });
     world.dataset.space = id;
     this.unfold(false);
@@ -315,7 +313,7 @@ export class Hud implements DoorsHud {
         overflow: "clip",
       }));
       labelBody.animate(sizes, { duration: 420, easing: "cubic-bezier(0.3, 0, 0.2, 1)" });
-    }, TURN);
+    }, LABEL_FADE);
   }
 
   private write({ brief = "", groups, links, note, place, tags, text, title }: Caption) {
@@ -385,7 +383,7 @@ export class Hud implements DoorsHud {
     return item;
   }
 
-  /** Whoever points at a control, or has moved the focus to it, points at what it stands for. */
+  /** Hovering or focusing a control points at its hotspot. */
   private follow(control: HTMLElement, hotspot: Hotspot) {
     for (const type of ["pointerenter", "focus"]) {
       control.addEventListener(type, () => this.app?.point(hotspot));

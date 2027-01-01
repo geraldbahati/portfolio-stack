@@ -8,15 +8,13 @@ import type { Frame, Hotspot, SpaceContext } from "./types";
 const FORWARD = new Vector3(0, 0, 1);
 const MAX_YAW = 1.25;
 const MAX_PITCH = 0.5;
-/** Seconds after the site has opened in which it sits as still as the sketch of it. */
-const STILL = 0.9;
+const STILL = 0.9; // s of sitting still, like the sketch that the 3D scene replaces
 
-/** How often it has to be stroked before it says what it thinks. */
-const PATIENCE = 3;
+const PATIENCE = 3; // strokes until it says something
 
 export const createMood = () => ({ yaw: 0, pitch: 0, tilt: 0, blink: 2, strokes: 0 });
 
-/** A cat that sits in two spaces at once has one `mood` in both. */
+/** Two cats with the same `mood` are one cat seen from two spaces. */
 export function createCat(
   set: Pick<ModelSet, "part">,
   { burst, find, tweens, reducedMotion }: SpaceContext,
@@ -60,7 +58,7 @@ export function createCat(
   return {
     head,
     hotspot,
-    /** `at` overrides what the cat is looking at, in world space. */
+    /** `at` is a point in world space to look at instead of the pointer. */
     update({ dt, time, ray }: Frame, at?: Vector3) {
       if (at) target.copy(at);
       else ray.at(ray.origin.distanceTo(centre) * 0.72, target);

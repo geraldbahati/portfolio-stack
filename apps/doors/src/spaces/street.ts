@@ -21,23 +21,17 @@ import { createTicker } from "./street-ticker";
 import { frameBus, isTall, standFor } from "./street-view";
 import { driven, FRONT, LENGTH, PACE, undrawn, unpainted, walk } from "./street-way";
 
-/** How far they have come through the door when the bus sets off. */
-const COMES = 0.55;
-/** Seconds without a picture after which it is back where it came from. */
-const HIDDEN = 0.4;
-/** Metres after which it is around the corner, and seconds until it comes back for who stays. */
-const AROUND = 16;
-const AGAIN = 1.2;
-/** Metres per second squared with which it leaves behind the back of whoever goes home. */
-const PULL = 5.5;
-/** A tall screen would only show the road between the houses if they did not stand closer. */
-const NARROW = 0.76;
+const START_AT = 0.55; // share of the way through the door when the bus starts
+const RESET_AFTER = 0.4; // s without being drawn until the bus is back at its start
+const CORNER = 16; // m until it is around the corner
+const RETURN_AFTER = 1.2; // s until it comes back if the visitor stays
+const PULL = 5.5; // m/s² when the visitor leaves
+const NARROW = 0.76; // moves the houses closer on tall screens, which would only show the road
 const KERBSIDE = new Vector3(0.82, -0.14, -12.7);
 
-/** Angle from the middle of the sun to its edge, from the door and from between the houses. */
+// Angular radius of the sun in rad, from the door and from between the houses.
 const SUN = [0.13, 0.24] as const;
-/** How much the view turns after the pointer: through the long lens at first, and at the end. */
-const SWAY = [0.45, 1] as const;
+const SWAY = [0.45, 1] as const; // pointer sway, lower at first because of the long lens
 
 export const createStreet: SpaceFactory = async (context) => {
   const { audio, burst, detail, reducedMotion } = context;
@@ -176,7 +170,7 @@ export const createStreet: SpaceFactory = async (context) => {
       },
       onClick: () => {
         if (id !== "email") return;
-        // Not everybody has a mail program that opens when they click on an address.
+        // Not everybody has a mail client, so copy the address as well.
         navigator.clipboard?.writeText(handle).then(
           () => {
             burst("Copied!", place.aside.getWorldPosition(new Vector3()));
@@ -198,7 +192,7 @@ export const createStreet: SpaceFactory = async (context) => {
   let inside = false;
   let seen = 0;
   let due = 0;
-  /** Seconds since the visitor went back through the door, and since they came back to the bus. */
+  /** Seconds since leaving through the door, and since coming back to the bus stop. */
   let left = 0;
   let back = 0;
   let sway = 1;
@@ -210,21 +204,21 @@ export const createStreet: SpaceFactory = async (context) => {
   }
 
   /**
-   * The bus comes when somebody does, and drives off when they walk on or go home. Once it is around
-   * the corner it only comes back down the street.
+   * Lets the bus arrive with the visitor and leave when they move on. Once it is around the corner
+   * it has to come down the street again.
    */
   function conduct(frame: Frame) {
     const { dt, presence, progress, time } = frame;
-    const hidden = time - seen > HIDDEN;
+    const hidden = time - seen > RESET_AFTER;
     const { gone } = nganya;
     let away = 0;
     seen = time;
     if (inside && presence === 1) {
       left = 0;
       away = driven(progress);
-      back = away === 0 && gone > AROUND ? back + dt : 0;
-      if (back > AGAIN) nganya.wait();
-      else if (gone > AROUND) away = Math.max(away, gone);
+      back = away === 0 && gone > CORNER ? back + dt : 0;
+      if (back > RETURN_AFTER) nganya.wait();
+      else if (gone > CORNER) away = Math.max(away, gone);
     } else if (inside || (gone > 0 && presence === 0 && !hidden)) {
       left += dt;
       if (gone > 0 || nganya.stands) away = gone + PULL * left * dt;
@@ -233,7 +227,7 @@ export const createStreet: SpaceFactory = async (context) => {
       front.root.visible = false;
       left = 0;
     }
-    nganya.update(inside || left > 0 || presence > COMES, away, frame, deploy.sunk);
+    nganya.update(inside || left > 0 || presence > START_AT, away, frame, deploy.sunk);
     if (nganya.gone > 1) front.root.visible = true;
     return nganya.gone - gone;
   }
@@ -248,7 +242,7 @@ export const createStreet: SpaceFactory = async (context) => {
         smoke.puff(at, 0.16 + nganya.sliding * 0.3, "#ffe7da", { x: 1.2, z: 2.2 });
       }
       petals.gust();
-    } else if (moved > 0 && nganya.gone < AROUND) {
+    } else if (moved > 0 && nganya.gone < CORNER) {
       due = 0.07;
       if (nganya.gone < 5)
         smoke.puff(bus.localToWorld(exhaust.set(0.9, 0.4, -8.6)), 0.2, "#8d7aa8");
@@ -299,7 +293,7 @@ export const createStreet: SpaceFactory = async (context) => {
       perch.matrix.copy(tall ? roadside : aboard);
 
       const moved = conduct(frame);
-      front.update(frame, nganya.gone > AROUND && (!tall || here.position.z < KERBSIDE.z));
+      front.update(frame, nganya.gone > CORNER && (!tall || here.position.z < KERBSIDE.z));
       ground.value.copy(nganya.ground.value);
       if (!reducedMotion) nganya.dance(audio.beat, dt);
       power.value = nganya.power.value * nganya.pulse.value;

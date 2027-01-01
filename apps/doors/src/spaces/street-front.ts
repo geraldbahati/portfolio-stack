@@ -17,8 +17,7 @@ import {
 } from "./front-door";
 import { FRONT, opened, undrawn } from "./street-way";
 
-/** Metres up to which the lowest step is round. From close by, only pieces of its edge get a line. */
-const RIM = 0.013;
+const RIM = 0.013; // m; covers the rounded rim of the lowest step, whose outline breaks up close by
 
 export async function createFront(light: SpaceLight, context: SpaceContext) {
   const daylight = new SpaceLight(DAYLIGHT, light);
@@ -48,7 +47,7 @@ export async function createFront(light: SpaceLight, context: SpaceContext) {
   return {
     root,
     portal,
-    /** Its cat only comes when nobody can see the other one any more. */
+    /** `alone` is false while the other cat on the street is in view. */
     update(frame: Frame, alone: boolean) {
       const { dt, progress, time } = frame;
       unlocked = damp(unlocked, context.isReady(portal.to) ? 1 : 0, 4, dt);

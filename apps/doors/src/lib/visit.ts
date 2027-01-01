@@ -4,10 +4,10 @@ import type { Outcome, VisitReport } from "./visit-report";
 
 type Pace = Pick<VisitReport, "fps" | "sharpness">;
 
-/** An address the way a link on the page spells it. */
+/** Normalises a URL the way links on the page do. */
 const spell = (href: string) => Object.assign(document.createElement("a"), { href }).href;
 
-/** Counts what happens in one visit. It keeps nothing in the browser, and knows nobody. */
+/** Collects the numbers of one visit. Stores nothing in the browser and has no visitor ID. */
 export class Visit {
   private news: VisitReport = {
     outcome: "left_early",
@@ -34,7 +34,7 @@ export class Visit {
   opened(pace: () => Pace) {
     this.pace = pace;
     this.became("opened");
-    // Nothing is drawn while another tab is in front, so the time says nothing then.
+    // Hidden tabs do not draw, so the time would be misleading.
     if (this.watched) this.news.opened_ms = Math.round(performance.now());
   }
 
@@ -51,7 +51,7 @@ export class Visit {
     if (name) this.add("links", name);
   }
 
-  /** Reports whenever the page goes out of sight. That may be the last anybody hears of it. */
+  /** Reports whenever the page is hidden, because that can be the last event. */
   reportTo(endpoint: string) {
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) return;

@@ -9,8 +9,7 @@ import type { Ticker } from "./street-ticker";
 
 const STAGES = ["LOCALHOST", "STAGING", "PROD", "FRIDAY 5PM"];
 const RED = "#ff3b4e";
-/** Metres that it takes to undo everything. */
-const BACK = 1.5;
+const ROLLBACK_DISTANCE = 1.5; // m the bus moves back
 
 export function createDeploy(
   nganya: Nganya,
@@ -47,7 +46,7 @@ export function createDeploy(
     ticker.show("ROLLBACK", RED);
     await tweens.run(
       (t) => {
-        nganya.creep = Math.sin(t * Math.PI) * (reducedMotion ? 0 : BACK);
+        nganya.creep = Math.sin(t * Math.PI) * (reducedMotion ? 0 : ROLLBACK_DISTANCE);
         if (t < 0.5) return;
         nganya.power.value = 1;
         sunk = 0;
@@ -79,7 +78,7 @@ export function createDeploy(
       if (down) return null;
       return STAGES[stage - 1] ?? "SAY HELLO";
     },
-    /** How far the bus is down on its springs, 0..1. */
+    /** How far the bus has sunk on its springs, 0..1. */
     get sunk() {
       return sunk;
     },

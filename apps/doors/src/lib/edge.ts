@@ -1,20 +1,19 @@
-/** Seconds until an answer is asked for again, and for which it is still good enough. */
+// Seconds until a cached answer is refreshed, and until it expires.
 const FRESH = 60;
-const GOOD = 30 * 24 * 60 * 60;
+const MAX_AGE = 30 * 24 * 60 * 60;
 
 const ASKED = "X-Asked";
 
 interface Backstage {
-  /** Goes on with something after the visitor has got their answer. */
+  /** Runs a task after the response has been sent. */
   later: (task: Promise<unknown>) => void;
-  /** Hears why there is no newer answer. The visitor has got the last one, and knows nothing. */
+  /** Called when a refresh fails. The visitor still gets the cached answer. */
   failed: (error: unknown) => void;
 }
 
 /**
- * Keeps an answer in the data centre. Whoever asks next gets it at once, and a newer one is fetched
- * behind their back. It outlives a source that is out of order. Only Workers have a cache for it, so
- * anywhere else everybody waits.
+ * Stale-while-revalidate with the Workers cache: returns the cached answer at once and refreshes it
+ * in the background, so a broken source goes unnoticed. Without that cache every call waits.
  */
 export async function remember<T>(
   key: URL,
@@ -27,7 +26,7 @@ export async function remember<T>(
     cache.put(
       key,
       Response.json(answer, {
-        headers: { "Cache-Control": `max-age=${GOOD}`, [ASKED]: String(Date.now()) },
+        headers: { "Cache-Control": `max-age=${MAX_AGE}`, [ASKED]: String(Date.now()) },
       }),
     );
   const copy = await cache.match(key);

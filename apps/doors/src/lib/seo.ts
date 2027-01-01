@@ -13,14 +13,13 @@ export const INTRODUCTION =
 export const OFFER =
   "I build online shops, dashboards and booking platforms from end to end: interfaces in React, Next.js and Vue.js, services in Java, Go and TypeScript, and payments with M-Pesa and Stripe. They run on Cloudflare and AWS.";
 
-/** Contacts that say who somebody is, and are not only a way to write to them. */
+/** Contacts for `sameAs`. The others are only ways to get in touch. */
 const PROFILES = ["linkedin", "github", "x", "instagram"];
 
 const [JOB] = JOBS;
 const DEGREE = JOBS.find(({ degree }) => degree);
 
-/** Characters of a description that a search result has room for. */
-const ROOM = 160;
+const MAX_DESCRIPTION = 160; // characters that fit into a search result
 
 const SUMMARIES: Record<SpaceId, string> = {
   threshold:
@@ -34,7 +33,7 @@ const SUMMARIES: Record<SpaceId, string> = {
     "Email, LinkedIn, GitHub, WhatsApp, X and Instagram: every way to reach me about a job or a project, all of them on the side of a Nairobi matatu.",
 };
 
-/** What people look for when a project is what they need. New ones do with what the dashboard says. */
+/** Search terms and summary per project. New ones use the text from the dashboard. */
 const SEARCHES: Partial<Record<string, { topic: string; summary: string }>> = {
   "webline-technologies": {
     topic: "Corporate Website",
@@ -74,7 +73,9 @@ export interface Page {
 }
 
 const clip = (text: string) =>
-  text.length <= ROOM ? text : `${text.slice(0, text.lastIndexOf(" ", ROOM - 1))}…`;
+  text.length <= MAX_DESCRIPTION
+    ? text
+    : `${text.slice(0, text.lastIndexOf(" ", MAX_DESCRIPTION - 1))}…`;
 
 function wordsFor({ project, room }: Page) {
   if (!project) return { title: room.title, description: SUMMARIES[room.id] };
@@ -107,7 +108,7 @@ export function metaFor(page: Page, origin: string) {
 
 type Node = Record<string, unknown>;
 
-/** Scripts end at the first closing tag, whatever is written around it. */
+/** Escapes `<`, so the data cannot close the script element. */
 export const toScript = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c");
 
 export function graphFor(page: Page, { contacts, projects }: Content, origin: string) {

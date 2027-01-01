@@ -23,7 +23,7 @@ interface SpaceLightOptions {
   shade: ColorRepresentation;
   mid: ColorRepresentation;
   lit: ColorRepresentation;
-  /** Direction towards the key light and how strongly it shapes forms, 0..1. */
+  /** Direction towards the key light, and its strength from 0 to 1. */
   key?: { direction: readonly [number, number, number]; amount: number };
   /** Colours of the two baked light groups (atlas G and B). */
   lightA?: ColorRepresentation;
@@ -46,7 +46,7 @@ export class SpaceLight {
   readonly clip = new Vector4(0, 0, 0, 1);
   readonly uniforms: Record<string, IUniform>;
 
-  /** Two lights in one space keep the same time, and are cut off by the same doorway. */
+  /** `beside` shares its clock and clipping plane, for two lights in one space. */
   constructor(options: SpaceLightOptions, beside?: SpaceLight) {
     this.shade.set(options.shade);
     this.mid.set(options.mid);
@@ -90,7 +90,7 @@ export class SpaceLight {
 
 const scratch = new Color();
 
-/** Materials only draw where the stage has marked the stencil, which is how portals are cut. */
+/** Only draws where the stage has marked the stencil, which cuts out the portals. */
 const PORTAL_STENCIL = {
   stencilWrite: true,
   stencilWriteMask: 0,
@@ -251,7 +251,6 @@ void main() {
 interface OverlayOptions {
   light: SpaceLight;
   uniforms?: Record<string, IUniform>;
-  /** Adds light instead of covering what is behind it. */
   additive?: boolean;
   side?: Side;
   depthTest?: boolean;
@@ -264,7 +263,7 @@ interface OverlayOptions {
   fragment: string;
 }
 
-/** Glass, beams, smoke and other see-through layers. They never leave ink lines. */
+/** For glass, beams, smoke and other transparent layers. Never draws ink lines. */
 export function createOverlayMaterial(options: OverlayOptions) {
   const { head = "", local = "", vertex = "", additive = false } = options;
   return new ShaderMaterial({

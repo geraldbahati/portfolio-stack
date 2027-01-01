@@ -141,7 +141,7 @@ void main() {
 }
 `;
 
-/** Compact FXAA: smooths the one-pixel stairs that edge detection leaves behind. */
+/** Compact FXAA for the jagged edges of the ink lines. */
 const SMOOTH = /* glsl */ `
 layout(location = 0) out highp vec4 outColor;
 in vec2 vUv;
@@ -251,7 +251,7 @@ export class Stage {
   /** Line wobble in pixels. 0 holds the drawing still. */
   wobble = 1.5;
   vignette = 0.09;
-  /** Everything that is not part of a space has been compiled and drawn once. */
+  /** Resolves once the shared shaders have been compiled. */
   readonly ready: Promise<unknown>;
 
   private readonly wash = new Vector4(1, 1, 1, 0);
@@ -307,7 +307,7 @@ export class Stage {
     this.renderer.autoClear = false;
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.info.autoReset = false;
-    // Every question about a shader holds up the page until the driver has caught up.
+    // Checking a shader for errors blocks the page until the driver has compiled it.
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV;
     this.quad.frustumCulled = false;
     canvas.addEventListener("webglcontextlost", () => void restoreLightMaps());
@@ -374,8 +374,8 @@ export class Stage {
   }
 
   /**
-   * Gets a scene ready to draw. Drivers finish a shader, and take in a model, only when it is first
-   * drawn, so everything is drawn once out of sight, with at most one new shader per frame.
+   * Draws everything in a scene once, off screen. Drivers only finish shaders and upload models on
+   * first use, so this adds at most one new shader per frame.
    */
   async rehearse(scene: Scene, camera: Camera, target = this.gbuffer) {
     await this.renderer.compileAsync(scene, camera);

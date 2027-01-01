@@ -8,11 +8,9 @@ import type { Space } from "./types";
 const EYE = 1.5;
 const APPROACH = 1.9;
 const WIDE = 64;
-/** Seconds that it takes to get back to the door from anywhere in a room, and those before the walk. */
-const RETREAT = 1.2;
-const BEFORE = 0.35;
-/** Metres of way back that blur the picture as much as it gets. */
-const FAR = 24;
+const RETREAT = 1.2; // s to get back to the door before leaving a room
+const RETREAT_LEAD = 0.35; // s of that before the crossing starts
+const FAR = 24; // m of way back for the full motion blur
 const INWARDS = new Quaternion();
 const SILL = new Vector3(0, EYE, 0);
 const UP = new Vector3(0, 1, 0);
@@ -27,8 +25,8 @@ interface Place {
 }
 
 /**
- * One flight through a doorway: into a room, or backing out of it with the room still in view.
- * Everything is expressed in the doorway's own frame.
+ * Moves the camera through a doorway, into a room or back out of it. Works in the coordinates of
+ * the doorway.
  */
 export class Crossing {
   crossed = false;
@@ -50,13 +48,10 @@ export class Crossing {
   private readonly entryTurn = new Quaternion();
   private readonly exitTurn = new Quaternion();
   private readonly retreat: number;
-  /** How much faster they already are than on average. */
+  /** Entry speed relative to the average speed of the crossing. */
   private readonly momentum: number;
 
-  /**
-   * `inside` is where the visitor has got to, for those who first have to go back to the door. Others
-   * may already be on their way, at so many metres per second.
-   */
+  /** `inside` is set if the visitor has to return to the door first. `speed` is in m/s. */
   constructor(
     readonly from: Space,
     readonly to: Space,
@@ -68,7 +63,7 @@ export class Crossing {
     speed = 0,
   ) {
     this.retreat = inside?.pose.position.distanceTo(departure.position) ?? 0;
-    if (inside) this.elapsed = -BEFORE;
+    if (inside) this.elapsed = -RETREAT_LEAD;
     entry.frame.decompose(scale, this.entryTurn, scale);
     exit.frame.decompose(scale, this.exitTurn, scale);
     const origin = toLocal(departure, entry.frame, this.entryTurn, this.start);
@@ -103,7 +98,7 @@ export class Crossing {
     return clamp(this.elapsed / this.duration);
   }
 
-  /** Peaks on the way back to the door, and as the visitor passes the sill. */
+  /** Motion blur, 0..1. Peaks on the way back to the door and while passing through it. */
   get rush() {
     const { alignAt, returned, sillAt, travelled } = this;
     const back = Math.sin(returned * Math.PI) * clamp(this.retreat / FAR);
@@ -113,7 +108,7 @@ export class Crossing {
     return Math.max(back, sill);
   }
 
-  /** How much the view leans towards the pointer: as usual at both ends, and not at all on the sill. */
+  /** Share of the pointer sway, which fades out in the doorway. */
   get leaning() {
     return 1 - smooth(this.progress, 0, 0.35) + smooth(this.progress, 0.65, 1);
   }
@@ -123,24 +118,24 @@ export class Crossing {
   }
 
   get returned() {
-    return this.inside ? smooth(this.elapsed, -BEFORE, RETREAT - BEFORE) : 1;
+    return this.inside ? smooth(this.elapsed, -RETREAT_LEAD, RETREAT - RETREAT_LEAD) : 1;
   }
 
   private get travelled() {
     const { momentum, progress: t } = this;
-    // The more of it they bring along, the less there is of a start.
+    // Hermite curve that keeps the entry speed, blended with a start from standstill.
     const running = momentum * (t ** 3 - 2 * t ** 2 + t) + (3 - 2 * t) * t ** 2;
     return lerp(easeInOut(t), running, Math.min(1, momentum));
   }
 
-  /** Moves along the path and writes the pose in whichever space the visitor is now in. */
+  /** Moves the camera and returns whether it has arrived. The pose is in its current space. */
   advance(dt: number, out: Pose) {
     this.elapsed += dt;
     const u = this.travelled;
     this.curve.getPointAt(u, out.position);
     if (u < this.sillAt) {
       towards.copy(INWARDS);
-      // The door stays in view on the way in, however far down the hallway it is.
+      // Keep facing the door on the way in.
       if (this.direction > 0) {
         towards.setFromRotationMatrix(matrix.lookAt(out.position, SILL, UP));
         towards.slerp(

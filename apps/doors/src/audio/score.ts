@@ -1,10 +1,9 @@
-/** Seconds from one beat to the next. */
-export const BEAT = 60 / 72;
+export const BEAT = 60 / 72; // s
 
-/** A bar: its bass note, its chord, and the tune in eighths. A dot is a rest. */
+/** Bass note, chord and melody in eighths. A dot is a rest. */
 type Bar = readonly [root: string, chord: string, tune: string];
 
-/** Who plays along with the chords, and how loud, 0..1. */
+/** Volume of everything that plays along with the chords, 0..1. */
 interface Cast {
   tune: number;
   bass: number;
@@ -53,7 +52,7 @@ const REST: readonly Bar[] = [
 
 const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
-/** The frequency of a note such as `F#4`, and 0 for a rest. */
+/** Frequency of a note such as `F#4`, 0 for a rest. */
 function hertzOf(note: string) {
   const step = STEPS[note.charAt(0)];
   if (step === undefined) return 0;
@@ -69,7 +68,7 @@ const passage = (bars: readonly Bar[], cast: Cast) =>
     cast,
   }));
 
-/** The whole piece in hertz, bar by bar. After the last one it starts over. */
+/** The whole loop in Hz, bar by bar. */
 export const SONG = [
   ...passage(VERSE, { tune: 0.7, bass: 0, shaker: 0 }),
   ...passage(ANSWER, { tune: 1, bass: 0.8, shaker: 0.6 }),
