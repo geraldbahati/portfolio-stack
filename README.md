@@ -6,6 +6,10 @@ experience and contact. The case studies are on the classic site,
 [og.geraldbahati.dev](https://og.geraldbahati.dev). Both show the same projects,
 edited in one dashboard.
 
+The classic site is a rewrite of
+[my earlier portfolio](https://github.com/geraldbahati/my-portfolio), built with
+Next.js and Convex between September 2025 and August 2026.
+
 Everything runs on Cloudflare: three Workers, a D1 database, an R2 bucket, KV,
 Images and Stream. There is no origin server and no container.
 
