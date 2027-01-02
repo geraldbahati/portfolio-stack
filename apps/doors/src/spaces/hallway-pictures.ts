@@ -9,8 +9,7 @@ import type { HallwayInk } from "./hallway-ink";
 
 const CELL = 192;
 const COLUMNS = 3;
-/** Metres from edge to edge. */
-const SIDE = 0.31;
+const SIDE = 0.31; // m
 const PAPER = "#fbf9f4";
 const INK = "#2a2438";
 
@@ -20,7 +19,7 @@ function draw(context: CanvasRenderingContext2D, { color, picture }: Find, found
   context.lineWidth = 2.4;
   context.lineCap = "round";
   context.lineJoin = "round";
-  // Until then there is only a trace of it, as if it had been taken off the wall.
+  // Things that have not been found only leave a faint trace.
   context.globalAlpha = found ? 1 : 0.17;
   for (const { path, fill, line = INK } of picture) {
     const shape = new Path2D(path);

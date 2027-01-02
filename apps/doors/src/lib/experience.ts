@@ -1,13 +1,13 @@
 export interface Job {
   employer: string;
-  /** What stands on the container, in the two lines it breaks into. */
+  /** Lettering on the container, in two lines. */
   sign: readonly [string, string];
   role: string;
   years: string;
   text: string;
-  /** Most telling first. The label shows no more than `SHOWN` of them. */
+  /** Most relevant first. The label shows up to `SHOWN` of them. */
   tools: readonly string[];
-  /** It was no job, but studies. */
+  /** A degree, not a job. */
   degree?: boolean;
 }
 

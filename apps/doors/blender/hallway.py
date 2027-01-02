@@ -1,5 +1,5 @@
-"""The hallway behind the front door: a door in either wall, and one at the end. All three are the front
-door over again, and the site puts them in. Here is what surrounds them, and what tells them apart.
+"""The hallway behind the front door, with a door in each side wall and one at the end. The site adds
+the doors as copies of the front door. This builds what is around them and what tells them apart.
 """
 
 from joinery import *
@@ -9,7 +9,7 @@ reset(23)
 HALF, TALL, WALL = 1.9, 3.8, 0.16
 START, END = -1.6, 13.4
 BAY, POST = 3.9, 0.3
-RIBS = [2.6 + BAY * i for i in range(3)]  # how far in there are posts on both sides, with a beam across
+RIBS = [2.6 + BAY * i for i in range(3)]  # where the posts on both sides are, with a beam across
 RISE = 0.12  # the steps of the front door
 AROUND = WIDTH / 2 + 0.13  # half of a door with its frame
 SIGNS = os.path.join(os.path.dirname(FONT), "Syne-Bold.ttf")
@@ -38,7 +38,7 @@ def point(name, x, y, z):
 
 
 def raised(width, depth, low, high, x, bevel):
-    """Woodwork on a wall. Its back is sunk into it, so that there is no groove between them."""
+    """Woodwork on a wall, sunk in a little so that there is no gap."""
     sunk = 0.04
     box((width, depth + sunk, high - low), (x, (sunk - depth) / 2, low), WHITE, bevel=bevel)
 
@@ -57,7 +57,7 @@ def post(x):
 
 
 def wall(a, b, door=None, ribs=(), pictures=False):
-    """A wall from `a` to `b`, clockwise around the hallway. The door and the posts are so far from `a`."""
+    """A wall from `a` to `b`, clockwise. `door` and `ribs` are distances from `a`."""
     (x0, y0), (x1, y1) = a, b
     length = math.hypot(x1 - x0, y1 - y0)
     mark = since()
@@ -93,7 +93,7 @@ def wall(a, b, door=None, ribs=(), pictures=False):
 
 
 def free(length, taken):
-    """What is left of a wall, as sizes and middles."""
+    """The free stretches of a wall, as (size, middle)."""
     edges = [0, *(edge for gap in sorted(taken) for edge in gap), length]
     return [(b - a, (a + b) / 2) for a, b in zip(edges[::2], edges[1::2])]
 
@@ -145,7 +145,7 @@ def fitted(value, font, width, at, thick):
 
 
 def sign(name, value, width):
-    """A board on a bracket above a door in a side wall, for whoever comes along the hallway."""
+    """A board on a bracket above a side door, readable from along the hallway."""
     (wall_x, y), _ = DOORS[name]
     side = math.copysign(1, wall_x)
     y += 0.42
@@ -172,7 +172,7 @@ sign("cinema", "PROJECTS", 1.0)
 sign("port", "EXPERIENCE", 1.12)
 fitted("CONTACT", FONT, 1.95, (0, END - 0.006, 3.2), 0.01)
 
-# ------------------------------------------------------------ what a door is told by
+# ------------------------------------------------------------ door plates
 
 
 def rule(side):
@@ -210,7 +210,7 @@ for name, picture, number in (("cinema", play, "200"), ("port", briefcase, "201"
         figures = text(number, 0.13, 0.008, (0, -0.156, HEIGHT + 0.076), BLACK, font=FONT)
         part(f"number_{name}", place([figures], name, RISE), occludes=False)
 
-# ------------------------------------------------------------ frames for what has been found
+# ------------------------------------------------------------ frames for the finds
 
 SIDE, GAP = 0.4, 0.12
 for index in range(6):

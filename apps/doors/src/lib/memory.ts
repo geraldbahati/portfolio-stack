@@ -3,7 +3,7 @@ import type { FindId } from "./finds";
 const FOUND = "doors:found";
 const SOUND = "doors:sound";
 
-/** Storage can be blocked outright, and the site should not care. */
+/** Storage can be blocked, and then every access throws. */
 function read(key: string) {
   try {
     return localStorage.getItem(key);

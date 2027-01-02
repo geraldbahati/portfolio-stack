@@ -6,10 +6,10 @@ import { createHitArea } from "../engine/hit-area";
 import { damp, smooth } from "../engine/math";
 import type { Frame, Hotspot, SpaceContext } from "../engine/types";
 
-/** Height of the sea, and how deep the whale dives. */
+// Sea level and diving depth in metres.
 const SEA = -3;
 const DEPTH = 5.4;
-/** Seconds from one breath to the next, and those of them above the water. */
+// Seconds per round, before it first surfaces, and above the water.
 const ROUND = 17;
 const FIRST = 3;
 const STAYS = 8.5;
@@ -17,8 +17,8 @@ const STAYS = 8.5;
 const point = new Vector3();
 
 /**
- * A whale that carries containers, as in the logo that every developer knows. It comes up for air
- * now and then. `ring` tells the sea where: x and z, and how much of the whale is out of it.
+ * A whale with containers on its back, like the Docker logo. It surfaces now and then. `ring` tells
+ * the sea where: x, z, and how far it is out of the water.
  */
 export function createWhale(
   set: ModelSet,

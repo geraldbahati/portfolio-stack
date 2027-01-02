@@ -11,7 +11,7 @@ export type SpaceId = "threshold" | "hallway" | "cinema" | "port" | "street";
 
 export type RoomId = Exclude<SpaceId, "threshold" | "hallway">;
 
-/** Whether lines over the drawing have to be dark or light to be seen. */
+/** Colour of interface lines that stays visible on top of the drawing. */
 export type Ink = "dark" | "light";
 
 type CursorKind = "door" | "visit" | "press";
@@ -22,7 +22,7 @@ export interface Frame {
   time: number;
   /** Damped scroll position along the rail, 0..1. */
   progress: number;
-  /** The view on the rail that the visitor is at, or is heading for. */
+  /** Rail position of the current view, or of the one ahead. */
   goal: number;
   /** Signed scroll speed, roughly -1..1. */
   velocity: number;
@@ -39,9 +39,9 @@ export interface Frame {
 export interface Hotspot {
   object: Object3D;
   cursor?: CursorKind;
-  /** Spoken name for the matching screen-reader control. The doors have theirs in the map. */
+  /** Name for screen readers. Doors have theirs in the map. */
   label?: string;
-  /** Another page it leads to. A real link lies over it, and `onClick` only plays along. */
+  /** Target of a real link on top of the hotspot. `onClick` runs in addition. */
   href?: string;
   onClick?: () => void;
   onHover?: (hovered: boolean) => void;
@@ -53,7 +53,7 @@ export interface Link {
   href: string;
 }
 
-/** What the address bar and the tab say about something that can be passed on by itself. */
+/** Title and address of something with its own URL. */
 export interface PageInfo {
   path: string;
   title: string;
@@ -62,7 +62,7 @@ export interface PageInfo {
 export interface Caption {
   note?: string;
   title: string;
-  /** What stands below the title while the rest is folded away. */
+  /** Shown below the title while the label is folded. */
   brief?: string;
   text?: string;
   tags?: readonly string[];
@@ -78,44 +78,35 @@ export interface Space {
   light: SpaceLight;
   portals: Portal[];
   hotspots: Hotspot[];
-  /** Pixels of scrolling from one end of the rail to the other. None in a room that is one view. */
+  /** Length of the rail in pixels of scrolling, 0 in a room with a single view. */
   scrollLength: number;
-  /**
-   * Rail positions with something to look at, in order. Visitors are carried from one to the next,
-   * and out at an end that is not one of them.
-   */
+  /** Rail positions to stop at, in order. An end that is not listed leads out. */
   views: readonly number[];
-  /** Pixels per second at which they are carried. */
+  /** Speed between two views, in px/s. */
   pace?: number;
-  /**
-   * There is something to see on the way out. It takes as much of a push as a door, and nobody can
-   * rush through it.
-   */
+  /** The way out is worth seeing, so it takes a firm push and cannot be rushed. */
   scenic?: boolean;
-  /** Nobody can scroll on yet, because what they came for is still on its way. */
+  /** Blocks scrolling on, for example until the bus has arrived. */
   readonly holds?: boolean;
-  /** How far the view turns after the pointer, 1 by default. Less through a long lens. */
+  /** Strength of the pointer sway, 1 by default. Lower through a long lens. */
   readonly sway?: number;
-  /** Share of its music that still reaches the visitor, 1 by default. */
+  /** Volume of the music as a share of the usual one, 1 by default. */
   readonly music?: number;
-  /**
-   * What there is to say where the visitor is, or where they have asked to go. The same object for as
-   * long as it says the same.
-   */
+  /** Label for a rail position. Returns the same object as long as nothing changes. */
   caption?: (progress: number) => Caption | null;
-  /** Shows the next or the previous exhibit without going anywhere. By default they are the views. */
+  /** Switches exhibits in place. By default the views are the exhibits. */
   turn?: (direction: 1 | -1) => void;
-  /** Which of the views the address bar asks for, or -1. */
+  /** Index of the view in the URL, or -1. */
   readonly addressed?: number;
-  /** Puts the label away. A click on nothing in particular does it too. */
+  /** Closes the label. Also called for clicks on empty space. */
   close?: () => void;
-  /** What there is to do here, until the visitor has found out. Shown while there is no label. */
+  /** What to do here, shown while there is no label. */
   hint?: (progress: number) => string | null;
   pose: (progress: number, out: Pose, frame: Frame) => void;
   update: (frame: Frame) => void;
   /**
-   * Swings the doorway's leaf and drives `portal.open`. Only the hallway side of a door has one.
-   * Returns nothing when there is nothing to wait for.
+   * Animates the door and `portal.open`. Only the hallway side of a door has one. Returns nothing
+   * when there is nothing to wait for.
    */
   swing?: (portal: Portal, open: boolean) => Promise<void> | undefined;
   onEnter?: () => void;
@@ -126,14 +117,14 @@ export interface Space {
 export interface Film {
   page: PageInfo;
   title: string;
-  /** One line about what it does for the people who use it. */
+  /** What the project does for its users, in one line. */
   tagline: string;
   year: string;
   client: string;
   tags: string[];
   poster: string;
   stream: string;
-  /** Seconds into the film at which its poster was taken. It starts to move from there. */
+  /** Time of the poster in seconds. Playback starts there. */
   start: number;
   live: string | null;
 }
@@ -149,14 +140,14 @@ export interface SpaceContext {
   films: Promise<Film[]>;
   contacts: Promise<ContactLink[]>;
   reducedMotion: boolean;
-  /** The visitor taps instead of pointing, so nothing may depend on hovering. */
+  /** Touch devices have no hover. */
   touch: boolean;
-  /** What has been found of the things that are not on the map. */
+  /** Easter eggs found so far. */
   found: ReadonlySet<FindId>;
   find: (id: FindId) => void;
   /**
-   * Shouts a word from a point in the current space, as comics do. It keeps clear of the notice that
-   * `find` puts up, so that has to come first.
+   * Shows a comic-style word at a point in the current space. Call `find` first, because the word
+   * keeps clear of its notice.
    */
   burst: (word: string, at: Vector3) => void;
   /** 0 on phones and weak GPUs, 1 everywhere else. Scale particle counts with it. */
@@ -164,7 +155,7 @@ export interface SpaceContext {
   /** Opens a link the way a click on it would. */
   open: (href: string) => void;
   visit: (view: number) => void;
-  /** Walks through a doorway to a space, by default through the nearest that leads there. */
+  /** Walks to a space, by default through the first doorway that leads there. */
   travel: (to: SpaceId, through?: Portal) => void;
   isReady: (space: SpaceId) => boolean;
 }

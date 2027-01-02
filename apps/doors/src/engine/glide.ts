@@ -1,6 +1,6 @@
 import { damp } from "./math";
 
-/** Follows a number without ever starting, stopping or turning round with a jerk. */
+/** Follows a value through three damping stages, so its speed never changes abruptly. */
 export class Glide {
   private readonly steps: [number, number, number];
 

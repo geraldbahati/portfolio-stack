@@ -6,19 +6,18 @@ import { clamp, easeOutBack } from "../engine/math";
 import type { Hotspot, SpaceContext } from "../engine/types";
 
 const SIZE = 1.45;
-/** Metres per second, at leisure and in a hurry. */
+// Speed in m/s, calm and fleeing.
 const CRAWL = 0.3;
 const SCURRY = 1.3;
-/** How close the pointer comes before it runs, and seconds until it dares to be caught again. */
-const SHY = 0.5;
-const BRAVE = 2.2;
-/** Seconds that it stays when it is flat, and until it comes out. */
-const FLAT = 1.3;
-const LATE = 1.6;
-/** How far out of the picture it may get before it turns up somewhere else. */
-const LOST = 1.8;
+// Flees if the pointer gets this close (m), then not again for a while (s).
+const FLEE_DISTANCE = 0.5;
+const FLEE_PAUSE = 2.2;
+// Seconds it lies flat, and until it first appears.
+const FLAT_FOR = 1.3;
+const FIRST_DELAY = 1.6;
+const LOST_DISTANCE = 1.8; // m out of view before it starts somewhere else
 
-/** Something it crawls on: its Y axis points away from it, and its Z axis towards the visitor. */
+/** Surface to crawl on. Y is its normal, Z points towards the visitor. */
 export interface Ground {
   plane: Object3D;
   spot: (out: Vector3) => void;
@@ -30,8 +29,8 @@ const near = new Vector3();
 const pointer = new Vector3();
 
 /**
- * The bug. It crawls where the visitor looks, runs from the pointer and hides in the dark. Once it
- * is squashed they are rid of it, until they come round again.
+ * A bug that crawls around in view, runs from the pointer and hides in the dark. Once squashed it
+ * stays away until the visitor comes in through the front door again.
  */
 export function createBug(
   { part, root: model }: ModelSet,
@@ -46,8 +45,8 @@ export function createBug(
   let place: "hidden" | "out" | "leaving" | "flat" = "hidden";
   let ground: Ground | null = null;
   let hurry = false;
-  /** Seconds until it comes out or moves on, and until it can be frightened again. */
-  let rest = LATE;
+  /** Seconds until the next move, and until it can be scared again. */
+  let rest = FIRST_DELAY;
   let brave = 0;
   let stride = 0;
   let squashed = 0;
@@ -82,11 +81,11 @@ export function createBug(
       (t) => root.scale.set(SIZE * (1 + t * 0.35), SIZE * (1 - t * 0.9), SIZE * (1 + t * 0.35)),
       { duration: 0.12 },
     );
-    await tweens.run(() => undefined, { duration: FLAT });
+    await tweens.run(() => undefined, { duration: FLAT_FOR });
     if (place === "flat") root.visible = false;
   }
 
-  /** Answers whether it has got to where it wanted. */
+  /** Returns true once the goal has been reached. */
   function crawl(dt: number) {
     const [dx, dz] = [goal.x - root.position.x, goal.z - root.position.z];
     const left = Math.hypot(dx, dz);
@@ -107,8 +106,8 @@ export function createBug(
 
   function flee(finger: Vector3, { hold }: Ground) {
     near.copy(root.position).sub(finger).setY(0);
-    if (near.length() > SHY) return;
-    brave = BRAVE;
+    if (near.length() > FLEE_DISTANCE) return;
+    brave = FLEE_PAUSE;
     hurry = true;
     hold(goal.copy(root.position).addScaledVector(near.normalize(), 0.9));
   }
@@ -123,7 +122,7 @@ export function createBug(
 
   return {
     hotspot,
-    /** `where` is what it crawls on, or null while it hides. `finger` is where the pointer is. */
+    /** `where` is the surface in view, or null to make it hide. `finger` is the pointer. */
     update(dt: number, where: Ground | null, finger: Vector3) {
       if (where && place === "hidden") ground = where;
       if (!ground || place === "flat") return;
@@ -139,7 +138,7 @@ export function createBug(
         return;
       }
       hold(near.copy(root.position));
-      if (near.distanceTo(root.position) > LOST) return hide();
+      if (near.distanceTo(root.position) > LOST_DISTANCE) return hide();
       if (over && place === "out") {
         place = "leaving";
         hurry = true;
@@ -157,7 +156,7 @@ export function createBug(
     },
     reset() {
       place = "hidden";
-      rest = LATE;
+      rest = FIRST_DELAY;
       root.visible = false;
     },
   };

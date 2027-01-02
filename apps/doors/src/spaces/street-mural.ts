@@ -17,9 +17,9 @@ import { paintGlass, paintSide, paintTile, type Tile } from "./street-paint";
 
 const PLACES = 6;
 
-/** The side behind the door, in metres from where it begins and from its lower edge. */
+/** Side wall behind the door, in metres. */
 const SIDE = { width: 5.04, height: 2.26 };
-/** The middle of the rear wheel on it, and how much of it the arch covers. */
+/** Centre of the rear wheel from the lower left corner, and radius of its arch. */
 const WHEEL = { x: 3.56, y: -0.17, arch: 0.66 };
 const PANES: readonly Tile[] = [
   ...[0, 1, 2, 3].map((index) => ({ x: index * 1.26 + 0.03, y: 1.13, width: 1.2, height: 1.12 })),
@@ -29,8 +29,7 @@ const PANES: readonly Tile[] = [
 
 const GLASS = { width: 2.1, height: 1.35, corner: 0.2 };
 
-/** Pixels per metre of what is painted. */
-const FINE = { side: 340, glass: 440 };
+const RESOLUTION = { side: 340, glass: 440 }; // px per metre
 
 function gridOf(count: number): Tile[] {
   const columns = count > 4 ? 3 : 2;
@@ -128,7 +127,7 @@ function createSurface(
   return {
     mesh,
     lit,
-    /** Lets `draw` paint in pixels, and in tiles that are given in metres. */
+    /** `onto` converts a tile from metres to pixels. */
     repaint(draw: (context: CanvasRenderingContext2D, onto: (tile: Tile) => Tile) => void) {
       const context = canvas.getContext("2d");
       if (!context) return;
@@ -170,15 +169,15 @@ export function createMural(
 ) {
   const shown = contacts.slice(0, PLACES);
   const grid = gridOf(shown.length);
-  const flank = createSurface(light, sideShape(), SIDE, FINE.side);
-  const glass = createSurface(light, glassShape(), GLASS, FINE.glass);
+  const flank = createSurface(light, sideShape(), SIDE, RESOLUTION.side);
+  const glass = createSurface(light, glassShape(), GLASS, RESOLUTION.glass);
   glass.mesh.position.set(-GLASS.width / 2, -GLASS.height / 2, 0);
   side.add(flank.mesh);
   windscreen.add(glass.mesh);
 
   flank.repaint((context, onto) => {
     const { width, height } = context.canvas;
-    const wheel = { x: WHEEL.x * FINE.side, y: (SIDE.height - WHEEL.y) * FINE.side };
+    const wheel = { x: WHEEL.x * RESOLUTION.side, y: (SIDE.height - WHEEL.y) * RESOLUTION.side };
     const badge = { x: width * 0.925, y: height * 0.735, size: height * 0.3 };
     paintSide(context, width, height, wheel, badge);
     shown.forEach((contact, index) => {

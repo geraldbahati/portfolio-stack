@@ -22,7 +22,7 @@ if (pathname !== pathTo(room)) {
   const { projects } = await content;
   page.project = projects.find(({ path }) => path === pathname);
   if (!page.project && projects.length > 0) return new Response(null, { status: 404 });
-  // Search engines come back later, and visitors get the room all the same.
+  // Crawlers should retry. Visitors still get the room.
   if (!page.project) Astro.response.status = 503;
 }
 
@@ -144,7 +144,7 @@ const opening = 2 * distance * Math.tan((fov * Math.PI) / 360);
       <script>
         import "../main";
       </script>
-      {/* By itself, a module waits for the end of the page, and the words there may take a while. */}
+      {/* Modules wait for the end of the page, where the content may take a while. */}
       <script is:inline>
         import(document.currentScript.previousElementSibling.src).catch(() => {
           document.documentElement.classList.add("plain-only");

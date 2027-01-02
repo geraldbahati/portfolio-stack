@@ -25,7 +25,7 @@ const films = projects.flatMap((each): Film[] => {
     { page: { path, title: about.title }, title, tagline, year, client, tags, live, ...film },
   ];
 });
-/** Whoever comes for one project sees that one first, and then the others in their order. */
+/** The project in the URL comes first, then the others in their order. */
 const first = Math.max(
   0,
   films.findIndex(({ page: { path } }) => path === project?.path),
@@ -37,7 +37,7 @@ const [toProjects, toExperience, toContact] = DOORS.map(pathTo);
 const others = [roomInfo("threshold"), ...DOORS].filter(({ id }) => project || id !== room.id);
 ---
 
-{/* What the rooms say, for everybody who reads them instead of walking through them. */}
+{/* Text version of the rooms, for crawlers and for browsers without scripts or WebGL 2. */}
 <article class="plain">
   {
     isHome && (

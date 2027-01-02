@@ -1,9 +1,8 @@
 import { Box3, BufferAttribute, BufferGeometry, Group, Mesh, Object3D, Sphere } from "three";
 
-/** Numbers that a corner has: its place, its normal, its colour and line, its place on the atlas. */
+/** Numbers per vertex: position, normal, colour and line ID, UV. */
 const SIZE = 12;
-/** Places are on a grid with so many steps to a metre, as in blender/kit.py. */
-const GRID = 4096;
+const GRID = 4096; // steps per metre, as in blender/kit.py
 
 interface Header {
   nodes: {
@@ -14,17 +13,17 @@ interface Header {
     size: [number, number, number];
   }[];
   meshes: [corners: number, triangles: number][];
-  /** Whether light has been baked for it. */
+  /** Whether it has baked light. */
   atlas: boolean;
 }
 
 const total = (meshes: Header["meshes"], which: 0 | 1) =>
   meshes.reduce((sum, mesh) => sum + mesh[which], 0);
 
-/** Brings back the sign that `zigzag` in blender/pack.py has folded away. */
+/** Reverses `zigzag` in blender/pack.py. */
 const unfold = (value: number) => (value >>> 1) ^ -(value & 1);
 
-/** Unpacks what blender/pack.py has packed, down to the last bit. */
+/** Reads the lossless format written by blender/pack.py. */
 export function unpackModel(buffer: ArrayBuffer): Group {
   const start = 4 + new DataView(buffer).getUint32(0, true);
   const text = new TextDecoder().decode(new Uint8Array(buffer, 4, start - 4));
@@ -36,7 +35,7 @@ export function unpackModel(buffer: ArrayBuffer): Group {
   let corner = 0;
   let triangle = 0;
 
-  /** Adds what nobody could expect of the next corner to a guess: rows `a` plus `b` minus `c`. */
+  /** Adds the stored difference to the prediction, which is row `a` plus `b` minus `c`. */
   function surprise(rows: Int32Array, row: number, a: number, b: number, c: number) {
     const [to, first, second, third] = [row * SIZE, a * SIZE, b * SIZE, c * SIZE];
     const guess = (k: number) =>
@@ -55,7 +54,7 @@ export function unpackModel(buffer: ArrayBuffer): Group {
   }
 
   const geometries = meshes.map(([count, faces]) => {
-    // The first row stays empty. It is what comes before the first corner.
+    // Row 0 stays zero, as the predecessor of the first vertex.
     const rows = new Int32Array((count + 1) * SIZE);
     const index = count > 65535 ? new Uint32Array(faces * 3) : new Uint16Array(faces * 3);
     const now = [0, 0, 0];
@@ -101,7 +100,7 @@ function toGeometry(
   atlas: boolean,
 ) {
   const position = new Float32Array(count * 3);
-  // Four bytes instead of three, because graphics cards want them aligned.
+  // Four bytes instead of three, to keep the attribute aligned.
   const normal = new Int8Array(count * 4);
   const color = new Uint8Array(count * 4);
   const uv = new Uint16Array(atlas ? count * 2 : 0);

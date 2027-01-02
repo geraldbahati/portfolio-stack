@@ -7,7 +7,7 @@ export interface RoomInfo {
   slug: string;
   name: string;
   title: string;
-  /** What a visitor who cannot see the scene should know about it. */
+  /** Text alternative for the scene. */
   description: string;
   accent: string;
   ink: Ink;
@@ -72,7 +72,7 @@ export const roomInfo = (id: SpaceId) => ROOMS.find((room) => room.id === id) as
 
 export const pathTo = ({ slug }: RoomInfo) => `/${slug}`;
 
-/** The address to pass on. The hallway has nothing to say, so whoever gets it starts at the front. */
+/** Address to share. The hallway has no content, so it points to the front door. */
 export const canonicalPath = (room: RoomInfo) => (room.id === "hallway" ? "/" : pathTo(room));
 
 export const projectPath = (slug: string) => `${pathTo(roomInfo("cinema"))}/${slug}`;

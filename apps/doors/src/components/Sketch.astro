@@ -9,7 +9,7 @@ interface Props {
 
 const { without = [] } = Astro.props;
 
-/** Seconds at which the pen sets down the first and the last line of a thing. */
+/** Start of the first and of the last line of each part, in seconds. */
 const TURNS: Record<Thing, readonly [number, number]> = {
   door: [0, 0.8],
   mat: [0.7, 0.8],
@@ -18,11 +18,10 @@ const TURNS: Record<Thing, readonly [number, number]> = {
   number: [1.1, 1.1],
   word: [1.2, 1.2],
 };
-/** Seconds that a line takes, and that a metre adds to it. */
+// Seconds per line, plus seconds per metre of its length.
 const LINE = 0.24;
 const METRE = 0.16;
-/** Seconds from the last line of a thing until its dark parts fill up with ink. */
-const DRY = 0.1;
+const DRY = 0.1; // s from the last line of a part until its dark areas are filled
 
 const things = (Object.keys(drawing) as Thing[])
   .filter((name) => !without.includes(name))
@@ -39,7 +38,7 @@ const things = (Object.keys(drawing) as Thing[])
   });
 ---
 
-{/* In centimetres. In metres Safari would cut the filter off at the nearest whole one. */}
+{/* Units are centimetres, because Safari rounds the filter region to whole units. */}
 <svg class="sketch" viewBox="-300 -300 600 600" aria-hidden="true">
   <filter id="wobble" x="-10%" y="-10%" width="120%" height="120%">
     <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="1">

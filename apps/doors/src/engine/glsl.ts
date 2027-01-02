@@ -29,8 +29,8 @@ float fbm(vec2 p) {
 `;
 
 /**
- * Every material draws into the G-buffer: colour with bloom strength, then normal, 1/depth and part.
- * The depth is negative where a surface shows small print.
+ * G-buffer: colour and bloom strength, then normal, 1/depth and part. A negative depth marks
+ * surfaces with small print.
  */
 export const OUTPUTS = /* glsl */ `
 layout(location = 0) out highp vec4 outColor;

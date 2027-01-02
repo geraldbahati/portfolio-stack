@@ -22,7 +22,7 @@ const FIELD = { near: 46, far: -150 };
 const FIELD_LENGTH = FIELD.near - FIELD.far;
 const ROCK_KINDS = 4;
 
-/** Boulders that pass the wreck. `drift` metres of travel carry them towards the viewer. */
+/** Rocks that drift past the wreck. `drift` is the distance in metres. */
 export function createRocks(set: ModelSet, count: number) {
   const random = seeded(41);
   const models = Array.from({ length: ROCK_KINDS }, (_, kind) => set.part(`rock${kind}`) as Mesh);

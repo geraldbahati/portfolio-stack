@@ -11,19 +11,18 @@ import { createInkMaterial, type SpaceLight } from "../engine/ink-material";
 import { clamp } from "../engine/math";
 import type { Job } from "../lib/experience";
 
-/** Metres of a container that its shutter closes, and how far behind the front it hangs. */
+// Size of a shutter, height of its lower edge, and depth behind the front, in metres.
 const WIDE = 5.66;
 const HIGH = 2.44;
 const SILL = 0.17;
 const DEEP = 0.24;
-/** What still shows of an open one. */
-const REST = 0.05;
+const REST = 0.05; // share of an open shutter that stays visible
 const SLATS = 19;
 
 const FONT = '"Syne Variable", sans-serif';
 const CREAM = "#fff6e2";
 const INK = "#2a2438";
-/** Steel and lettering of every container, the newest first, as in blender/port.py. */
+/** Steel and lettering colours, newest container first, as in blender/port.py. */
 const PAINT = [
   ["#1f9159", CREAM],
   ["#ea5a2c", CREAM],
@@ -32,14 +31,13 @@ const PAINT = [
   ["#8145b3", CREAM],
 ] as const;
 
-/** Pixels of the picture for a metre of steel. */
-const SHARP = 230;
+const PX_PER_METRE = 230;
 
 const matrix = new Matrix4();
 const shift = new Vector3();
 
 function paint(context: CanvasRenderingContext2D, job: Job, [steel, ink]: readonly string[]) {
-  const [width, height] = [WIDE * SHARP, HIGH * SHARP];
+  const [width, height] = [WIDE * PX_PER_METRE, HIGH * PX_PER_METRE];
   context.fillStyle = steel as string;
   context.fillRect(0, 0, width, height);
   const slat = height / SLATS;
@@ -52,13 +50,13 @@ function paint(context: CanvasRenderingContext2D, job: Job, [steel, ink]: readon
   context.fillStyle = "rgb(20 10 50 / 0.34)";
   context.fillRect(0, height - slat * 0.62, width, slat * 0.62);
 
-  const edge = 0.24 * SHARP;
+  const edge = 0.24 * PX_PER_METRE;
   const room = width - edge * 2;
-  /** The size at which these lines are as wide as the shutter, but no larger than `most`. */
+  /** Font size at which the lines fill the width, up to `most` metres. */
   const fit = (lines: readonly string[], weight: number, most: number) => {
     context.font = `${weight} 100px ${FONT}`;
     const widest = Math.max(...lines.map((line) => context.measureText(line).width));
-    return Math.min(most * SHARP, (room / widest) * 100);
+    return Math.min(most * PX_PER_METRE, (room / widest) * 100);
   };
   const write = (words: string, size: number, weight: number, y: number) => {
     context.font = `${weight} ${size}px ${FONT}`;
@@ -81,8 +79,8 @@ export function createShutters(
   light: SpaceLight,
 ) {
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(WIDE * SHARP);
-  canvas.height = Math.round(HIGH * SHARP) * jobs.length;
+  canvas.width = Math.round(WIDE * PX_PER_METRE);
+  canvas.height = Math.round(HIGH * PX_PER_METRE) * jobs.length;
   const context = canvas.getContext("2d");
   if (context) {
     for (const [index, job] of jobs.entries()) {
@@ -116,7 +114,7 @@ export function createShutters(
 
   return {
     mesh,
-    /** How far each of them is open, the newest first. */
+    /** How far each shutter is open, newest first. */
     open,
     update(lifted: number) {
       for (const [index, floor] of floors.entries()) {
@@ -138,5 +136,5 @@ export function createShutters(
   };
 }
 
-/** How far a shutter is open at a distance of so many containers. */
+/** How far a shutter is open if its container is `away` stops from the visitor. */
 export const openAt = (away: number) => clamp((0.72 - Math.abs(away)) / 0.55);

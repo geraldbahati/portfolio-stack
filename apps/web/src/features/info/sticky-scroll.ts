@@ -8,7 +8,7 @@ export function clamp01(value: number) {
   return Math.min(1, Math.max(0, value));
 }
 
-/** Section progress 0→1 as the block scrolls through viewport center. */
+/** From 0 to 1 while the block scrolls through the middle of the viewport. */
 export function sectionProgress(rect: { top: number; height: number }, viewportHeight: number) {
   const start = rect.top + rect.height;
   const end = rect.top;
@@ -16,7 +16,7 @@ export function sectionProgress(rect: { top: number; height: number }, viewportH
   return clamp01((center - end) / (start - end));
 }
 
-/** Clip progress for stacked image panels (section center vs viewport). */
+/** How much of a stacked image panel is revealed, from 0 to 1. */
 export function clipProgress(rect: { top: number; height: number }, viewportHeight: number) {
   const sectionCenter = rect.top + rect.height / 2;
   const start = viewportHeight;
@@ -35,7 +35,7 @@ export function lerpOklch(a: Oklch, b: Oklch, t: number): string {
   return `oklch(${l} ${c} ${h})`;
 }
 
-/** Multi-stop interpolation: maps progress through keyframes [0, 0.1, 0.9, 1] */
+/** Fades in over the first 10%, holds the active colour, and fades out over the last 10%. */
 export function interpolateColor(progress: number, dim: Oklch, active: Oklch): string {
   if (progress <= 0.1) {
     return lerpOklch(dim, active, progress / 0.1);
@@ -46,7 +46,7 @@ export function interpolateColor(progress: number, dim: Oklch, active: Oklch): s
   return lerpOklch(active, dim, (progress - 0.9) / 0.1);
 }
 
-/** Multi-stop opacity: [0, 0.1, 0.9, 1] → [0.3, 1, 1, 0.3] */
+/** Same stops as the colour, between 0.3 and 1. */
 export function interpolateOpacity(progress: number): number {
   if (progress <= 0.1) {
     return 0.3 + 0.7 * (progress / 0.1);
@@ -57,5 +57,5 @@ export function interpolateOpacity(progress: number): number {
   return 1 - 0.7 * ((progress - 0.9) / 0.1);
 }
 
-/** Skip DOM writes when the scroll delta is below a frame of visible change. */
+/** Smaller changes are not visible, so they are not written to the DOM. */
 export const PAINT_EPSILON = 0.002;

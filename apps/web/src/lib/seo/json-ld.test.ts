@@ -59,7 +59,7 @@ describe("projectsIndexJsonLd", () => {
     expect(list.itemListElement[1]?.item.image).toBeUndefined();
   });
 
-  it("includes Home → Projects breadcrumbs", () => {
+  it("includes breadcrumbs from Home to Projects", () => {
     const graph = projectsIndexJsonLd(projects);
     const crumbs = graph["@graph"].find((node) => node["@type"] === "BreadcrumbList") as {
       itemListElement: Array<{ name: string; item: string; position: number }>;

@@ -6,27 +6,26 @@ import { createInkMaterial, createOverlayMaterial, type SpaceLight } from "../en
 import { damp, easeInOut, smooth, TAU } from "../engine/math";
 import type { Frame, Hotspot, SpaceContext } from "../engine/types";
 
-/** The conveyor belt: metres between two parcels, how fast they go, and where they come and go. */
+// Conveyor belt: distance between parcels (m), speed (m/s) and where they enter and leave (m).
 const SPACING = 1.42;
 const SPEED = 0.52;
 const HATCH = 2.75;
-/** Where the robot stamps them, seen from the middle of the container and from its own foot. */
+// Where the robot stamps a parcel, from the middle of the container and from its own foot.
 const STAMP = -0.28;
 const REACH = { across: 0.44, forward: 0.9 };
-/** Lengths of the robot's upper and lower arm, and of its hand. */
+// Lengths of the robot's arm in metres.
 const UPPER = 0.76;
 const LOWER = 0.66;
 const HAND = 0.24;
-/** Height of its shoulder above a parcel. */
-const SHOULDER = -0.34;
+const SHOULDER = -0.34; // m above a parcel
 
-/** Seconds that the old computer stays off, and that it is happy afterwards. */
+// Seconds that the old computer stays off, and that it smiles afterwards.
 const OFF = 0.9;
 const HAPPY = 6;
 
 const point = new Vector3();
 
-/** Angles of an arm with two parts that reaches a point, `out` metres away and `up` metres above. */
+/** Two-bone IK for a point `out` metres away and `up` metres above the shoulder. */
 function reachFor(out: number, up: number) {
   const far = Math.min(Math.hypot(out, up), UPPER + LOWER - 0.01);
   const lift = Math.atan2(up, out);
@@ -36,8 +35,8 @@ function reachFor(out: number, up: number) {
 }
 
 /**
- * Everything that moves in the containers. In each of them one thing answers when it is touched.
- * `open` says how far each container is open, the newest first.
+ * Everything that moves inside the containers. One object in each of them can be clicked. `open`
+ * says how far each container is open, newest first.
  */
 export function createScenes(
   set: ModelSet,

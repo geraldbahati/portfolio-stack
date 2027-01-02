@@ -41,7 +41,7 @@ def disc(radius, depth, at, color, bevel=0.0, sides=28):
 
 
 def flat(size, at, color, rot=(0, 0, 0)):
-    """Something printed: no thickness to speak of, and no lines."""
+    """Something printed: almost no depth, and no ink lines."""
     return box((size[0], 0.008, size[1]), at, color, rot=rot, seam="none")
 
 
@@ -58,7 +58,7 @@ def desk(w, d, h, at, color, frame):
 
 
 def monitor(w, h, at, shell, turn=0.0):
-    """A screen on a foot. Its picture has to be put at y = -0.045 by whoever wants one."""
+    """A screen on a foot. Callers add the picture at y = -0.045."""
     mark = since()
     box((w * 0.42, 0.24, 0.03), (0, 0, 0), shell, bevel=0.01)
     box((0.09, 0.05, 0.2), (0, 0.03, 0.02), shell)
@@ -113,7 +113,7 @@ FLOODLIGHT = (((0, -2.8, 2.2), 5, 1.35, 330),)
 
 
 def lamps(at, turn, *lights):
-    """The light on one container, which the site turns on when somebody comes to see it."""
+    """The light of one container. The site turns it on when a visitor gets there."""
     frame = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, "Z")
     for place, width, tilt, power in lights:
         area_light("b", tuple(frame @ Vector(place)), (width, 0.5), power, (tilt, 0, turn))

@@ -1,17 +1,13 @@
 import { clamp, damp } from "./math";
 
-/** Seconds a frame may take before it counts as slow. */
-const LONG = 0.023;
-/** A pause this long is the page being busy or hidden, and says nothing about drawing. */
-const PAUSE = 0.2;
-/** How many slow frames it takes to act. */
-const PATIENCE = 45;
+const SLOW_FRAME = 0.023; // s
+const PAUSE = 0.2; // s; longer gaps mean the page was busy or hidden
+const PATIENCE = 45; // slow frames before it reacts
 const STEP = 0.8;
-const LEAST = 0.7;
-/** Seconds to see whether fewer pixels helped. */
-const TRIAL = 1;
+const MIN_RATIO = 0.7;
+const TRIAL = 1; // s to find out whether fewer pixels help
 
-/** Finds the sharpest picture a device can draw without dropping frames. */
+/** Lowers the resolution until the device stops dropping frames. */
 export class Sharpness {
   private full = 1;
   private share = 1;
@@ -23,7 +19,7 @@ export class Sharpness {
   private frames = 0;
   private seconds = 0;
 
-  /** How well the device keeps up so far. The first second is too short to tell. */
+  /** Average frame rate and resolution. Empty during the first second. */
   get summary() {
     const { frames, full, ratio, seconds } = this;
     if (seconds < 1) return {};
@@ -32,14 +28,14 @@ export class Sharpness {
 
   /** Canvas pixels per CSS pixel. */
   get ratio() {
-    return Math.max(Math.min(LEAST, this.full), this.full * this.share);
+    return Math.max(Math.min(MIN_RATIO, this.full), this.full * this.share);
   }
 
   fit(full: number) {
     this.full = full;
   }
 
-  /** Takes the length of every frame, and answers whether the ratio has to change. */
+  /** Takes the duration of every frame and returns whether the ratio has changed. */
   observe(elapsed: number) {
     if (elapsed > PAUSE) return false;
     this.frames += 1;
@@ -49,13 +45,13 @@ export class Sharpness {
     if (this.trial > 0) {
       this.trial -= elapsed;
       if (this.trial > 0 || this.pace < this.before * 0.92) return false;
-      // Something else sets the pace, such as a battery saver. The picture might as well be sharp.
+      // Fewer pixels did not help, so something else sets the frame rate, such as a battery saver.
       this.share /= STEP;
       this.settled = true;
       return true;
     }
-    this.slow = clamp(this.slow + (elapsed > LONG ? 1 : -0.6), 0, PATIENCE);
-    if (this.slow < PATIENCE || this.ratio <= LEAST) return false;
+    this.slow = clamp(this.slow + (elapsed > SLOW_FRAME ? 1 : -0.6), 0, PATIENCE);
+    if (this.slow < PATIENCE || this.ratio <= MIN_RATIO) return false;
     this.slow = 0;
     this.before = this.pace;
     this.trial = TRIAL;

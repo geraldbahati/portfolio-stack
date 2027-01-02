@@ -30,9 +30,9 @@ const HEADERS: Record<string, string> = {
   "Cross-Origin-Opener-Policy": "same-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
 };
-/** A page is on its way before anybody knows whether its words will come, so no copy may be kept. */
+/** Pages are streamed before it is clear whether the content will load, so never cache them. */
 const PAGE_CACHE = "public, max-age=0, must-revalidate";
-/** What only the classic site has: the dashboard, and the legal pages for its cookies and its form. */
+/** Pages that only exist on the classic site. */
 const CLASSIC = /^\/(?:admin|login|privacy|imprint)(?:\/|$)/;
 
 export const onRequest = defineMiddleware(async (context, next) => {

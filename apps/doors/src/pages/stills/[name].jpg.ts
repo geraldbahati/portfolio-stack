@@ -4,10 +4,7 @@ import { stillSource } from "../../lib/stream";
 
 const FETCH_MS = 8000;
 
-/**
- * Stream lets only its own player read the pixels of a still, and the cinema has to project them.
- * Passing them through this site makes them readable.
- */
+/** Stream's CORS headers do not let WebGL read a still, so serve it from this site. */
 export const GET: APIRoute = async ({ locals, params }) => {
   const source = stillSource(params.name ?? "");
   if (!source) return new Response(null, { status: 404 });

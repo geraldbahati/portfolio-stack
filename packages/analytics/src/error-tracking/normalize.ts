@@ -1,9 +1,6 @@
 import { redactFreeText, sanitizeFrameLocation } from "../privacy/url";
 
-/**
- * The browser applies these bounds before it sends a report, and the relay applies them again,
- * because anybody can send something there.
- */
+/** Applied in the browser, and again by the relay, because its endpoint is public. */
 export const EXCEPTION_LIMITS = {
   chain: 5,
   frames: 50,

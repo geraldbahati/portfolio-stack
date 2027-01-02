@@ -110,7 +110,7 @@ def lens(radius, at, color, depth=0.03, sides=14, rot=(PI / 2, 0, 0)):
 
 
 class Lamps(dict):
-    """Lit things by the name of the group that the site switches."""
+    """Lamps, under the name of the group that the site switches."""
 
     def add(self, group, *objects):
         self.setdefault(group, []).extend(objects)
@@ -365,7 +365,7 @@ def entrance(body, lamps):
 
 
 def shine(at):
-    """What the tubes under it throw back at it from the road, and the light behind the door."""
+    """The reflection of the tubes under the bus, and the light behind the door."""
     for place, size, power, rot in (
         ((HALF + 1.0, 4.4, 0.04), (0.5, 7.4), 90, (0, PI - 0.95, 0)),
         ((0, -1.2, 0.04), (2.4, 0.4), 26, (PI + 0.9, 0, 0)),

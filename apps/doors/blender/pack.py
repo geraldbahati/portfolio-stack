@@ -4,9 +4,8 @@
 # ///
 """Packs a baked set for the web: uv run pack.py <name>. src/engine/model.ts unpacks it.
 
-Nothing gets lost. Every corner is stored as how far it is from where one would expect it, which is
-on the fourth corner of a parallelogram, or else where the corner before it was. What is left over is
-mostly zeros, and bytes of one kind stand together, because that is what gzip is good at.
+Lossless. Each vertex is stored as its difference to a parallelogram prediction, or to the vertex
+before it if there is none. That leaves mostly zeros, and bytes of the same kind are grouped for gzip.
 """
 
 import json
@@ -22,19 +21,19 @@ ASSETS = os.path.join(HERE, "..", "src", "assets")
 
 
 def zigzag(values):
-    """Small numbers of either sign become small numbers."""
+    """Maps signed to unsigned numbers, so that small ones stay small."""
     return np.where(values >= 0, values * 2, -values * 2 - 1).astype(np.uint32)
 
 
 def split(values, count):
-    """The lowest byte of every number, then the next one, and so on."""
+    """Splits numbers into byte planes, lowest byte first."""
     return [(values >> 8 * place & 255).astype(np.uint8) for place in range(count)]
 
 
 def predict(rows, indices):
-    """Puts corners in the order in which triangles use them, and leaves what nobody could expect.
+    """Sorts vertices by first use and returns their differences to the prediction.
 
-    A triangle names a corner by how many new ones there have been since. 0 is the next new one.
+    Indices count back from the newest vertex. 0 means the next new one.
     """
     order = np.full(len(rows), -1, np.int64)
     sorted_rows, surprises = np.zeros_like(rows), np.zeros_like(rows)
@@ -65,7 +64,7 @@ def predict(rows, indices):
 
 
 def pack(nodes, meshes, atlas):
-    """`meshes` are pairs of rows, twelve whole numbers for a corner, and of indices."""
+    """`meshes` are pairs of vertex rows, with twelve integers each, and indices."""
     corners, sides, sizes = [], [], []
     for rows, indices in meshes:
         surprises, names = predict(rows.astype(np.int64), indices)
@@ -79,7 +78,7 @@ def pack(nodes, meshes, atlas):
         planes += split(zigzag(around), 2)
     planes += split(names, 3)
     header = json.dumps({"nodes": nodes, "meshes": sizes, "atlas": atlas}, separators=(",", ":")).encode()
-    # Column after column, so that neighbours in the file are of the same kind.
+    # Column by column, so that similar bytes are next to each other.
     body = b"".join(plane.T.tobytes() for plane in planes)
     return gzip.compress(struct.pack("<I", len(header)) + header + body, numiterations=15)
 

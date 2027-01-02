@@ -21,7 +21,7 @@ interface SkyOptions {
     ColorRepresentation,
     ColorRepresentation,
   ];
-  /** Heights of the two inner colours, as the sine of the elevation. */
+  /** Heights of the two inner colours, as sines of the elevation. */
   heights?: readonly [number, number];
   stars?: number;
   uniforms?: Record<string, IUniform>;
@@ -30,7 +30,7 @@ interface SkyOptions {
   fragment?: string;
 }
 
-/** A backdrop that surrounds the viewer. Every space needs one, or closed walls, behind it. */
+/** Backdrop around the viewer. Every space needs one, unless walls close it off. */
 export function createSky(light: SpaceLight, options: SkyOptions) {
   const [low, midLow, midHigh, high] = options.colors.map((color) => new Color(color));
   const [bottom, top] = options.heights ?? [-0.1, 0.35];

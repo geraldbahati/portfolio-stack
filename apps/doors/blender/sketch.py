@@ -23,12 +23,11 @@ DARK = 0.34
 
 
 def trace(name, meshes, eye, window, things):
-    """Writes `<name>.sketch.json`: for the door itself, and then for every thing on it, the strokes that
-    draw it and the areas to fill in with ink.
+    """Writes `<name>.sketch.json` with the strokes and the filled areas of every thing on the door.
 
-    `window` is (left, bottom, right, top) in metres on the plane of the doorway. `things` has the boxes in
-    which to look for everything that is drawn after the door, in that order. The first that holds a whole
-    stroke gets it.
+    `window` is (left, bottom, right, top) in metres on the plane of the doorway. `things` has the boxes
+    around each of them, in drawing order. A stroke goes to the first one with a box around all of it, or
+    else to the first of all, the door itself.
     """
     left, bottom, right, top = window
     step = 1 / (PIXELS * FINE)
@@ -69,7 +68,7 @@ def trace(name, meshes, eye, window, things):
     for ring in _rings(dark):
         points = place(_simplified(ring, 0.8))
         owner(points)["areas"].append(written(points, "Z"))
-    # A hand sets down the long lines first.
+    # Long lines first, as by hand.
     for thing in drawing.values():
         thing["strokes"].sort(key=lambda stroke: -stroke["length"])
 

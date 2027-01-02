@@ -1,63 +1,57 @@
 import { clamp, damp } from "./math";
 
-/** Seconds a view holds on to a visitor who arrives with momentum. */
-const HOLD = 0.3;
-/** Seconds without scrolling, after which more of it is a new decision. */
-const PAUSE = 0.14;
-/** Seconds of scrolling hard against a view that are a decision too, and the pixels per second. */
+const HOLD = 0.3; // s a view holds a visitor who arrives with momentum
+const PAUSE = 0.14; // s without input, then scrolling counts as a new gesture
+// Scrolling for this long (s) at this speed (px/s) also gets past a view.
 const INSIST = 1.1;
 const HARD = 840;
-/** Pixels per second beyond twice the least of a flick's momentum that are another flick. */
-const RISE = 300;
-/** Seconds after which a half-hearted push is forgotten. */
-const MEMORY = 0.8;
-/** Pixels that carry a visitor away from a view, and out through the end of a rail. */
+const RISE = 300; // px/s on top of twice the lowest speed, which means a new flick
+const MEMORY = 0.8; // s until an unfinished push is forgotten
+// Pixels it takes to leave a view, and to leave the space at its end.
 const NUDGE = 36;
 const LEAVE = 200;
-/** Seconds after the last scroll before a visitor is carried on. */
-const LET_GO = 0.07;
-/** Pixels to a view from which on it takes no longer to get there. */
-const FAR = 1300;
-/** How many times faster scrolling can carry them on a scenic route. */
-const RUSH = 2.2;
+const LET_GO = 0.07; // s after the last scroll before the visitor is carried on
+const FAR = 1300; // px; longer trips get faster, not longer
+const RUSH = 2.2; // top speed on a scenic route, as a multiple of its pace
 
 export interface Route {
-  /** Pixels from one end to the other. */
+  /** In pixels. */
   length: number;
-  /** Where there is something to look at, in pixels and in order. An end without a view leads out. */
+  /** Stops in pixels, in order. An end without a stop leads out of the space. */
   views: readonly number[];
-  /** Pixels per second at which a visitor is carried from one view to the next. */
+  /** Speed between two stops, in px/s. */
   pace: number;
-  /** It takes a decision to set off, and then visitors are carried all the way, faster if they scroll. */
+  /** Takes a firm push to start, then runs by itself. Scrolling only speeds it up. */
   scenic?: boolean;
 }
 
 /**
- * Carries visitors from view to view, so that nobody is left standing between two. Scrolling moves
- * them directly, letting go takes them on, and a view catches whatever momentum is left.
+ * Turns scrolling into a position on the rail and never leaves the visitor between two views.
+ * Scrolling moves directly, letting go carries on to the next view, and a view absorbs leftover
+ * momentum.
  */
 export class Guide {
-  /** Where the visitor is heading for right now, in pixels. */
+  /** Position in pixels. */
   at = 0;
-  /** The view that somebody has asked for, past any others on the way. */
+  /** Requested view. Others on the way are skipped. */
   aim: number | null = null;
   still = false;
   heading = 1;
   private route: Route = { length: 1, views: [], pace: 1 };
   private speed = 0;
-  /** Pixels per second scrolled lately, and the most and the least of it at this view. */
+  /** Recent scroll speed in px/s, and its highest and lowest value at this view. */
   private flow = 0;
   private crest = 0;
   private ebb = 0;
   private idle = 0;
   private stay = 0;
   private push = 0;
-  /** Whether the finger that brought them to this view has left the glass since. */
+  /** Whether the finger has been lifted since arriving at this view. */
   private lifted = false;
   private free = false;
   private haste = 1;
 
-  /** How close the visitor is to leaving: up to 1 ahead, down to -1 through the start. */
+  /** Progress of leaving: up to 1 at the end, down to -1 at the start. */
   get leaving() {
     return this.still && this.outwards(Math.sign(this.push)) ? this.push / LEAVE : 0;
   }
@@ -67,8 +61,8 @@ export class Guide {
   }
 
   /**
-   * Puts the visitor on a route. Unless there is something to look at, they start to move. A view
-   * they have `stayed` at for some seconds already does not hold on to them any longer.
+   * Sets a new route. Starts moving unless there is a view at `at`. `stayed` is the time in seconds
+   * already spent there.
    */
   start(route: Route, at: number, stayed = 0) {
     const view = route.views.find((candidate) => Math.abs(candidate - at) < 0.5);
@@ -97,7 +91,7 @@ export class Guide {
   }
 
   /**
-   * Takes the pixels scrolled in this frame, and whether a finger is still on the glass. Answers the
+   * Call once per frame with the pixels scrolled and whether a finger is down. Returns the
    * direction in which the visitor leaves, or 0.
    */
   advance(scrolled: number, held: boolean, dt: number) {
@@ -106,12 +100,12 @@ export class Guide {
     this.idle = scrolled === 0 ? this.idle + dt : 0;
     if (scrolled * this.heading < 0) this.wander();
 
-    // Whoever scrolls along on the way to what they asked for is being taken there already.
+    // Scrolling along does not speed up a trip to a requested view.
     let step = this.aim === null ? scrolled : 0;
     if (this.still) {
       this.stay += dt;
       this.crest = Math.max(this.crest, this.flow);
-      // Short ways end while a flick is still gaining speed.
+      // On short trips a flick may still be accelerating.
       this.ebb = this.stay > HOLD ? Math.min(this.ebb, this.flow) : this.flow;
       this.lifted ||= !held;
       const again = this.flow > this.ebb * 2 + RISE;
@@ -137,7 +131,7 @@ export class Guide {
       this.speed = Math.min(pace, this.flow);
     } else if (this.aim !== null || (scenic ? !(held && rests) : !held && rests)) {
       const most = pace * (scenic ? clamp(this.flow / pace, 1, RUSH) : this.haste);
-      // Nobody stops at a door that they are walking through.
+      // No braking in front of a door that leads out.
       const through = this.heading > 0 && !this.route.views.includes(goal);
       const braking = through
         ? Number.POSITIVE_INFINITY

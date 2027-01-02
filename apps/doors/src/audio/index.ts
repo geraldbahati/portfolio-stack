@@ -1,18 +1,18 @@
 import { startMusic } from "./music";
 import { createProjector } from "./projector";
 
-/** Seconds in which the sound grows when it starts, and dies away. */
-const RISE = 0.5;
-const FALL = 0.09;
+// Time constants in seconds.
+const FADE_IN = 0.5;
+const FADE_OUT = 0.09;
 
 export interface DoorsAudio {
   readonly muted: boolean;
-  /** Browsers only let a page be heard once somebody has touched it. */
+  /** Browsers block audio until the first user gesture. */
   unlock: () => void;
   setMuted: (muted: boolean) => void;
-  /** Beats since the music began. Null while nobody hears it. */
+  /** Beats since the music started, or null while it is silent. */
   readonly beat: number | null;
-  /** How well the music is heard: 0 through a closed door, 1 in the room behind it. */
+  /** 0 is muffled as through a closed door, 1 is clear. */
   open: (clarity: number) => void;
   roll: (on: boolean) => void;
   suspend: () => void;
@@ -31,13 +31,13 @@ export function createDoorsAudio(): DoorsAudio {
   let clarity = 0;
   let rest = 0;
 
-  /** Fades to what should be heard now. Silence costs nothing, because it stops the clock. */
+  /** Fades to the current volume, and suspends the context once it is silent. */
   function settle() {
     if (!context || !master) return;
     clearTimeout(rest);
     const silent = muted || hidden;
-    master.gain.setTargetAtTime(silent ? 0 : 1, context.currentTime, silent ? FALL : RISE);
-    if (silent) rest = window.setTimeout(() => void context?.suspend(), FALL * 6000);
+    master.gain.setTargetAtTime(silent ? 0 : 1, context.currentTime, silent ? FADE_OUT : FADE_IN);
+    if (silent) rest = window.setTimeout(() => void context?.suspend(), FADE_OUT * 6000);
     else void context.resume();
   }
 

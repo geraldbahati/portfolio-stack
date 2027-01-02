@@ -12,7 +12,7 @@ export const POST: APIRoute = async ({ locals, request }) =>
     maxBytes: MAX_BYTES,
     toEvent(payload) {
       const visit = readVisit(payload);
-      // An ID that two reports share would tell who has come back.
+      // A new ID for every report, so visits cannot be linked.
       return (
         visit && {
           event: "doors_visited",

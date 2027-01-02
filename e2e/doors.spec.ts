@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-/** Without a graphics card a room takes a while to appear. */
+/** Rooms render slowly without a GPU. */
 const DRAWN = { timeout: 60_000 };
 const SCRIPT = /\/_astro\/_\.\.\.room_[^/]+\.js$/;
 const MODEL = /\/([a-z]+)\.model\.[^/]+\.gz$/;
@@ -27,9 +27,9 @@ async function expectAccessible(page: Page) {
 
 test.describe("3D portfolio", () => {
   test.beforeEach(async ({ page }) => {
-    // Cloudflare Stream has the films, and its bad days are no concern of these tests.
+    // Keep the tests independent of Cloudflare Stream.
     await page.route(/\/stills\/|cloudflarestream\.com/, (route) => route.abort());
-    // The real site must not count a test as a visit, or hear about the missing films.
+    // Do not send visits or errors to the live site.
     await page.route(/\/(?:monitoring|visit|cdn-cgi\/rum)$/, (route) =>
       route.fulfill({ status: 202 }),
     );
@@ -39,7 +39,7 @@ test.describe("3D portfolio", () => {
     const problems = new Set<string>();
     page.on("pageerror", ({ message }) => problems.add(message));
     page.on("console", (message) => {
-      // A room whose shaders are broken opens all the same, with parts of it missing.
+      // A room opens even if one of its shaders is broken.
       if (message.text().startsWith("WebGL:")) problems.add(message.text());
     });
 
@@ -83,7 +83,7 @@ test.describe("3D portfolio", () => {
   });
 
   test("a visit is reported when the page goes out of sight", async ({ page }) => {
-    // A browser that a program drives reports nothing.
+    // Automated browsers do not report visits.
     await page.addInitScript(() => {
       Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false });
     });

@@ -28,16 +28,16 @@ const sphere = new Sphere();
 const frustum = new Frustum();
 
 interface PortalOptions {
-  /** Doorways with the same key in two spaces are the two sides of one door. */
+  /** The two sides of one door share a key. */
   key: string;
   to: SpaceId;
   /** Doorway frame in this space: origin on the sill, +Z towards the hallway. */
   frame: Matrix4;
   width: number;
   height: number;
-  /** Rail progress where the visitor stands when using this doorway. */
+  /** Rail position from which this doorway is used. */
   at: number;
-  /** Fills the doorway while it is shut, on the side that does not own the moving leaf. */
+  /** Stand-in for the closed door, on the side without a moving leaf. */
   shut?: Object3D;
 }
 
@@ -61,7 +61,7 @@ export class Portal {
     this.shut = shut;
   }
 
-  /** 0 is shut and hides the far side, 1 is wide open. */
+  /** 0 is shut and hides the other side, 1 is wide open. */
   get open() {
     return this.opened;
   }
@@ -87,7 +87,7 @@ export class Portal {
     return out.copy(this.frame).invert().premultiply(other.frame);
   }
 
-  /** Hides whatever stands between the viewer and the doorway on the far side. */
+  /** Clips everything between the viewer and the doorway on the far side. */
   clip(viewer: Vector3, out: Vector4) {
     const facing = this.side(viewer) > 0 ? -1 : 1;
     normal.setFromMatrixColumn(this.frame, 2).normalize().multiplyScalar(facing);
@@ -159,8 +159,8 @@ export class PortalCutter {
   }
 
   /**
-   * Close up, the opening becomes a box reaching away from the viewer so the near plane never
-   * slices it. From further off it is flat, or it would show past the edges of a standing door.
+   * Close up, the opening becomes a box that extends away from the camera, so the near plane never
+   * cuts it. From further away it is flat, or it would show past the edges of a freestanding door.
    */
   prepare(portal: Portal, camera: PerspectiveCamera) {
     const side = portal.side(camera.position);

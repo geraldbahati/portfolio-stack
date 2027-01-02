@@ -1,4 +1,4 @@
-/** How a person would write down an account: `@name`, `in/name`, a phone number or an address. */
+/** Readable form of a contact link: `@name`, `in/name`, a phone number or an address. */
 export function handleOf(href: string) {
   const { protocol, hostname, pathname } = new URL(href);
   if (protocol === "mailto:") return pathname;

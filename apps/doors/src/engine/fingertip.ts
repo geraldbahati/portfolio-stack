@@ -2,15 +2,13 @@ import { Box3, type PerspectiveCamera, Sphere, type Vector2 } from "three";
 
 import type { Hotspot } from "./types";
 
-/** Pixels around the middle of a small thing that still mean that thing. */
-const REACH = 18;
-/** How many times smaller something is than the surface it lies on, to be meant instead of it. */
-const LESSER = 3;
+const REACH = 18; // px around the centre of a small target that still count as a hit
+const LESSER = 3; // how many times smaller than its surroundings a target has to be to win
 
 const box = new Box3();
 const sphere = new Sphere();
 
-/** Leaves the middle of a hotspot in `sphere.center`, in pixels, and answers its radius. */
+/** Writes the centre of a hotspot in pixels to `sphere.center` and returns its radius. */
 function measure({ object }: Hotspot, camera: PerspectiveCamera, width: number, height: number) {
   box.setFromObject(object).getBoundingSphere(sphere);
   const { center } = sphere;
@@ -23,8 +21,8 @@ function measure({ object }: Hotspot, camera: PerspectiveCamera, width: number, 
 }
 
 /**
- * What a tap was meant for. A letter in a door is too small to hit on a phone, and the door around
- * it is too large to miss.
+ * Finds the hotspot a tap was meant for. A letter on a door is hard to hit on a phone, and the door
+ * around it would always win.
  */
 export function underFingertip(
   hotspots: Hotspot[],

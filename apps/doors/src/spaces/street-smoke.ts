@@ -6,7 +6,7 @@ import { easeOutBack, smooth, span } from "../engine/math";
 const scratch = new Object3D();
 const colour = new Color();
 
-/** Puffs of smoke, round as in a comic. The oldest one makes room for the next. */
+/** Comic-style puffs of smoke. The oldest one is reused first. */
 export function createSmoke(light: SpaceLight, count: number) {
   const material = createInkMaterial({
     light,
@@ -40,7 +40,7 @@ export function createSmoke(light: SpaceLight, count: number) {
   let next = 0;
   return {
     mesh,
-    /** Lets one go at a place, with a push in metres per second. */
+    /** `push` is in m/s. */
     puff(at: Vector3, size: number, color: string, push?: { x: number; z: number }) {
       const index = next % count;
       const vary = (most: number) => (Math.random() - 0.5) * most;

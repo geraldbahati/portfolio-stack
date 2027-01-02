@@ -1,6 +1,6 @@
 import type { RailKey } from "../engine/rail";
 
-/** Shared with the page, which draws the same door in SVG while this one loads. */
+/** Also used for the SVG sketch that is shown while this loads. */
 export const OPENING_SHOT = { height: 1.45, distance: 10.5, fov: 25.5, crop: 0.6 } as const;
 
 const { height, distance, fov, crop } = OPENING_SHOT;

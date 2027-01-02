@@ -3,25 +3,24 @@ import { createInstruments } from "./instruments";
 import { BEAT, SONG } from "./score";
 
 const BAR = BEAT * 4;
-/** Every second eighth comes late by this share of one, which makes the music sway. */
-const SWING = 0.16;
-/** Which note of the chord the other thumb plays, eighth by eighth, where the tune leaves room. */
-const THUMB = [0, 2, 1, 3, 2, 1, 3, 2];
-/** Seconds between two looks at the clock, and how far ahead of it the notes are handed out. */
-const LOOK = 0.4;
-const AHEAD = 1.2;
-/** The highest notes that get through a closed door, and through an open one, in hertz. */
+const SWING = 0.16; // delay of every second eighth, as a share of its length
+/** Chord note per eighth, played where the melody rests. */
+const ARPEGGIO = [0, 2, 1, 3, 2, 1, 3, 2];
+// Every TICK seconds, queue the notes of the next LOOKAHEAD seconds.
+const TICK = 0.4;
+const LOOKAHEAD = 1.2;
+// Low-pass cutoff in Hz behind a closed door and in the room.
 const MUFFLED = 700;
 const CLEAR = 14000;
-/** How loud it is through a closed door and in a room, and its share while the projector rolls. */
+// Volume behind a closed door and in the room, and the factor while the projector runs.
 const OUTSIDE = 0.5;
 const INSIDE = 0.63;
-const ASIDE = 0.55;
+const DUCKED = 0.55;
 
 function createBand(context: BaseAudioContext, output: AudioNode) {
   const { bass, kalimba, piano, shaker, strings } = createInstruments(context, output, BEAT);
   const random = seeded(254);
-  /** Nobody hits a note twice in the same way. */
+  /** Small random variation, so repeated notes do not sound the same. */
   const about = (value: number, by: number) => value + (random() - 0.5) * by;
 
   return function play(bar: number, start: number) {
@@ -41,7 +40,7 @@ function createBand(context: BaseAudioContext, output: AudioNode) {
       bass(at(5), root * (bar % 2 ? 1.5 : 1), cast.bass * 0.6, BEAT * 1.1);
     }
     tune.forEach((note, eighth) => {
-      const low = chord[THUMB[eighth] ?? 0];
+      const low = chord[ARPEGGIO[eighth] ?? 0];
       if (note) kalimba(at(eighth), note, about(0.85, 0.14) * cast.tune);
       else if (low && random() < 0.7) {
         kalimba(at(eighth), low, about(0.28, 0.1) * cast.tune, true);
@@ -52,7 +51,7 @@ function createBand(context: BaseAudioContext, output: AudioNode) {
   };
 }
 
-/** The slow drift in pitch of a worn tape. */
+/** Tape wow and flutter from a modulated delay. */
 function createTape(context: BaseAudioContext) {
   const tape = new DelayNode(context, { delayTime: 0.01 });
   for (const [frequency, seconds] of [
@@ -73,16 +72,16 @@ export function startMusic(context: AudioContext, output: AudioNode) {
   mix.connect(createTape(context)).connect(door).connect(level).connect(output);
   const play = createBand(context, mix);
   let bar = 0;
-  /** When the next bar begins that nobody has the notes of yet. */
+  /** Start time of the next bar to queue. */
   let next = context.currentTime + 0.1;
   let clarity = 0;
   let aside = false;
 
   function conduct() {
     const now = context.currentTime;
-    // A page that hung for a while goes on from here, instead of catching up all at once.
+    // After a stall, go on from here instead of catching up.
     if (next < now) next = now + 0.1;
-    while (next < now + AHEAD) {
+    while (next < now + LOOKAHEAD) {
       play(bar, next);
       bar += 1;
       next += BAR;
@@ -92,12 +91,12 @@ export function startMusic(context: AudioContext, output: AudioNode) {
   function settle() {
     const { currentTime } = context;
     door.frequency.setTargetAtTime(MUFFLED * (CLEAR / MUFFLED) ** clarity, currentTime, 0.12);
-    const loud = lerp(OUTSIDE, INSIDE, clarity) * (aside ? ASIDE : 1);
+    const loud = lerp(OUTSIDE, INSIDE, clarity) * (aside ? DUCKED : 1);
     level.gain.setTargetAtTime(loud, currentTime, 0.4);
   }
 
   conduct();
-  const desk = setInterval(conduct, LOOK * 1000);
+  const desk = setInterval(conduct, TICK * 1000);
   return {
     get beat() {
       const heard = context.currentTime - (context.outputLatency || 0);
@@ -108,7 +107,7 @@ export function startMusic(context: AudioContext, output: AudioNode) {
       clarity = amount;
       settle();
     },
-    /** Makes room for the projector. */
+    /** Turns the music down while the projector runs. */
     step(back: boolean) {
       aside = back;
       settle();

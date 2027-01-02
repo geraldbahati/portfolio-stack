@@ -34,22 +34,19 @@ const factories: Record<SpaceId, () => Promise<SpaceFactory>> = {
   street: () => import("./spaces/street").then((module) => module.createStreet),
 };
 
-/** Rooms load behind the visitor's back, nearest door first. */
-const ORDER: SpaceId[] = ["hallway", "cinema", "port", "street", "threshold"];
-/** Whoever saves data only gets the hallway, where every way leads. The rooms wait to be entered. */
-const AHEAD = navigator.connection?.saveData ? ORDER.slice(0, 1) : ORDER;
+/** Nearest door first. */
+const PRELOAD_ORDER: SpaceId[] = ["hallway", "cinema", "port", "street", "threshold"];
+/** With data saver on, rooms only load when they are entered. */
+const PRELOADED = navigator.connection?.saveData ? PRELOAD_ORDER.slice(0, 1) : PRELOAD_ORDER;
 
-/**
- * Downloads the rooms while the first ones are being built. One after the other, so that the next
- * door never has to share the line with those behind it.
- */
+/** Downloads rooms one at a time, so the next door never competes for bandwidth. */
 async function fetchAhead() {
-  for (const id of AHEAD) {
+  for (const id of PRELOADED) {
     await Promise.allSettled([factories[id](), ...FILES[id].map(download)]);
   }
 }
 
-/** What there is to show. It stands at the end of the page, which may still be on its way. */
+/** Reads the content at the end of the page, which may still be loading. */
 async function readContent(): Promise<{ films: Film[]; contacts: ContactLink[] }> {
   if (document.readyState === "loading") {
     await new Promise((parsed) => document.addEventListener("DOMContentLoaded", parsed));
@@ -63,7 +60,7 @@ const visit = new Visit(content);
 
 if (import.meta.env.PROD) {
   installBrowserErrorReporter({ endpoint: "/monitoring" });
-  // A browser that a program drives has no visitor.
+  // Do not count automated browsers.
   if (!navigator.webdriver) visit.reportTo("/visit");
 }
 
@@ -91,7 +88,7 @@ async function open() {
   visit.opened(() => app.pace);
 
   window.addEventListener("popstate", () => void app.travel(spaceInUrl()));
-  for (const id of AHEAD) await app.load(id).catch((error) => report(error, `load ${id}`));
+  for (const id of PRELOADED) await app.load(id).catch((error) => report(error, `load ${id}`));
 }
 
 const showWords = (only: boolean) => document.documentElement.classList.toggle("plain-only", only);
@@ -101,7 +98,7 @@ function giveUp(outcome: Outcome) {
   visit.became(outcome);
 }
 
-// Phones take the graphics away when memory runs low, and nearly always give them back.
+// Phones drop the WebGL context when memory runs low, and usually restore it.
 let givingUp = 0;
 canvas.addEventListener("webglcontextlost", () => {
   givingUp = window.setTimeout(giveUp, LOST_FOR_GOOD_MS, "graphics_lost");

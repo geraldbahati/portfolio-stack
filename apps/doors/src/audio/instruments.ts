@@ -1,15 +1,14 @@
 import { seeded } from "../engine/math";
 
-/** Seconds in which the echo of the room dies away. */
-const ECHO = 2.2;
+const REVERB = 2.2; // s
 
-/** How loud each overtone of an instrument is, from the note itself upwards. */
+// Harmonics per instrument, starting with the fundamental.
 const PIANO = [1, 0.07, 0.02];
 const HAMMER = [0, 0.26, 0, 0.08];
 const TINE = [1, 0.12];
 const BASS = [1, 0.3];
 
-/** A gain that jumps up and dies away by itself, to a third in so many seconds. */
+/** Instant attack, then an exponential decay with `fades` as its time constant. */
 function pluck(context: BaseAudioContext, at: number, peak: number, fades: number) {
   const amp = new GainNode(context, { gain: 0 });
   amp.gain.setValueAtTime(0, at);
@@ -25,17 +24,17 @@ function tone(context: BaseAudioContext, at: number, end: number, options: Oscil
   return wave;
 }
 
-/** The reverb of a large room with soft walls. */
+/** Convolution reverb from noise that fades out. */
 function createRoom(context: BaseAudioContext, output: AudioNode) {
   const { sampleRate } = context;
   const random = seeded(2);
-  const buffer = context.createBuffer(2, sampleRate * ECHO, sampleRate);
+  const buffer = context.createBuffer(2, sampleRate * REVERB, sampleRate);
   for (const side of [0, 1]) {
     const samples = buffer.getChannelData(side);
     let soft = 0;
     for (let index = 0; index < samples.length; index++) {
       const share = index / samples.length;
-      // The walls swallow the high notes first.
+      // High frequencies fade first.
       soft += (random() * 2 - 1 - soft) * (0.5 - share * 0.42);
       samples[index] = soft * (1 - share) ** 3 * Math.min(1, index / 900);
     }
@@ -45,12 +44,12 @@ function createRoom(context: BaseAudioContext, output: AudioNode) {
   return room;
 }
 
-/** Everybody in the band. They play at a time, a pitch in hertz, and a loudness from 0 to 1. */
+/** Every instrument takes a start time, a frequency in Hz and a volume from 0 to 1. */
 export function createInstruments(context: BaseAudioContext, output: AudioNode, beat: number) {
   const random = seeded(5);
   const room = createRoom(context, output);
 
-  /** A place in the room, which answers from the walls with a share of what is played there. */
+  /** Filter for one instrument that also sends `share` of its output to the reverb. */
   function seat(share: number, filter: BiquadFilterOptions) {
     const place = new BiquadFilterNode(context, { type: "lowpass", Q: 0, ...filter });
     place.connect(output);
@@ -98,7 +97,7 @@ export function createInstruments(context: BaseAudioContext, output: AudioNode, 
         .connect(pluck(context, at, loud * 1.3, 0.2))
         .connect(amp);
     },
-    /** The tune is for one thumb, and whatever goes on under it for the `other`. */
+    /** `other` is the accompaniment, panned to the other side. */
     kalimba(at: number, hertz: number, loud: number, other = false) {
       const hand = thumbs[other ? 1 : 0];
       const fades = 0.42 * (440 / hertz) ** 0.5;

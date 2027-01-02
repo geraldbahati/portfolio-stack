@@ -21,8 +21,7 @@ import type { Cast, FilmLibrary } from "./cinema-film";
 
 export const SCREEN_WIDTH = 9;
 const SCREEN_HEIGHT = 5.0625;
-/** Black space between two pictures on the film, as a share of a picture's height. */
-const GAP = 0.09;
+const GAP = 0.09; // between two frames, as a share of their height
 const STRIP_WIDTH = 0.86;
 
 const PICTURE = /* glsl */ `
@@ -101,7 +100,7 @@ const wall = (a: Vector3, b: Vector3, c: Vector3, inside: Vector3) => {
   return new Vector4(normal.x, normal.y, normal.z, -normal.dot(a));
 };
 
-/** The screen, and the light on its way to it. Both show the same strip of film. */
+/** The screen and the light beam in front of it, with the same strip of film. */
 export function createProjection(
   library: FilmLibrary,
   light: SpaceLight,
@@ -246,9 +245,8 @@ export function createProjection(
     beam,
     cast,
     /**
-     * Winds the film to a position. 0 is the countdown, then one step per film, then the end card.
-     * `blur` is the share of a picture that passes in the blink of an eye. `countdown` runs from 0
-     * to 3.
+     * Moves the film to a position: 0 is the countdown, then one step per film, then the end card.
+     * `blur` is the share of a frame that passes during one exposure. `countdown` runs from 0 to 3.
      */
     wind(position: number, blur: number, countdown: number) {
       const upper = Math.min(Math.floor(position), last);
